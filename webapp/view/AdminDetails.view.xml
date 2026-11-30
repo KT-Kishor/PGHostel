@@ -1036,6 +1036,7 @@
                         tooltip="{i18n>bookingHistory}"
                         press="onPressBookingHistory"
                         class="myUnifiedBtn"
+
                     />
 
                     <Button

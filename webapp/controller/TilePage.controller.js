@@ -44,7 +44,9 @@ sap.ui.define([
             if (!LoginFUnction) return;
             this.LoginModel = this.getOwnerComponent().getModel("LoginModel");
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
-            if (this.LoginModel.getProperty("/Role").includes("Admin")) this.SubscriptionReadCall();
+            await  this.AppVisibilityReadCall();
+
+            if (this.LoginModel.getProperty("/Role").includes("Admin")|| this.LoginModel.getProperty("/Role").includes("Front Office Employee")) await this.SubscriptionReadCall();
 
             this.getView().setModel(
                 new JSONModel({
@@ -63,7 +65,6 @@ sap.ui.define([
                 Email: ""
             });
             this.getView().setModel(model, "RaiseBugModel")
-            this.AppVisibilityReadCall();
         },
 
         AppVisibilityReadCall: async function () {
@@ -83,13 +84,13 @@ sap.ui.define([
 
         // Application name (from DB) -> TileVisibility model property (used in XML)
         _featureToTileMap: {
-            "Manage Branch": "ManageBranch",
-            "Manage Bed Template": "ManageBedType",
-            "Manage Room": "ManageRooms",
-            "Manage Facilities": "ManageFacility",
-            "Manage Amenities": "ManageAmenities",
-            "Manage Coupon": "ManageCoupon",
-            "Manage Staff": "ManageStaff",
+            "Manage Branch": "Manage Branch",
+            "Manage Bed Template": "Manage Bed Template",
+            "Manage Room": "Manage Room",
+            "Manage Facilities": "Manage Facilities",
+            "Manage Amenities": "Manage Amenities",
+            "Manage Coupon": "Manage Coupon",
+            "Manage Staff": "Manage Staff",
             "Manage Booking": "ManageCustomer",          // used for id3roomTile "Inbox/assign rooms"
             "Generate invoice": "ManageInvoice",
             "Deposite Details": "ManageSecurityDeposit",
@@ -112,8 +113,14 @@ sap.ui.define([
         SubscriptionReadCall: async function () {
             try {
                 this.getBusyDialog();
+                let filter
+                if(this.LoginModel.getProperty("/Role")==="Admin"){
+                filter = { UserID: this.LoginModel.getProperty("/UserID") };
+                    
+                }else{
+                filter = { UserID: this.LoginModel.getProperty("/Type") };
 
-                let filter = { UserID: this.LoginModel.getProperty("/UserID") };
+                }
                 const oData = await this.ajaxReadWithJQuery("Subscription", filter);
                 let aData = oData?.data || [];
                 
@@ -127,13 +134,14 @@ sap.ui.define([
                     return oItem.SubscriptionStatus === "Active" && oEndDate >= oToday;
                 });
 
+
                 if (!oActiveSub) {
                     sap.m.MessageBox.information(
                         "You don't have an active subscription. Please subscribe to continue.",
                         {
                             title: "Subscription Required",
                             actions: ["Apply", sap.m.MessageBox.Action.CLOSE],
-                            emphasizedAction: "Apply",
+                            styleClass:"myUnifiedBtn",
                             onClose: function (sAction) {
                                 if (sAction === "Apply") {
                                     this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ApplySunscription"});
@@ -183,13 +191,15 @@ sap.ui.define([
                 let oFinal = Object.assign({}, oRoleFlags);
 
                 aFeatures.forEach(function (oFeature) {
-                    let sTileKey = this._featureToTileMap[oFeature.Application];
-                    if (!sTileKey) return;
+               let sTileKey = this._featureToTileMap[oFeature.Application];
+if (!sTileKey) return;
 
-                    let bPackageAllowed = oFeature[sPackageTier] === true || oFeature[sPackageTier] === 1;
-                    let bRoleAllowed = oRoleFlags[sTileKey] === 1;
+let sNewTileKey = sTileKey.replaceAll(" ", "");
 
-                    oFinal[sTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
+let bPackageAllowed = oFeature[sPackageTier] === 1;
+let bRoleAllowed = oRoleFlags[sNewTileKey] === 1;
+
+oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 }.bind(this));
 
                 let oTileModel = new JSONModel(oFinal);
@@ -323,6 +333,11 @@ sap.ui.define([
             oRouter.navTo("RouteComplainDashboard", {
                 sPath: "Dashboard"
             });
+        },
+           TileV_onpresscustomerSubscription: function () {
+       
+                                    this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ViewSubscrption"});
+
         },
         TileV_onpressComplaintdetails: function () {
             var oRouter = this.getOwnerComponent().getRouter();

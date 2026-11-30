@@ -31,34 +31,50 @@
                         text="{= ${PageModeModel>/IsUpgradeMode} ? 'Upgrade Your Package' : 'Available Packages' }"
                         level="H2"
                     />
-                    <Button
+                    <!-- <Button
                         text="Add Package"
                         visible="{= ${LoginModel>/Role} === 'Admin' &amp;&amp; !${PageModeModel>/IsUpgradeMode} }"
                         type="Emphasized"
                         press="onAddPackage"
                         class="subscribeBtn"
-                    />
+                    /> -->
                 </HBox>
                 <!-- UPGRADE CONTEXT BANNER -->
                 <MessageStrip visible="{PageModeModel>/IsUpgradeMode}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue} + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }"/>
                 <!-- FLEX -->
-                <FlexBox wrap="Wrap" justifyContent="SpaceBetween" alignItems="Stretch" renderType="Bare" items="{path: 'packageModel>/'}">
-                    <items>
-                        <!-- CARD -->
-                        <VBox minHeight="420px" justifyContent="SpaceBetween" class="packageCard sapUiSmallMarginBottom">
-                            <layoutData>
-                                <FlexItemData growFactor="1" shrinkFactor="1" baseSize="450px"/>
-                            </layoutData>
+            <FlexBox
+    wrap="Wrap"
+    justifyContent="Start"
+    alignItems="Stretch"
+    renderType="Bare"
+    items="{path: 'packageModel>/'}"
+    >
+
+    <items>
+        <VBox
+            width="450px"
+            minHeight="420px"
+            justifyContent="SpaceBetween"
+            class="packageCard sapUiSmallMarginBottom"
+           visible="{= !(${packageModel>PackageName} === 'Basic Package' &amp;&amp; ${packageModel>SubscribedTagText} === 'Expired')}">
+
+            <layoutData>
+                <FlexItemData
+                    growFactor="0"
+                    shrinkFactor="0"
+                    baseSize="450px"/>
+            </layoutData>
                             <VBox>
                                 <!-- HEADER -->
                                 <VBox class="packageHeader">
                                     <HBox justifyContent="SpaceBetween" alignItems="Start">
-                                        <Title text="{packageModel>PackageName}" level="H3" class="sapUiTinyMarginBottom"/>
+                                        <Title text="{= ${packageModel>PackageName}==='Basic Package' ? 'Free Package': ${packageModel>PackageName}}" level="H3" class="sapUiTinyMarginBottom"/>
                                         <HBox alignItems="Center">
                                             <!-- TRIAL BADGE -->
                                             <HBox visible="{packageModel>IsTrialActive}" alignItems="Center" class="trialBadgeHeader sapUiTinyMarginEnd">
                                                 <core:Icon src="sap-icon://favorite" class="sapUiTinyMarginEnd" />
                                                 <Text text="{= ${packageModel>FreeTrialDays} + ' Days Free' }" class="trialBadgeHeaderText" />
+                                                
                                             </HBox>
                                             <!-- SUBSCRIBED / NOT SUBSCRIBED TAG (hidden during upgrade mode; the banner covers this) -->
                                             <ObjectStatus visible="{= !${PageModeModel>/IsUpgradeMode} }" text="{packageModel>SubscribedTagText}" state="{packageModel>SubscribedTagState}" class="whiteStatus" />
@@ -71,27 +87,74 @@
                                 <!-- BODY -->
                                 <VBox class="sapUiSmallMargin">
                                     <Text text="{packageModel>Description}" wrapping="true" class="sapUiTinyMarginBottom"/>
-                                    <List items="{path: 'packageModel>FeaturesArray'}" showSeparators="None" class="sapUiTinyMarginTop">
-                                        <items>
-                                            <StandardListItem title="{packageModel>}" icon="sap-icon://accept" />
-                                        </items>
-                                    </List>
+                           <FlexBox
+    items="{packageModel>FeaturesArray}"
+    wrap="Wrap"
+    width="100%"
+    direction="Row"
+    class="sapUiTinyMarginTop">
+
+    <items>
+        <HBox
+            width="50%"
+            alignItems="Center"
+            justifyContent="Start"
+            class="sapUiTinyMarginBottom">
+
+            <layoutData>
+                <FlexItemData
+                    growFactor="0"
+                    shrinkFactor="0"/>
+            </layoutData>
+
+            <core:Icon
+                src="sap-icon://accept"
+                color="#008b96"
+                size="0.8rem"
+                class="sapUiTinyMarginEnd"/>
+
+            <Text
+                text="{packageModel>}"
+                wrapping="false"
+                />
+
+        </HBox>
+    </items>
+
+</FlexBox>
                                     <!-- PRICE BLOCK -->
-                                    <VBox class="priceBlock sapUiMediumMarginTop">
-                                        <HBox justifyContent="SpaceBetween" alignItems="Center">
-                                            <Text text="Price" class="priceLabel"/>
-                                            <VBox alignItems="End">
-                                                <Text text="{= '₹' + ${packageModel>OriginalPrice} }" visible="{packageModel>HasDiscount}" class="strikePrice"/>
-                                                <Title text="{= '₹' + ${packageModel>FinalPrice} }" level="H3" class="finalPrice" />
-                                            </VBox>
-                                        </HBox>
-                                        <HBox justifyContent="End" visible="{packageModel>HasDiscount}" class="sapUiTinyMarginTop" >
-                                            <HBox class="discountPill" alignItems="Center" >
-                                                <core:Icon src="sap-icon://sales-order-item" class="sapUiTinyMarginEnd" />
-                                                <Text text="{packageModel>DiscountLabel}" />
-                                            </HBox>
-                                        </HBox>
-                                    </VBox>
+                                     <VBox class="priceBlock sapUiMediumMarginTop">
+        <HBox justifyContent="SpaceBetween" alignItems="Center">
+            <Text text="Price" class="priceLabel"/>
+
+            <VBox alignItems="End">
+                <Text
+                    text="{= '₹' + ${packageModel>OriginalPrice} }"
+                    visible="{packageModel>HasDiscount}"
+                    class="strikePrice"/>
+
+                <Title
+                    text="{= '₹' + ${packageModel>FinalPrice} }"
+                    level="H3"
+                    class="finalPrice"/>
+            </VBox>
+        </HBox>
+
+        <HBox
+            justifyContent="End"
+            visible="{packageModel>HasDiscount}"
+            class="sapUiTinyMarginTop">
+
+            <HBox class="discountPill" alignItems="Center">
+                <core:Icon
+                    src="sap-icon://sales-order-item"
+                    class="sapUiTinyMarginEnd"/>
+
+                <Text text="{packageModel>DiscountLabel}"/>
+            </HBox>
+        </HBox>
+    </VBox>
+
                                 </VBox>
                             </VBox>
                             <!-- BUTTONS -->
@@ -124,7 +187,8 @@
             <!-- ==================================================== -->
             <FlexBox visible="{PageModeModel>/IsViewSubscription}" wrap="NoWrap" justifyContent="Center" alignItems="Center" renderType="Bare" class="subscriptionContainer" items="{path: 'CustomerSubscriptionModel>/'}">
                 <items>
-                    <VBox width="500px" minHeight="360px" justifyContent="SpaceBetween" class="packageCard" >
+                    <VBox width="500px" minHeight="360px" justifyContent="SpaceBetween" class="packageCard" 
+                     visible="{= !(${CustomerSubscriptionModel>PackageDisplayName} === 'Basic Package' &amp;&amp; ${CustomerSubscriptionModel>StatusText} === 'Expired')}">
                         <VBox>
                             <!-- HEADER -->
                             <VBox class="packageHeader">
@@ -161,21 +225,43 @@
                                 }" />
                             </VBox>
                             <!-- BODY -->
+                     
                             <VBox class="sapUiSmallMargin">
-                                <List
-                                    items="{
-                                        path: 'CustomerSubscriptionModel>FeaturesArray'
-                                    }"
-                                    showSeparators="None"
-                                    class="sapUiTinyMarginTop"
-                                >
-                                    <items>
-                                        <StandardListItem
-                                            title="{CustomerSubscriptionModel>}"
-                                            icon="sap-icon://accept"
-                                        />
-                                    </items>
-                                </List>
+                                         <FlexBox
+    items="{CustomerSubscriptionModel>FeaturesArray}"
+    wrap="Wrap"
+    width="100%"
+    direction="Row"
+    class="sapUiTinyMarginTop">
+
+    <items>
+        <HBox
+            width="50%"
+            alignItems="Center"
+            justifyContent="Start"
+            class="sapUiTinyMarginBottom">
+
+            <layoutData>
+                <FlexItemData
+                    growFactor="0"
+                    shrinkFactor="0"/>
+            </layoutData>
+
+            <core:Icon
+                src="sap-icon://accept"
+                color="#008b96"
+                size="0.8rem"
+                class="sapUiTinyMarginEnd"/>
+
+            <Text
+                text="{CustomerSubscriptionModel>}"
+                wrapping="false"
+                />
+
+        </HBox>
+    </items>
+
+</FlexBox>
                                 <!-- DAYS REMAINING -->
                                 <HBox
                                     alignItems="Center"
@@ -204,13 +290,14 @@
                                     press="onRenewSubscription"
                                     visible="{= !${CustomerSubscriptionModel>IsCurrentlyActive} }"
                                 />
+                                    <!-- visible="{= ${CustomerSubscriptionModel>IsCurrentlyActive} &amp;&amp; ${CustomerSubscriptionModel>PackageDisplayName} !=='Platinum Package'}" -->
+
                                 <Button
-                                    text="Upgrade Subscription"
+                                    text="{= ${CustomerSubscriptionModel>PackageDisplayName}==='Basic Package'? 'View Subscription':'Upgrade Subscription'}"
                                     width="200px"
                                     type="Emphasized"
                                     class="subscribeBtn"
                                     press="onUpgradeSubscription"
-                                    visible="{CustomerSubscriptionModel>IsCurrentlyActive}"
                                 />
                             </HBox>
                         </VBox>

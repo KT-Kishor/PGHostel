@@ -25,7 +25,7 @@ sap.ui.define([
                 this.sPath = oEvent.getParameter("arguments").sPath;
 
                 // LEAVING THE "BROWSE PACKAGES" CONTEXT ENTIRELY -> CLEAR ANY STALE UPGRADE FLAG
-                if (this.sPath === "ViewSubscrption") {
+                if (this.sPath === "ApplySunscription") {
                     this._oSubscriptionToUpgrade = null;
                 }
 
@@ -97,8 +97,11 @@ sap.ui.define([
                     let iMsRemaining = oEndDate.getTime() - oToday.getTime();
                     oSub.DaysRemaining = Math.max(0, Math.ceil(iMsRemaining / (1000 * 60 * 60 * 24)));
                 });
+                let aActiveSubscriptions = aData.filter(function (oSub) {
+    return oSub.IsCurrentlyActive;
+});
 
-                var oJsonModel = new JSONModel(aData);
+                var oJsonModel = new JSONModel(aActiveSubscriptions);
                 this.getView().setModel(oJsonModel, "CustomerSubscriptionModel");
 
             } catch (err) {
@@ -124,94 +127,251 @@ sap.ui.define([
         },
 
         /* GET PACKAGES (ENRICHED WITH SUBSCRIBED/NOT-SUBSCRIBED TAGS) */
-        _getPackages: async function () {
-            this._showBusy();
-            try {
-                const [oPkgResponse, oSubResponse] = await Promise.all([
-                    this.ajaxReadWithJQuery("Package"),
-                    this.ajaxReadWithJQuery("Subscription", { UserID: this.LoginModel.getProperty("/UserID") })
-                ]);
+       /* GET PACKAGES (WITH DISCOUNT, SUBSCRIPTION STATUS AND FREE TRIAL) */
+_getPackages: async function () {
+    this._showBusy();
 
-                var aPackages = oPkgResponse?.data || [];
-                var aMySubs = oSubResponse?.data || [];
+    try {
+        const [oPkgResponse, oSubResponse] = await Promise.all([
+            this.ajaxReadWithJQuery("Package"),
+            this.ajaxReadWithJQuery("Subscription", {
+                UserID: this.LoginModel.getProperty("/UserID")
+            })
+        ]);
 
-                var oToday = new Date();
-                oToday.setHours(0, 0, 0, 0);
+        var aPackages = oPkgResponse?.data || [];
+        var aMySubs = oSubResponse?.data || [];
+        this.SubScriptiondata = oSubResponse?.data || [];
 
-                // MAP: PackageID -> latest subscription record for that package
-                var oMySubMap = {};
-                aMySubs.forEach(function (oSub) {
-                    oMySubMap[oSub.PackageID] = oSub;
-                });
 
-                aPackages.forEach(function (oItem) {
-                    oItem.FeaturesArray =
-                        (oItem.Features && typeof oItem.Features === "string") ? oItem.Features.split(",") : [];
+        var oToday = new Date();
+        oToday.setHours(0, 0, 0, 0);
 
-                    var fOriginalPrice = Number(oItem.Price) || 0;
-                    var fFinalPrice = fOriginalPrice;
-                    var bHasDiscount = false;
-                    var sDiscountLabel = "";
+        // =====================================================
+        // MAP SUBSCRIPTIONS AND CHECK WHICH TRIALS ARE ALREADY USED
+        // =====================================================
 
-                    var bDiscountActive = false;
-                    if (oItem.DiscountType && oItem.DiscountType !== "None" && Number(oItem.DiscountValue) > 0) {
-                        var oFrom = oItem.DiscountValidFrom ? new Date(oItem.DiscountValidFrom) : null;
-                        var oTo = oItem.DiscountValidTo ? new Date(oItem.DiscountValidTo) : null;
-                        if (oFrom) oFrom.setHours(0, 0, 0, 0);
-                        if (oTo) oTo.setHours(0, 0, 0, 0);
+        var oMySubMap = {};
+        var oTrialUsedMap = {};
 
-                        var bAfterFrom = !oFrom || oToday >= oFrom;
-                        var bBeforeTo = !oTo || oToday <= oTo;
-                        bDiscountActive = bAfterFrom && bBeforeTo;
-                    }
+        aMySubs.forEach(function (oSub) {
 
-                    if (bDiscountActive) {
-                        bHasDiscount = true;
-                        if (oItem.DiscountType === "Percentage") {
-                            fFinalPrice = fOriginalPrice - (fOriginalPrice * Number(oItem.DiscountValue) / 100);
-                            sDiscountLabel = Number(oItem.DiscountValue) + "% OFF";
-                        } else if (oItem.DiscountType === "Flat") {
-                            fFinalPrice = fOriginalPrice - Number(oItem.DiscountValue);
-                            sDiscountLabel = "₹" + Number(oItem.DiscountValue) + " OFF";
-                        }
-                        fFinalPrice = fFinalPrice < 0 ? 0 : Math.round(fFinalPrice * 100) / 100;
-                    }
+            var sPackageID = oSub.PackageID;
 
-                    oItem.OriginalPrice = fOriginalPrice;
-                    oItem.FinalPrice = fFinalPrice;
-                    oItem.HasDiscount = bHasDiscount;
-                    oItem.DiscountLabel = sDiscountLabel;
+            // Keep the latest subscription record for each package
+            if (!oMySubMap[sPackageID]) {
+                oMySubMap[sPackageID] = oSub;
+            } else {
+                var oExistingDate = new Date(
+                    oMySubMap[sPackageID].CreatedAt ||
+                    oMySubMap[sPackageID].StartDate
+                );
 
-                    oItem.IsTrialActive = (oItem.IsFreeTrialAvailable === 1 || oItem.IsFreeTrialAvailable === true)
-                        && Number(oItem.FreeTrialDays) > 0;
+                var oCurrentDate = new Date(
+                    oSub.CreatedAt || oSub.StartDate
+                );
 
-                    // SUBSCRIBED / NOT SUBSCRIBED TAGGING
-                    var oMySub = oMySubMap[oItem.PackageID];
-                    if (oMySub) {
-                        var oEndDate = new Date(oMySub.EndDate);
-                        oEndDate.setHours(0, 0, 0, 0);
-                        var bIsActive = (oMySub.SubscriptionStatus === "Active" && oEndDate >= oToday);
-
-                        oItem.IsSubscribed = true;
-                        oItem.IsSubscribedActive = bIsActive;
-                        oItem.SubscribedTagText = bIsActive ? "Subscribed" : "Expired";
-                        oItem.SubscribedTagState = bIsActive ? "Success" : "Error";
-                    } else {
-                        oItem.IsSubscribed = false;
-                        oItem.IsSubscribedActive = false;
-                        oItem.SubscribedTagText = "Not Subscribed";
-                        oItem.SubscribedTagState = "None";
-                    }
-                });
-
-                this.getView().setModel(new JSONModel(aPackages), "packageModel");
-
-            } catch (e) {
-                MessageToast.show("Failed to load packages");
-            } finally {
-                this._hideBusy();
+                if (
+                    !isNaN(oCurrentDate.getTime()) &&
+                    (
+                        isNaN(oExistingDate.getTime()) ||
+                        oCurrentDate > oExistingDate
+                    )
+                ) {
+                    oMySubMap[sPackageID] = oSub;
+                }
             }
-        },
+
+            // A successful subscription means the package trial
+            // has already been consumed.
+            var bPaymentSuccessful =
+                String(oSub.PaymentStatus || "").toLowerCase() === "success";
+
+            var bSubscriptionActive =
+                String(oSub.SubscriptionStatus || "").toLowerCase() === "active";
+
+            if (bPaymentSuccessful || bSubscriptionActive) {
+                oTrialUsedMap[sPackageID] = true;
+            }
+        });
+
+        // =====================================================
+        // PROCESS EACH PACKAGE
+        // =====================================================
+
+        aPackages.forEach(function (oItem) {
+
+            // FEATURES
+            oItem.FeaturesArray =
+                (oItem.Features && typeof oItem.Features === "string")
+                    ? oItem.Features.split(",")
+                    : [];
+
+            // =================================================
+            // PRICE AND DISCOUNT CALCULATION
+            // =================================================
+
+            var fOriginalPrice = Number(oItem.Price) || 0;
+            var fFinalPrice = fOriginalPrice;
+
+            var bHasDiscount = false;
+            var sDiscountLabel = "";
+            var bDiscountActive = false;
+
+            if (
+                oItem.DiscountType &&
+                oItem.DiscountType !== "None" &&
+                Number(oItem.DiscountValue) > 0
+            ) {
+
+                var oFrom = oItem.DiscountValidFrom
+                    ? new Date(oItem.DiscountValidFrom)
+                    : null;
+
+                var oTo = oItem.DiscountValidTo
+                    ? new Date(oItem.DiscountValidTo)
+                    : null;
+
+                if (oFrom) {
+                    oFrom.setHours(0, 0, 0, 0);
+                }
+
+                if (oTo) {
+                    oTo.setHours(0, 0, 0, 0);
+                }
+
+                var bAfterFrom = !oFrom || oToday >= oFrom;
+                var bBeforeTo = !oTo || oToday <= oTo;
+
+                bDiscountActive = bAfterFrom && bBeforeTo;
+            }
+
+            if (bDiscountActive) {
+
+                bHasDiscount = true;
+
+                if (oItem.DiscountType === "Percentage") {
+
+                    fFinalPrice =
+                        fOriginalPrice -
+                        (fOriginalPrice * Number(oItem.DiscountValue) / 100);
+
+                    sDiscountLabel =
+                        Number(oItem.DiscountValue) + "% OFF";
+
+                } else if (oItem.DiscountType === "Flat") {
+
+                    fFinalPrice =
+                        fOriginalPrice - Number(oItem.DiscountValue);
+
+                    sDiscountLabel =
+                        "₹" + Number(oItem.DiscountValue) + " OFF";
+                }
+
+                fFinalPrice =
+                    fFinalPrice < 0
+                        ? 0
+                        : Math.round(fFinalPrice * 100) / 100;
+            }
+
+            oItem.OriginalPrice = fOriginalPrice;
+            oItem.FinalPrice = fFinalPrice;
+            oItem.HasDiscount = bHasDiscount;
+            oItem.DiscountLabel = sDiscountLabel;
+
+            // =================================================
+            // 30-DAY FREE TRIAL ELIGIBILITY
+            // =================================================
+
+            var bTrialConfigured =
+                Number(oItem.IsFreeTrialAvailable) === 1 &&
+                Number(oItem.FreeTrialDays) > 0;
+
+            var bTrialAlreadyUsed =
+                !!oTrialUsedMap[oItem.PackageID];
+
+            // Show trial information when configured
+            oItem.IsTrialActive = bTrialConfigured;
+
+            // Allow trial only once for each package
+            oItem.CanStartFreeTrial =
+                bTrialConfigured && !bTrialAlreadyUsed;
+
+            // Force the trial duration to 30 days
+            oItem.FreeTrialDays = bTrialConfigured ? oItem.FreeTrialDays : 0;
+
+            oItem.TrialUsed = bTrialAlreadyUsed;
+
+            // =================================================
+            // SUBSCRIBED / NOT SUBSCRIBED STATUS
+            // =================================================
+
+            var oMySub = oMySubMap[oItem.PackageID];
+
+            if (oMySub) {
+
+                var oEndDate = new Date(oMySub.EndDate);
+                oEndDate.setHours(0, 0, 0, 0);
+
+                var bIsActive =
+                    String(oMySub.SubscriptionStatus || "").toLowerCase() === "active" &&
+                    !isNaN(oEndDate.getTime()) &&
+                    oEndDate >= oToday;
+
+                oItem.IsSubscribed = true;
+                oItem.IsSubscribedActive = bIsActive;
+
+                oItem.SubscribedTagText =
+                    bIsActive ? "Subscribed" : "Expired";
+
+                oItem.SubscribedTagState =
+                    bIsActive ? "Success" : "Error";
+
+            } else {
+
+                oItem.IsSubscribed = false;
+                oItem.IsSubscribedActive = false;
+
+                oItem.SubscribedTagText = "Not Subscribed";
+                oItem.SubscribedTagState = "None";
+            }
+        });
+
+        // =====================================================
+        // SET PACKAGE MODEL
+        // =====================================================
+
+        this.getView().setModel(
+            new JSONModel(aPackages),
+            "packageModel"
+        );
+
+    } catch (e) {
+
+        console.error("Get Packages Error:", e);
+        MessageToast.show("Failed to load packages");
+
+    } finally {
+        this._hideBusy();
+    }
+},
+        _getLocalDateString: function (oDate) {
+
+    var year = oDate.getFullYear();
+    var month = String(oDate.getMonth() + 1).padStart(2, "0");
+    var day = String(oDate.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+},
+
+_addDaysToDate: function (oDate, iDays) {
+
+    return new Date(
+        oDate.getFullYear(),
+        oDate.getMonth(),
+        oDate.getDate() + iDays
+    );
+},
 
         /* BUILD PRORATION DATA FROM THE SUBSCRIPTION BEING UPGRADED */
         _buildUpgradeContext: function () {
@@ -265,49 +425,299 @@ sap.ui.define([
         /* ===================== NORMAL (FIRST-TIME) SUBSCRIBE FLOW ===================== */
 
         /* CREATE SUBSCRIPTION + ORDER */
-        onPayNow: async function (oPackage) {
-            this._showBusy();
-            try {
-                let oStartDate = new Date();
-                let oEndDate = new Date(new Date().getTime() + oPackage.DurationDays * 24 * 60 * 60 * 1000);
+       
+    
 
-                let oPayload = {
-                    data: {
-                        PackageID: oPackage.PackageID,
-                        UserID: this.LoginModel.getProperty("/UserID") || "",
-                        UserName: this.LoginModel.getProperty("/UserName") || "",
-                        StartDate: oStartDate.toISOString().split("T")[0],
-                        EndDate: oEndDate.toISOString().split("T")[0],
-                        Amount: oPackage.Price || 0,
-                        SubscriptionStatus: "Pending",
-                        PaymentStatus: "Pending"
-                    }
-                };
 
-                const subResult = await this.ajaxCreateWithJQuery("Subscription", oPayload);
+onPayNow: async function (oPackage) {
+    this._showBusy();
 
-                if (!subResult.success) {
-                    this._hideBusy();
-                    return MessageToast.show("Subscription creation failed");
-                }
+    try {
+        var sUserID = this.LoginModel.getProperty("/UserID");
 
-                this.SubscriptionID = subResult.SubscriptionID;
+        // Fetch previous subscriptions
+        var oData = await this.ajaxReadWithJQuery("Subscription", {
+            UserID: sUserID
+        });
 
-                const orderResult = await this.ajaxCreateWithJQuery("create-order", {
-                    amount: oPackage.Price
-                });
+        var aSubscriptions = oData?.data || [];
+        var iTotalFreeTrialDaysUsed = 0;
 
-                this._hideBusy();
+        // Calculate previously used free trial days
+        aSubscriptions.forEach(function (oSub) {
 
-                if (orderResult.success) {
-                    this.openRazorpay(orderResult.data);
-                }
-
-            } catch (error) {
-                this._hideBusy();
-                MessageToast.show("Something went wrong");
+            if (Number(oSub.Amount) !== 0) {
+                return;
             }
-        },
+
+            if (!oSub.StartDate || !oSub.EndDate) {
+                return;
+            }
+
+            var fnGetUTCDate = function (sDate) {
+                var aParts = String(sDate).split("T")[0].split("-");
+
+                return Date.UTC(
+                    Number(aParts[0]),
+                    Number(aParts[1]) - 1,
+                    Number(aParts[2])
+                );
+            };
+
+            var iStart = fnGetUTCDate(oSub.StartDate);
+            var iEnd = fnGetUTCDate(oSub.EndDate);
+
+            var oToday = new Date();
+
+            var iToday = Date.UTC(
+                oToday.getFullYear(),
+                oToday.getMonth(),
+                oToday.getDate()
+            );
+
+            var iUsedDays = Math.max(
+                0,
+                Math.round(
+                    (Math.min(iToday, iEnd) - iStart) / 86400000
+                )
+            );
+
+            iTotalFreeTrialDaysUsed += iUsedDays;
+        });
+
+        // Calculate remaining trial days
+        var iPackageTrialDays = Number(oPackage.FreeTrialDays) || 0;
+
+        var bTrialConfigured =
+            (
+                Number(oPackage.IsFreeTrialAvailable) === 1 ||
+                oPackage.IsFreeTrialAvailable === true
+            ) && iPackageTrialDays > 0;
+
+        var iRemainingTrialDays = bTrialConfigured
+            ? Math.max(0, iPackageTrialDays - iTotalFreeTrialDaysUsed)
+            : 0;
+
+        var oUpgrade = this.getView()
+            .getModel("upgradeModel")?.getData() || {};
+
+        var fAmount = Number(
+            oPackage.FinalPrice ?? oPackage.Price
+        ) || 0;
+
+        var fnFormatDate = function (oDate) {
+            var y = oDate.getFullYear();
+            var m = String(oDate.getMonth() + 1).padStart(2, "0");
+            var d = String(oDate.getDate()).padStart(2, "0");
+
+            return d + "-" + m + "-" + y;
+        };
+
+        this._hideBusy();
+
+        // =====================================
+        // FREE TRIAL AVAILABLE - SHOW BOTH OPTIONS
+        // =====================================
+        if (iRemainingTrialDays > 0) {
+
+            var oTrialStartDate = new Date();
+            oTrialStartDate.setHours(0, 0, 0, 0);
+
+            var oTrialEndDate = new Date(oTrialStartDate);
+            oTrialEndDate.setDate(
+                oTrialEndDate.getDate() + iRemainingTrialDays
+            );
+
+            var sMessage =
+                "Package: " + oPackage.PackageName + "\n\n" +
+
+                "Previously Used Free Trial: " +
+                iTotalFreeTrialDaysUsed + " Days\n\n" +
+
+                "Available Free Trial: " +
+                iRemainingTrialDays + " Days\n\n" +
+
+                "Trial Start Date: " +
+                fnFormatDate(oTrialStartDate) + "\n" +
+
+                "Trial End Date: " +
+                fnFormatDate(oTrialEndDate) + "\n\n" +
+
+                "Amount Payable Now (Free Trial): ₹0\n\n" +
+
+                "You can also choose Pay Now to activate your package immediately.";
+
+            MessageBox.show(sMessage, {
+
+                icon: MessageBox.Icon.INFORMATION,
+                title: "Confirm Subscription",
+
+                actions: [
+                    "Start Free Trial",
+                    "Pay Now",
+                    MessageBox.Action.CANCEL
+                ],
+
+                emphasizedAction: "Start Free Trial",
+
+                onClose: function (sAction) {
+
+                    if (sAction === "Start Free Trial") {
+
+                        this._activateSubscription(
+                            oPackage,
+                            0,
+                            iRemainingTrialDays
+                        );
+
+                    } else if (sAction === "Pay Now") {
+
+                        this._activateSubscription(
+                            oPackage,
+                            fAmount,
+                            0
+                        );
+                    }
+
+                }.bind(this)
+            });
+
+        } else {
+
+            // =====================================
+            // NO FREE TRIAL - DIRECT PAYMENT
+            // =====================================
+            this._activateSubscription(
+                oPackage,
+                fAmount,
+                0
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Subscription Error:", error);
+        MessageToast.show("Something went wrong");
+
+    } finally {
+
+        this._hideBusy();
+    }
+},
+
+// =====================================
+// CREATE SUBSCRIPTION AND PROCESS PAYMENT
+// =====================================
+_activateSubscription: async function (
+    oPackage,
+    fAmount,
+    iTrialDays
+) {
+    this._showBusy();
+
+    try {
+
+        var bIsFreeTrial = Number(iTrialDays) > 0;
+
+        var oStartDate = new Date();
+        oStartDate.setHours(0, 0, 0, 0);
+
+        var iDurationDays = bIsFreeTrial
+            ? Number(iTrialDays)
+            : Number(oPackage.DurationDays);
+
+        var oEndDate = new Date(oStartDate);
+        oEndDate.setDate(
+            oEndDate.getDate() + iDurationDays
+        );
+
+        var fnFormatDate = function (oDate) {
+            var y = oDate.getFullYear();
+            var m = String(oDate.getMonth() + 1).padStart(2, "0");
+            var d = String(oDate.getDate()).padStart(2, "0");
+
+            return y + "-" + m + "-" + d;
+        };
+
+        var oPayload = {
+            data: {
+                PackageID: oPackage.PackageID,
+                UserID: this.LoginModel.getProperty("/UserID") || "",
+                UserName: this.LoginModel.getProperty("/UserName") || "",
+                StartDate: fnFormatDate(oStartDate),
+                EndDate: fnFormatDate(oEndDate),
+                Amount: fAmount,
+                SubscriptionStatus: bIsFreeTrial ? "Active" : "Pending",
+                PaymentStatus: bIsFreeTrial ? "Success" : "Pending"
+            }
+        };
+
+        // Create subscription
+        var oSubResult = await this.ajaxCreateWithJQuery(
+            "Subscription",
+            oPayload
+        );
+
+        if (!oSubResult.success) {
+            MessageToast.show("Subscription creation failed");
+            return;
+        }
+
+        this.SubscriptionID = oSubResult.SubscriptionID;
+
+        // FREE TRIAL
+        if (bIsFreeTrial) {
+
+            MessageBox.success(
+                "Your " + iTrialDays +
+                "-day free trial for " +
+                oPackage.PackageName +
+                " has been activated successfully!",
+                {
+                    title: "Free Trial Activated",
+                    actions: [MessageBox.Action.OK],
+
+                    onClose: function (oAction) {
+                        if (oAction === MessageBox.Action.OK) {
+                            this.getOwnerComponent()
+                                .getRouter()
+                                .navTo("TilePage");
+                        }
+                    }.bind(this)
+                }
+            );
+
+            return;
+        }
+
+        // PAID SUBSCRIPTION - RAZORPAY
+        var oOrderResult = await this.ajaxCreateWithJQuery(
+            "create-order",
+            {
+                amount: fAmount
+            }
+        );
+
+        if (oOrderResult.success) {
+            this.openRazorpay(oOrderResult.data);
+        } else {
+            MessageToast.show("Payment order creation failed");
+        }
+
+    } catch (error) {
+
+        console.error("Subscription Activation Error:", error);
+        MessageToast.show("Something went wrong");
+
+    } finally {
+
+        this._hideBusy();
+    }
+},
+
+
+
+
 
         /* RAZORPAY PAYMENT (NEW SUBSCRIPTION) */
         openRazorpay: function (order) {
@@ -373,67 +783,292 @@ sap.ui.define([
         },
 
         /* SHOW CALCULATION BREAKDOWN BEFORE CHARGING */
-        _confirmUpgrade: function (oPackage) {
-            let oUpgrade = this.getView().getModel("upgradeModel").getData();
-            let fNewPrice = Number(oPackage.FinalPrice) || 0;
-            let fAmountPayable = Math.max(0, Math.round((fNewPrice - oUpgrade.UnusedValue) * 100) / 100);
+      
 
+_confirmUpgrade: async function (oPackage) {
+    this._showBusy();
+
+    try {
+        var sUserID = this.LoginModel.getProperty("/UserID");
+
+        var oData = await this.ajaxReadWithJQuery("Subscription", {
+            UserID: sUserID
+        });
+
+        var aSubscriptions = oData?.data || [];
+        var iTotalFreeTrialDaysUsed = 0;
+
+        aSubscriptions.forEach(function (oSub) {
+            if (Number(oSub.Amount) !== 0) {
+                return;
+            }
+
+            if (!oSub.StartDate || !oSub.EndDate) {
+                return;
+            }
+
+            var fnGetUTCDate = function (sDate) {
+                var aParts = String(sDate).split("T")[0].split("-");
+                return Date.UTC(
+                    Number(aParts[0]),
+                    Number(aParts[1]) - 1,
+                    Number(aParts[2])
+                );
+            };
+
+    var iStart = fnGetUTCDate(oSub.StartDate);
+var iEnd = fnGetUTCDate(oSub.EndDate);
+
+var oToday = new Date();
+
+var iToday = Date.UTC(
+    oToday.getFullYear(),
+    oToday.getMonth(),
+    oToday.getDate()
+);
+
+var iUsedDays = Math.max(
+    0,
+    Math.round(
+        (Math.min(iToday, iEnd) - iStart) / 86400000
+    )
+);
+
+iTotalFreeTrialDaysUsed += iUsedDays;
+        });
+
+        var iPackageTrialDays = Number(oPackage.FreeTrialDays) || 0;
+
+        var bTrialConfigured =
+            (
+                Number(oPackage.IsFreeTrialAvailable) === 1 ||
+                oPackage.IsFreeTrialAvailable === true
+            ) && iPackageTrialDays > 0;
+
+        var iRemainingTrialDays = bTrialConfigured
+            ? Math.max(0, iPackageTrialDays - iTotalFreeTrialDaysUsed)
+            : 0;
+
+        var oUpgrade = this.getView()
+            .getModel("upgradeModel")
+            .getData();
+
+        var fNewPrice = Number(oPackage.FinalPrice) || 0;
+
+        var fAmountPayable = Math.max(
+            0,
+            Math.round(
+                (fNewPrice - (Number(oUpgrade.UnusedValue) || 0)) * 100
+            ) / 100
+        );
+
+        var fnFormatDate = function (oDate) {
+            var y = oDate.getFullYear();
+            var m = String(oDate.getMonth() + 1).padStart(2, "0");
+            var d = String(oDate.getDate()).padStart(2, "0");
+            return d + "-" + m + "-" + y;
+        };
+
+        this._hideBusy();
+
+        // FREE TRIAL AVAILABLE
+        if (iRemainingTrialDays > 0) {
+
+            var oTrialStartDate = new Date();
+            oTrialStartDate.setHours(0, 0, 0, 0);
+
+            var oTrialEndDate = new Date(oTrialStartDate);
+            oTrialEndDate.setDate(
+                oTrialEndDate.getDate() + iRemainingTrialDays
+            );
+
+            var sMessage =
+                "Current Plan: " + oUpgrade.OldPackageName + "\n\n" +
+
+                "Previously Used Free Trial: " +
+                iTotalFreeTrialDaysUsed + " Days\n\n" +
+
+                "New Plan: " + oPackage.PackageName + "\n" +
+
+                "Available Free Trial: " +
+                iRemainingTrialDays + " Days\n\n" +
+
+                "Trial Start Date: " +
+                fnFormatDate(oTrialStartDate) + "\n" +
+
+                "Trial End Date: " +
+                fnFormatDate(oTrialEndDate) + "\n\n" +
+
+                "Amount Payable Now: ₹0\n\n" +
+
+                "You can also choose Pay Now to activate the plan immediately.";
+
+            MessageBox.show(sMessage, {
+                icon: MessageBox.Icon.INFORMATION,
+                title: "Confirm Subscription Upgrade",
+
+                actions: [
+                    "Start Free Trial",
+                    "Pay Now",
+                    MessageBox.Action.CANCEL
+                ],
+
+                emphasizedAction: "Start Free Trial",
+
+                onClose: function (sAction) {
+
+                    if (sAction === "Start Free Trial") {
+
+                        this.onUpgradePayNow(
+                            oPackage,
+                            0,
+                            iRemainingTrialDays
+                        );
+
+                    } else if (sAction === "Pay Now") {
+
+                        this.onUpgradePayNow(
+                            oPackage,
+                            fAmountPayable,
+                            0
+                        );
+
+                    }
+
+                }.bind(this)
+            });
+
+        } else {
+
+            // NO FREE TRIAL AVAILABLE
             MessageBox.confirm(
-                "Current Plan: " + oUpgrade.OldPackageName + "\n" +
-                "Unused Credit (" + oUpgrade.RemainingDays + " days left): ₹" + oUpgrade.UnusedValue + "\n" +
-                "New Plan: " + oPackage.PackageName + " (₹" + fNewPrice + ")\n" +
+                "Current Plan: " + oUpgrade.OldPackageName + "\n\n" +
+
+                "Previously Used Free Trial: " +
+                iTotalFreeTrialDaysUsed + " Days\n\n" +
+
+                "New Plan: " + oPackage.PackageName + "\n\n" +
+
+                "Unused Credit: ₹" +
+                (Number(oUpgrade.UnusedValue) || 0) + "\n\n" +
+
                 "Amount Payable Now: ₹" + fAmountPayable,
+
                 {
-                    title: "Confirm Upgrade",
+                    title: "Confirm Paid Upgrade",
+
                     onClose: function (sAction) {
                         if (sAction === MessageBox.Action.OK) {
-                            this.onUpgradePayNow(oPackage, fAmountPayable);
+                            this.onUpgradePayNow(
+                                oPackage,
+                                fAmountPayable,
+                                0
+                            );
                         }
                     }.bind(this)
                 }
             );
-        },
+        }
+
+    } catch (error) {
+        console.error("Upgrade Confirmation Error:", error);
+        MessageToast.show("Unable to calculate free trial details");
+    } finally {
+        this._hideBusy();
+    }
+},
+
+
 
         /* UPGRADE: CALCULATE PAYABLE AMOUNT, CHARGE (IF ANY), THEN UPDATE THE EXISTING ROW */
-        onUpgradePayNow: async function (oPackage, fAmountPayable) {
-            this._showBusy();
-            try {
-                let oUpgrade = this.getView().getModel("upgradeModel").getData();
+      
+onUpgradePayNow: async function (oPackage, fAmountPayable, iTrialDays) {
+    this._showBusy();
 
-                let oStartDate = new Date();
-                let oEndDate = new Date(new Date().getTime() + oPackage.DurationDays * 24 * 60 * 60 * 1000);
+    try {
+        let oUpgrade = this.getView().getModel("upgradeModel").getData();
 
-                this.upgradePayload = {
-                    SubscriptionID: oUpgrade.SubscriptionID,
-                    PackageID: oPackage.PackageID,
-                    StartDate: oStartDate.toISOString().split("T")[0],
-                    EndDate: oEndDate.toISOString().split("T")[0],
-                    Amount: fAmountPayable,
-                    SubscriptionStatus: fAmountPayable > 0 ? "Pending" : "Active",
-                    PaymentStatus: fAmountPayable > 0 ? "Pending" : "Success"
-                };
+        // Use remaining free-trial days if provided
+        let iRemainingTrialDays = Number(iTrialDays) || 0;
 
-                this._hideBusy();
+        // Fallback to package's available trial days
 
-                // FULLY COVERED BY EXISTING CREDIT — NO PAYMENT NEEDED, JUST UPDATE
-                if (fAmountPayable <= 0) {
-                    await this._finalizeUpgrade(this.upgradePayload, null);
-                    MessageToast.show("Subscription upgraded successfully using existing credit");
-                    this._oSubscriptionToUpgrade = null;
-                    this.getOwnerComponent().getRouter().navTo("RouteSubscription", { sPath: "ViewSubscrption" });
-                    return;
-                }
+        let bIsFreeTrial = iRemainingTrialDays > 0;
 
-                const orderResult = await this.ajaxCreateWithJQuery("create-order", { amount: fAmountPayable });
-                if (orderResult.success) {
-                    this.openUpgradeRazorpay(orderResult.data);
-                }
+        // Trial duration or normal package duration
+        let iDurationDays = bIsFreeTrial
+            ? iRemainingTrialDays
+            : Number(oPackage.DurationDays);
 
-            } catch (error) {
-                this._hideBusy();
-                MessageToast.show("Something went wrong during upgrade");
-            }
-        },
+        // Calculate dates using local date to avoid timezone issues
+        let oStartDate = new Date();
+        oStartDate.setHours(0, 0, 0, 0);
+
+        let oEndDate = new Date(oStartDate);
+        oEndDate.setDate(oEndDate.getDate() + iDurationDays);
+
+        let fnFormatDate = function (oDate) {
+            let iYear = oDate.getFullYear();
+            let iMonth = String(oDate.getMonth() + 1).padStart(2, "0");
+            let iDay = String(oDate.getDate()).padStart(2, "0");
+
+            return `${iYear}-${iMonth}-${iDay}`;
+        };
+
+        this.upgradePayload = {
+            SubscriptionID: oUpgrade.SubscriptionID,
+            PackageID: oPackage.PackageID,
+            StartDate: fnFormatDate(oStartDate),
+            EndDate: fnFormatDate(oEndDate),
+
+            Amount: bIsFreeTrial ? 0 : fAmountPayable,
+
+            	IsTrial: bIsFreeTrial ? 1 : 0,
+
+            SubscriptionStatus: fAmountPayable > 0 ? "Pending" : "Active",
+            PaymentStatus: fAmountPayable > 0 ? "Pending" : "Success"
+        };
+
+        this._hideBusy();
+
+        // FREE TRIAL OR UPGRADE FULLY COVERED BY EXISTING CREDIT
+        if (fAmountPayable <= 0) {
+
+            await this._finalizeUpgrade(this.upgradePayload, null);
+
+            MessageToast.show(
+                bIsFreeTrial
+                    ? `${iRemainingTrialDays} days free trial activated successfully`
+                    : "Subscription upgraded successfully using existing credit"
+            );
+
+            this._oSubscriptionToUpgrade = null;
+
+            this.getOwnerComponent().getRouter().navTo(
+                "RouteSubscription",
+                { sPath: "ViewSubscrption" }
+            );
+
+            return;
+        }
+
+        // PAID UPGRADE
+        const orderResult = await this.ajaxCreateWithJQuery(
+            "create-order",
+            { amount: fAmountPayable }
+        );
+
+        if (orderResult.success) {
+            this.openUpgradeRazorpay(orderResult.data);
+        }
+
+    } catch (error) {
+        this._hideBusy();
+        console.error("Upgrade error:", error);
+        MessageToast.show("Something went wrong during upgrade");
+    }
+},
+
 
         /* RAZORPAY FOR UPGRADE PAYMENTS — ON SUCCESS, UPDATE INSTEAD OF CREATE */
         openUpgradeRazorpay: function (order) {
@@ -481,7 +1116,8 @@ sap.ui.define([
                     EndDate: oPayload.EndDate,
                     Amount: oPayload.Amount,
                     SubscriptionStatus: oPayload.SubscriptionStatus,
-                    PaymentStatus: oPayload.PaymentStatus
+                    PaymentStatus: oPayload.PaymentStatus,
+                    IsTrial:oPayload.IsTrial
                 },
                 filters: {
                     SubscriptionID: oPayload.SubscriptionID
@@ -550,7 +1186,7 @@ sap.ui.define([
             this.getView().setModel(oCreateModel, "createPackageModel");
         },
 
-        onCreatePackage: function () {
+        onCreatePackage:async function () {
             var oView = this.getView();
             var oModel = oView.getModel("createPackageModel");
             var oData = oModel.getData() || {};
@@ -748,6 +1384,7 @@ sap.ui.define([
 
             // ===== BUILD PAYLOAD MATCHING TABLE STRUCTURE =====
             var oPayload = {
+                data:{
                 PackageName: oData.PackageName.trim(),
                 Description: oData.Description.trim(),
                 Price: Number(oData.Price),
@@ -764,36 +1401,40 @@ sap.ui.define([
                     ? this._formatDateForDb(oData.DiscountValidTo) : null,
                 CreatedBy: "Admin",
                 RoleName: oData.RoleName.trim()
+                }
             };
 
             if (typeof this.getBusyDialog === "function") {
                 this.getBusyDialog();
             }
+          try {
+    await this.ajaxCreateWithJQuery("Package", oPayload);
 
-            this.getOwnerComponent().getModel().create("/Package", oPayload, {
-                success: function () {
-                    sap.m.MessageToast.show("Package Created Successfully");
-                    if (this.oPackageDialog) {
-                        this.oPackageDialog.close();
-                    }
-                    if (typeof this.SubscriptionReadCall === "function") {
-                        this.SubscriptionReadCall();
-                    }
-                    if (typeof this.ClearModel === "function") {
-                        this.ClearModel();
-                    }
-                    if (typeof this.closeBusyDialog === "function") {
-                        this.closeBusyDialog();
-                    }
-                }.bind(this),
+    sap.m.MessageToast.show("Package Created Successfully");
 
-                error: function () {
-                    if (typeof this.closeBusyDialog === "function") {
-                        this.closeBusyDialog();
-                    }
-                    sap.m.MessageToast.show("Failed to Create Package");
-                }.bind(this)
-            });
+    if (this.oPackageDialog) {
+        this.oPackageDialog.close();
+    }
+
+    if (typeof this.SubscriptionReadCall === "function") {
+        this.SubscriptionReadCall();
+    }
+
+    if (typeof this.ClearModel === "function") {
+        this.ClearModel();
+    }
+
+} catch (error) {
+
+    sap.m.MessageToast.show("Failed to Create Package");
+    console.error("Package Creation Error:", error);
+
+} finally {
+
+    if (typeof this.closeBusyDialog === "function") {
+        this.closeBusyDialog();
+    }
+}
         },
         /* FORMAT A JS Date OR DatePicker STRING TO 'YYYY-MM-DD' FOR THE DB */
         _formatDateForDb: function (vDate) {
