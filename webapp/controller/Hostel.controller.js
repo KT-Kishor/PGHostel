@@ -768,7 +768,6 @@ sap.ui.define(
             "VisibilityModel",
           );
         }
-        this.getOwnerComponent().setModel("VisibilityModel");
         const oView = this.getView();
         //  Disable controls initially
         this.byId("id_Branch").setEnabled(true);
