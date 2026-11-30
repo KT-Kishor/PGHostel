@@ -4853,6 +4853,17 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   color: #e0f7fa !important;
 }
 
+/* The two cost context fields are the last dimension rows in both tooltips. */
+.damageCostTooltip .sapUiVltCell:nth-last-child(2 of :has(.viz-controls-chartTooltip-dimension-value))
+  :is(.viz-controls-chartTooltip-label, .viz-controls-chartTooltip-dimension-value) {
+  color: var(--sapInformativeTextColor, #0057a8);
+}
+
+.damageCostTooltip .sapUiVltCell:nth-last-child(1 of :has(.viz-controls-chartTooltip-dimension-value))
+  :is(.viz-controls-chartTooltip-label, .viz-controls-chartTooltip-dimension-value) {
+  color: var(--sapPositiveTextColor, #107e3e);
+}
+
 .sapFCard {
   border-radius: 15px !important;
   overflow: hidden;
