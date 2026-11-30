@@ -68,7 +68,14 @@ sap.ui.define([
         /* FETCH CUSTOMER'S OWN SUBSCRIPTIONS AND ENRICH WITH PACKAGE + STATUS INFO */
         _getCustomerSubscriptions: async function () {
             try {
-                let filter = { UserID: this.LoginModel.getProperty("/UserID") };
+                let filter
+                if(this.LoginModel.getProperty("/Role")==="Admin"){
+                filter = { UserID: this.LoginModel.getProperty("/UserID") };
+                    
+                }else{
+                filter = { UserID: this.LoginModel.getProperty("/Type") };
+
+                }
                 const oData = await this.ajaxReadWithJQuery("Subscription", filter);
                 let aData = oData?.data || [];
 
@@ -551,6 +558,8 @@ onPayNow: async function (oPackage) {
 
                 icon: MessageBox.Icon.INFORMATION,
                 title: "Confirm Subscription",
+                styleClass: "myUnifiedBtn",
+
 
                 actions: [
                     "Start Free Trial",
@@ -558,7 +567,8 @@ onPayNow: async function (oPackage) {
                     MessageBox.Action.CANCEL
                 ],
 
-                emphasizedAction: "Start Free Trial",
+                styleClass: "myUnifiedBtn",
+
 
                 onClose: function (sAction) {
 
@@ -676,6 +686,8 @@ _activateSubscription: async function (
                 {
                     title: "Free Trial Activated",
                     actions: [MessageBox.Action.OK],
+                    styleClass: "myUnifiedBtn",
+
 
                     onClose: function (oAction) {
                         if (oAction === MessageBox.Action.OK) {
@@ -913,8 +925,7 @@ iTotalFreeTrialDaysUsed += iUsedDays;
                     MessageBox.Action.CANCEL
                 ],
 
-                emphasizedAction: "Start Free Trial",
-
+                styleClass: "myUnifiedBtn",
                 onClose: function (sAction) {
 
                     if (sAction === "Start Free Trial") {
@@ -956,7 +967,7 @@ iTotalFreeTrialDaysUsed += iUsedDays;
 
                 {
                     title: "Confirm Paid Upgrade",
-
+                    styleClass: "myUnifiedBtn",
                     onClose: function (sAction) {
                         if (sAction === MessageBox.Action.OK) {
                             this.onUpgradePayNow(

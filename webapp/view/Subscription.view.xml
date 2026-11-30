@@ -204,6 +204,7 @@
                                     <ObjectStatus
                                         text="{CustomerSubscriptionModel>StatusText}"
                                         state="{CustomerSubscriptionModel>StatusState}"
+                                        inverted="true"
                                         class="sapUiTinyMarginBegin"
                                     />
                                 </HBox>

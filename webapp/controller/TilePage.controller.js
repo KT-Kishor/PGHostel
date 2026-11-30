@@ -46,7 +46,8 @@ sap.ui.define([
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
             await  this.AppVisibilityReadCall();
 
-            if (this.LoginModel.getProperty("/Role").includes("Admin")|| this.LoginModel.getProperty("/Role").includes("Front Office Employee")) await this.SubscriptionReadCall();
+            if (this.LoginModel.getProperty("/Role").includes("Admin")|| this.LoginModel.getProperty("/Role").includes("Front Office Employee")
+            || this.LoginModel.getProperty("/Role").includes("Branch Manager")) await this.SubscriptionReadCall();
 
             this.getView().setModel(
                 new JSONModel({
