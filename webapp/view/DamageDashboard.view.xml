@@ -106,7 +106,7 @@
                                 press="onColumnChart"
                             />
                             <Button
-                                icon="sap-icon://bar-chart"
+                                icon="sap-icon://horizontal-bar-chart-2"
                                 press="onBarChart"
                             />
                             <Button
@@ -125,17 +125,18 @@
                                 <com:ChartContainerContent>
                                     <com:content>
                                         <viz:VizFrame
+                                            id="idPropertyDamageChart"
                                             height="400px"
                                             width="100%"
                                             vizType="{chartTypeModel>/monthly}"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{
-                                                title: {visible: false},
-                                plotArea: { dataLabel: { visible: true } },
-                                valueAxis: { title: { text: 'Damage Count' },label: {formatString: '0'} },
-                                categoryAxis: { title: { text: 'Item Name' } },
-                                legend: { visible: true }
-                            }"
+                                                title: { visible: false },
+                                                plotArea: { dataLabel: { visible: true }, marker: { visible: true } },
+                                                valueAxis: { title: { visible: true }, label: { formatString: '0' } },
+                                                categoryAxis: { title: { visible: true } },
+                                                legend: { visible: true }
+                                            }"
                                         >
                                             <viz:dataset>
                                                 <viz.data:FlattenedDataset
@@ -143,13 +144,24 @@
                                                 >
                                                     <viz.data:dimensions>
                                                         <viz.data:DimensionDefinition
-                                                            name="Item Name"
-                                                            value="{itemsModel>ItemName}"
+                                                            name="{i18n>propertyName}"
+                                                            value="{itemsModel>BranchCode}"
+                                                            displayValue="{itemsModel>PropertyName}"
+                                                        />
+                                                        <viz.data:DimensionDefinition
+                                                            identity="TotalCost"
+                                                            name="{i18n>totalcost}"
+                                                            value="{itemsModel>TotalCost}"
+                                                        />
+                                                        <viz.data:DimensionDefinition
+                                                            identity="RecoverCost"
+                                                            name="{i18n>recovercost}"
+                                                            value="{itemsModel>RecoverCost}"
                                                         />
                                                     </viz.data:dimensions>
                                                     <viz.data:measures>
                                                         <viz.data:MeasureDefinition
-                                                            name="Damage Count"
+                                                            name="{i18n>DamageCount}"
                                                             value="{itemsModel>Count}"
                                                         />
                                                     </viz.data:measures>
@@ -160,12 +172,12 @@
                                                 <viz.feeds:FeedItem
                                                     uid="valueAxis"
                                                     type="Measure"
-                                                    values="Damage Count"
+                                                    values="{= [%{i18n>DamageCount}] }"
                                                 />
                                                 <viz.feeds:FeedItem
                                                     uid="categoryAxis"
                                                     type="Dimension"
-                                                    values="Item Name"
+                                                    values="{= [%{i18n>propertyName}] }"
                                                 />
                                             </viz:feeds>
                                         </viz:VizFrame>
@@ -180,7 +192,7 @@
                     <f:header>
                         <Toolbar class="customdashboard">
                             <Title
-                                text="{i18n>CurrentMonthDailyDamages}"
+                                text="{i18n>CurrentMonthDailyDamages} ({= %{dailyModel>/totalCount} || 0 })"
                                 level="H5"
                                 wrapping="true"
                                 class="Dashboardtitle"
@@ -191,16 +203,12 @@
                                 press="ondayColumnChart"
                             />
                             <Button
-                                icon="sap-icon://bar-chart"
+                                icon="sap-icon://horizontal-bar-chart-2"
                                 press="ondayBarChart"
                             />
                             <Button
                                 icon="sap-icon://line-chart"
                                 press="ondayLineChart"
-                            />
-                            <Button
-                                icon="sap-icon://pie-chart"
-                                press="ondayPieChart"
                             />
                         </Toolbar>
                     </f:header>
@@ -214,34 +222,42 @@
                                 <com:ChartContainerContent>
                                     <com:content>
                                         <viz:VizFrame
+                                            id="idDailyDamageChart"
                                             height="400px"
                                             vizType="{chartTypeModel>/daily}"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { colorPalette: ['#0b8400','#ec3b14'], dataLabel: { visible: true } },
-                                                    valueAxis: { title: { text: 'Damage Count' },label: {formatString: '0'}},
-                                                    categoryAxis: { title: { text: 'Day of month' } }
-                                                }"
+                                                title: { visible: false },
+                                                plotArea: { dataLabel: { visible: true, formatString: '0' }, marker: { visible: true } },
+                                                valueAxis: { title: { visible: true }, label: { formatString: '0' } },
+                                                categoryAxis: { title: { visible: true } },
+                                                legend: { visible: false }
+                                            }"
                                         >
                                             <viz:dataset>
                                                 <viz.data:FlattenedDataset
-                                                    data="{dailyModel>/}"
+                                                    data="{dailyModel>/data}"
                                                 >
                                                     <viz.data:dimensions>
                                                         <viz.data:DimensionDefinition
-                                                            name="Date"
+                                                            name="{i18n>date}"
                                                             value="{dailyModel>Date}"
+                                                        />
+                                                        <viz.data:DimensionDefinition
+                                                            identity="TotalCost"
+                                                            name="{i18n>totalcost}"
+                                                            value="{dailyModel>TotalCost}"
+                                                        />
+                                                        <viz.data:DimensionDefinition
+                                                            identity="RecoverCost"
+                                                            name="{i18n>recovercost}"
+                                                            value="{dailyModel>RecoverCost}"
                                                         />
                                                     </viz.data:dimensions>
                                                     <viz.data:measures>
                                                         <viz.data:MeasureDefinition
-                                                            name="Recovered"
-                                                            value="{dailyModel>Recovered}"
-                                                        />
-                                                        <viz.data:MeasureDefinition
-                                                            name="Pending"
-                                                            value="{dailyModel>Pending}"
+                                                            name="{i18n>DamageCount}"
+                                                            value="{dailyModel>Count}"
                                                         />
                                                     </viz.data:measures>
                                                 </viz.data:FlattenedDataset>
@@ -251,12 +267,12 @@
                                                 <viz.feeds:FeedItem
                                                     uid="valueAxis"
                                                     type="Measure"
-                                                    values="Recovered,Pending"
+                                                    values="{= [%{i18n>DamageCount}] }"
                                                 />
                                                 <viz.feeds:FeedItem
                                                     uid="categoryAxis"
                                                     type="Dimension"
-                                                    values="Date"
+                                                    values="{= [%{i18n>date}] }"
                                                 />
                                             </viz:feeds>
                                         </viz:VizFrame>
@@ -282,7 +298,7 @@
                                 press="onStatusColumnChart"
                             />
                             <Button
-                                icon="sap-icon://bar-chart"
+                                icon="sap-icon://horizontal-bar-chart-2"
                                 press="onStatusBarChart"
                             />
                             <Button
@@ -384,7 +400,7 @@
                                 press="onPayColumnChart"
                             />
                             <Button
-                                icon="sap-icon://bar-chart"
+                                icon="sap-icon://horizontal-bar-chart-2"
                                 press="onPayBarChart"
                             />
                             <Button
