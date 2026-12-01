@@ -15163,3 +15163,51 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 .whiteStatus .sapMObjStatusIcon {
     color: white !important;
 }
+
+/* Bottom section of package card */
+.packageBottomSection {
+    width: 100%;
+}
+
+/* Price section */
+.priceBlock {
+    padding: 14px;
+    background: #f7fafb;
+    border: 1px solid #e8eff1;
+    border-radius: 10px;
+}
+
+/* Price label */
+.priceLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: #526674;
+}
+
+/* Original price */
+.strikePrice {
+    text-decoration: line-through;
+    color: #89969e;
+    font-size: 13px;
+}
+
+/* Final price */
+.finalPrice {
+    color: #008b96;
+    font-weight: 700;
+}
+
+/* Discount badge */
+.discountPill {
+    background: #e5f6ef;
+    color: #07845e;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Package buttons */
+.subscribeBtn {
+    border-radius: 8px;
+}
