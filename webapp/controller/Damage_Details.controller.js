@@ -35,12 +35,17 @@ sap.ui.define([
 
         _onRouteMatched: async function (oEvent) {
             try {
+                const { sPath } = oEvent.getParameter("arguments");
+                const sDashboardPrefix = "DamageDashboard:";
+                this._bFromDamageDashboard = sPath.startsWith(sDashboardPrefix);
+                const sEncodedDamageID = this._bFromDamageDashboard ? sPath.slice(sDashboardPrefix.length) : sPath;
+
                 this.getBusyDialog();
                 var LoginFUnction = await this.commonLoginFunction("ManageFacility");
                 if (!LoginFUnction) return;
 
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
-                var sDamageID = decodeURIComponent(oEvent.getParameter("arguments").sPath);
+                const sDamageID = decodeURIComponent(sEncodedDamageID);
 
                 this._ViewDatePickersReadOnly(["HD_id_DamageDate1"], this.getView());
 
@@ -380,37 +385,29 @@ sap.ui.define([
         },
 
         onNavBack: function () {
-            var oViewModel = this.getView().getModel("VisibleModel");
+            const oViewModel = this.getView().getModel("VisibleModel");
+            const fnNavigateBack = () => {
+                if (this._bFromDamageDashboard) {
+                    this.getRouter().navTo("RouteDamageDashboard", {}, true);
+                } else {
+                    this.getRouter().navTo("RouteDamage", { sPath: "DamageDetails" });
+                }
+            };
 
-            // Check edit mode
-            var bIsEditMode = oViewModel.getProperty("/visible");
-
-            if (bIsEditMode) {
-
-                // Ask confirmation only in edit mode
-                this.showConfirmationDialog(
-                    this.i18nModel.getText("ConfirmActionTitle"),
-                    this.i18nModel.getText("backConfirmation"),
-
-                    function () {
-
-                        // Reset edit mode
-                        oViewModel.setProperty("/Edit", false);
-                        oViewModel.setProperty("/save", false);
-
-                        // Navigate back
-                        this.getRouter().navTo("RouteDamage", {
-                            sPath: "DamageDetails"
-                        });
-                    }.bind(this)
-                );
-            } else {
-                // Direct navigation when not editing
-                this.getRouter().navTo("RouteDamage", {
-                    sPath: "DamageDetails"
-                });
+            if (!oViewModel?.getProperty("/visible")) {
+                fnNavigateBack();
+                return;
             }
 
+            this.showConfirmationDialog(
+                this.i18nModel.getText("ConfirmActionTitle"),
+                this.i18nModel.getText("backConfirmation"),
+                () => {
+                    oViewModel.setProperty("/Edit", false);
+                    oViewModel.setProperty("/save", false);
+                    fnNavigateBack();
+                }
+            );
         },
 
         onHome: function () {

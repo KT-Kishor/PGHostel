@@ -48,12 +48,7 @@ sap.ui.define([
                 this.onClearAndSearch("HD_id_FilterbarEmployee");
             }
             if (bSetDefaultDateRange) {
-                const oToday = new Date();
-                const iYear = oToday.getFullYear();
-                const iMonth = oToday.getMonth();
-                const oCreatedDateRange = this.byId("DM_id_CreatedDate");
-                oCreatedDateRange.setDateValue(new Date(iYear, iMonth, 1));
-                oCreatedDateRange.setSecondDateValue(new Date(iYear, iMonth + 1, 0));
+                this._setDefaultCreatedDateRange();
             }
             var loginModel = this.getOwnerComponent().getModel("LoginModel");
             this.BranchCode = loginModel.getProperty("/BranchCode");
@@ -616,7 +611,24 @@ sap.ui.define([
             this.getView().byId("Dm_id_CustomerName").setValue("")
             this.getView().byId("DM_id_RoomNo").setSelectedKey("")
             this.getView().byId("DM_id_Status").setSelectedKey("")
-            this.byId("DM_id_CreatedDate").setValue("").setValueState("None");
+            const oCreatedDateRange = this.byId("DM_id_CreatedDate");
+            if (oCreatedDateRange.getDateValue() || oCreatedDateRange.getSecondDateValue() || oCreatedDateRange.getValue()) {
+                oCreatedDateRange.setDateValue(null);
+                oCreatedDateRange.setSecondDateValue(null);
+                oCreatedDateRange.setValue("");
+            } else {
+                this._setDefaultCreatedDateRange();
+            }
+            oCreatedDateRange.setValueState("None");
+        },
+
+        _setDefaultCreatedDateRange: function () {
+            const oToday = new Date();
+            const iYear = oToday.getFullYear();
+            const iMonth = oToday.getMonth();
+            const oCreatedDateRange = this.byId("DM_id_CreatedDate");
+            oCreatedDateRange.setDateValue(new Date(iYear, iMonth, 1));
+            oCreatedDateRange.setSecondDateValue(new Date(iYear, iMonth + 1, 0));
         },
 
         RD_onDownload: function () {

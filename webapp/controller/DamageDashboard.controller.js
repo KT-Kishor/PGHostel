@@ -9,7 +9,7 @@ sap.ui.define([
     return BaseController.extend("sap.ui.com.project1.controller.DamageDashboard", {
         Formatter: Formatter,
         onInit: function () {
-            this.getOwnerComponent().getRouter().getRoute("RouteDamageDashboard").attachMatched(this._onRouteMatched, this);
+            this.getRouter().attachRoutePatternMatched(this._onRouteMatched, this);
             // Stacked bars keep the color legend without reserving empty slots beside each bar.
             this.getView().setModel(new JSONModel({
                 monthly: "column",
@@ -21,6 +21,11 @@ sap.ui.define([
             this._connectDamageTooltip("idDailyDamageChart");
         },
 
+        onExit: function () {
+            this.getRouter()?.detachRoutePatternMatched(this._onRouteMatched, this);
+            BaseController.prototype.onExit.call(this);
+        },
+
         _connectDamageTooltip: function (sChartId) {
             const oChart = this.byId(sChartId);
             oChart.getDataset().setContext(["TotalCost", "RecoverCost"]);
@@ -30,13 +35,18 @@ sap.ui.define([
             oTooltip.addStyleClass("damageCostTooltip");
         },
 
-        _onRouteMatched: async function () {
+        _onRouteMatched: async function (oEvent) {
+            const sRoute = oEvent.getParameter("name");
+            const bReturningFromDetails = this._bDashboardDetailsActive;
+            this._bDashboardDetailsActive = sRoute === "RouteDamageDetails" && this._bDashboardActive;
+            this._bDashboardActive = sRoute === "RouteDamageDashboard";
+            if (!this._bDashboardActive) return;
+
             this.getBusyDialog()
             try {
                 var LoginFUnction = await this.commonLoginFunction("ManageDamage");
                 if (!LoginFUnction) return;
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
-                this._ViewDatePickersReadOnly(["id_DD_year"], this.getView());
                 const oLogin = this.getOwnerComponent().getModel("LoginModel")?.getData();
                 if (!oLogin) {
                     return MessageToast.show(this.i18nModel.getText("Logindatanotfound"));
@@ -50,6 +60,13 @@ sap.ui.define([
                 else {
                     return MessageToast.show(this.i18nModel.getText("Logindatanotfound"));
                 }
+
+                const oLoadedAccess = this._oDamageDrilldown?.oAccess;
+                // The cached view still has its filter values (including blank dates) and chart models.
+                if (bReturningFromDetails && oLoadedAccess && oLoadedAccess.UserID === oLogin.UserID &&
+                    oLoadedAccess.Role === oLogin.Role && oLoadedAccess.BranchCode === oLogin.BranchCode) return;
+
+                this._ViewDatePickersReadOnly(["id_DD_year"], this.getView());
                 await this._loadUserBranches();
                 this._setDefaultDates();
                 await this.DD_search();
@@ -76,7 +93,14 @@ sap.ui.define([
 
         DD_onPressClear: function () {
             this.byId("id_DD_branch").setSelectedKeys([]);
-            this._setDefaultDates();
+            const oRange = this.byId("id_DD_year");
+            if (oRange.getDateValue() || oRange.getSecondDateValue() || oRange.getValue()) {
+                oRange.setDateValue(null);
+                oRange.setSecondDateValue(null);
+                oRange.setValue("");
+            } else {
+                this._setDefaultDates();
+            }
         },
 
         DD_search: async function () {
@@ -99,8 +123,9 @@ sap.ui.define([
                 }
                 const branchPayload = aBranchesToUse.includes("ALL") ? "" : aBranchesToUse.join(",");
                 const oComponent = this.getOwnerComponent();
+                const { UserID, Role, BranchCode } = oComponent.getModel("LoginModel").getData();
                 const oDamageFilters = { BranchCode: branchPayload };
-                if (oComponent.getModel("LoginModel").getProperty("/Role") === "Admin") {
+                if (Role === "Admin") {
                     oDamageFilters.Role = "Admin";
                     if (!aSelectedBranches?.length) {
                         const aMainBranches = oComponent.getModel("mainModel")?.getData();
@@ -208,7 +233,7 @@ sap.ui.define([
                         RecoverCost: formatCosts(oTotals.Costs, "RecoverCost")
                     };
                 });
-                this._oDamageDrilldown = { aInvoiceDamages, mPropertyNames };
+                this._oDamageDrilldown = { aInvoiceDamages, mPropertyNames, oAccess: { UserID, Role, BranchCode } };
                 const oView = this.getView();
                 oView.setModel(new JSONModel(aTypeData), "typeModel");
                 oView.setModel(new JSONModel(aStatusData), "statusModel");
@@ -341,13 +366,11 @@ sap.ui.define([
         onDamageChartRowPress: function (oEvent) {
             const sDamageID = oEvent.getSource().getBindingContext("damageDrilldown")?.getProperty("DamageID");
             if (!sDamageID) return;
-            const sRouteHash = this.getOwnerComponent().getRouter().getURL("RouteDamageDetails", {
-                sPath: encodeURIComponent(sDamageID)
+            this.onCloseDamageChartDetails();
+            this.getRouter().navTo("RouteDamageDetails", {
+                // Mark the origin without changing the existing Damage Details route.
+                sPath: `DamageDashboard:${encodeURIComponent(sDamageID)}`
             });
-            const oDetailsUrl = new URL(window.location.href);
-            // Match the browser hash written by navTo before UI5 decodes it on startup.
-            oDetailsUrl.hash = "/" + encodeURI(sRouteHash);
-            window.open(oDetailsUrl.href, "_blank", "noopener,noreferrer");
         },
 
         _setDefaultDates: function () {
