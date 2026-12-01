@@ -2240,7 +2240,7 @@ sap.ui.define([
             var sOldNames = aOldMembers.map(fnGetMemberName).filter(Boolean).join(", ");
             var sNewNames = aCurrentMembers.map(fnGetMemberName).filter(Boolean).join(", ");
 
-            return "Members " + sOldNames + " has been changed to " + sNewNames;
+            return "Booking details modified and Members " + sOldNames + " has been changed to " + sNewNames;
         },
 
         _buildBookingCreatePayload: function () {

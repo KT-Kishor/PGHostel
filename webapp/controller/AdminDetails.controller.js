@@ -6649,7 +6649,7 @@ onDocumentDelete: function (oEvent) {
             .map(member => member.Name)
             .join(", ");
 
-        this.sMessage = "Members " + sOldNames +
+        this.sMessage = "Booking details modified and Members " + sOldNames +
             " has been changed to " +
             (sNewNames || "No members");
     }
@@ -11552,158 +11552,179 @@ var aDocs =
 
       
 
-onConfirmMemberSelection: async function () {
+        onConfirmMemberSelection: async function () {
 
-    var oTable = sap.ui.getCore().byId("abmemberSelectTable");
+            var oTable = sap.ui.getCore().byId("abmemberSelectTable");
 
-    var aSelectedItems = oTable.getSelectedItems();
+            if (!oTable) {
+                sap.m.MessageToast.show("Member selection table not found");
+                return;
+            }
 
-    if (!aSelectedItems || aSelectedItems.length === 0) {
-        sap.m.MessageToast.show(
-            this.i18nModel.getText("Pleaseselectatleastonemember")
-        );
-        return;
-    }
+            // Get selected members before starting asynchronous calls
+            var aSelectedItems = oTable.getSelectedItems();
 
-    var oModel = this.getView().getModel("CustomerData");
-    var oData = oModel.getData();
+            if (!aSelectedItems || aSelectedItems.length === 0) {
+                sap.m.MessageToast.show(
+                    this.i18nModel.getText("Pleaseselectatleastonemember")
+                );
+                return;
+            }
 
-    var aDocs = [];
+            // Store member objects, not table row references
+            var aSelectedMembers = aSelectedItems.map(function (oItem) {
 
-    const primaryMemberID = (oData.MemberID || "")
-        .split(",")[0]
-        .trim();
+                var oContext = oItem.getBindingContext("BookingView");
 
-    this.getBusyDialog();
+                return oContext ? oContext.getObject() : null;
 
-    try {
+            }).filter(Boolean);
 
-        await Promise.all(aSelectedItems.map(async function (oItem) {
+            if (aSelectedMembers.length === 0) {
+                sap.m.MessageToast.show("Unable to get selected members");
+                return;
+            }
 
-            var oContext = oItem.getBindingContext("BookingView");
-            var oMember = oContext.getObject();
+            var oModel = this.getView().getModel("CustomerData");
+            var oData = oModel.getData();
 
-            var doc = await this._fetchMemberDocument(oMember.MemberID);
+            var aDocs = [];
 
-            if (doc.DocumentID) {
+            const primaryMemberID = (oData.MemberID || "")
+                .split(",")[0]
+                .trim();
 
-                aDocs.push({
-                    DocumentID: doc.DocumentID,
-                    DocumentType: doc.DocumentType,
-                    MemberID: oMember.MemberID,
-                    MemberName: oMember.Name,
-                    Salutation: oMember.Salutation,
-                    FileName: doc.FileName,
-                    FileType: doc.FileType,
-                    File: doc.File,
-                    Relation: oMember.Relation,
-                    Gender: oMember.Gender,
-                    DateOfBirth: Formatter.formatAgeFromDOBOrAge(oMember.DateOfBirth),
-                    IsPrimary: oMember.MemberID === primaryMemberID
-                });
+            this.getBusyDialog();
 
-            } else {
+            try {
 
-                aDocs.push({
-                    MemberID: oMember.MemberID,
-                    MemberName: oMember.Name,
-                    Salutation: oMember.Salutation,
-                    Relation: oMember.Relation,
-                    Gender: oMember.Gender,
-                    DateOfBirth: Formatter.formatAgeFromDOBOrAge(oMember.DateOfBirth),
-                    IsPrimary: oMember.MemberID === primaryMemberID
-                });
+                // Fetch documents for all selected members
+                var aDocumentResults = await Promise.all(
+
+                    aSelectedMembers.map(async (oMember) => {
+
+                        var doc = await this._fetchMemberDocument(
+                            oMember.MemberID
+                        );
+
+                        var oMemberDocument = {
+                            MemberID: oMember.MemberID,
+                            MemberName: oMember.Name,
+                            Salutation: oMember.Salutation,
+                            Relation: oMember.Relation,
+                            Gender: oMember.Gender,
+                            DateOfBirth: Formatter.formatAgeFromDOBOrAge(
+                                oMember.DateOfBirth
+                            ),
+                            IsPrimary: oMember.MemberID === primaryMemberID
+                        };
+
+                        if (doc && doc.DocumentID) {
+
+                            Object.assign(oMemberDocument, {
+                                DocumentID: doc.DocumentID,
+                                DocumentType: doc.DocumentType,
+                                FileName: doc.FileName,
+                                FileType: doc.FileType,
+                                File: doc.File
+                            });
+
+                        }
+
+                        return oMemberDocument;
+
+                    })
+
+                );
+
+                aDocs = aDocumentResults;
+
+            } catch (oError) {
+
+                MessageToast.show(
+                    oError.message ||
+                    oError.responseText ||
+                    "Unable to load member documents"
+                );
+
+                return;
+
+            } finally {
+
+                this.closeBusyDialog();
 
             }
 
-        }.bind(this)));
+            // Store current documents
+            oModel.setProperty("/Documents", aDocs);
 
-    } catch (oError) {
+            // Get previously selected members
+            var aOldMembers = oModel.getProperty("/AllMembers") || [];
 
-        MessageToast.show(
-            oError.message ||
-            oError.responseText ||
-            "Unable to load member documents"
-        );
+            // Get currently selected members
+            var aCurrentMembers = aDocs
+                .filter(doc => doc.MemberID && doc.MemberName)
+                .map(doc => ({
+                    MemberID: doc.MemberID,
+                    Name: doc.MemberName,
+                    Gender: doc.Gender,
+                    DateOfBirth: doc.DateOfBirth,
+                    Relation: doc.Relation,
+                    Salutation: doc.Salutation
+                }));
 
-        return;
+            // Find removed members
+            var aPreviousMembers = aOldMembers.filter(oldMember =>
+                !aCurrentMembers.some(currentMember =>
+                    currentMember.MemberID === oldMember.MemberID
+                )
+            );
 
-    } finally {
+            // Find newly added members
+            var aAddedMembers = aCurrentMembers.filter(currentMember =>
+                !aOldMembers.some(oldMember =>
+                    oldMember.MemberID === currentMember.MemberID
+                )
+            );
 
-        this.closeBusyDialog();
+            // Check whether member selection changed
+            var bMembersChanged =
+                aPreviousMembers.length > 0 ||
+                aAddedMembers.length > 0;
 
-    }
+            if (bMembersChanged && aOldMembers.length > 0) {
 
-    // Store current documents
-    oModel.setProperty("/Documents", aDocs);
+                var sOldNames = aOldMembers
+                    .map(member => member.Name)
+                    .join(", ");
 
-    // Get previously selected members
-  
-// Get previously selected members
-var aOldMembers = oModel.getProperty("/AllMembers") || [];
+                var sNewNames = aCurrentMembers
+                    .map(member => member.Name)
+                    .join(", ");
 
-// Get currently selected members
-var aCurrentMembers = aDocs
-    .filter(doc => doc.MemberID && doc.MemberName)
-    .map(doc => ({
-        MemberID: doc.MemberID,
-        Name: doc.MemberName,
-        Gender: doc.Gender,
-        DateOfBirth: doc.DateOfBirth,
-        Relation: doc.Relation,
-        Salutation: doc.Salutation
-    }));
+                this.sMessage = "Booking details modified and Members " + sOldNames +
+                    " has been changed to " +
+                    (sNewNames || "No members");
 
-// Find removed members
-var aPreviousMembers = aOldMembers.filter(oldMember =>
-    !aCurrentMembers.some(currentMember =>
-        currentMember.MemberID === oldMember.MemberID
-    )
-);
+            }
 
-// Find newly added members
-var aAddedMembers = aCurrentMembers.filter(currentMember =>
-    !aOldMembers.some(oldMember =>
-        oldMember.MemberID === currentMember.MemberID
-    )
-);
+            // Store removed members
+            oModel.setProperty("/PreviousMembers", aPreviousMembers);
 
-// Check whether member selection changed
-var bMembersChanged =
-    aPreviousMembers.length > 0 || aAddedMembers.length > 0;
+            // Update current members
+            oModel.setProperty("/AllMembers", aCurrentMembers);
 
-if (bMembersChanged && aOldMembers.length > 0) {
+            // Close dialog
+            if (this.UD_Dialog) {
+                this.UD_Dialog.close();
+            }
 
-    var sOldNames = aOldMembers
-        .map(member => member.Name)
-        .join(", ");
+            // Show success message
+            sap.m.MessageToast.show(
+                this.i18nModel.getText("Selectedmemberaddedsuccessfully")
+            );
 
-    var sNewNames = aCurrentMembers
-        .map(member => member.Name)
-        .join(", ");
-
-
-          this.sMessage = "Members " + sOldNames +
-            " has been changed to " +
-            (sNewNames || "No members");
-
-}
-
-// Store removed members
-oModel.setProperty("/PreviousMembers", aPreviousMembers);
-
-// Update current members
-oModel.setProperty("/AllMembers", aCurrentMembers);
-
-
-    // Close dialog
-    this.UD_Dialog.close();
-
-    sap.m.MessageToast.show(
-        this.i18nModel.getText("Selectedmemberaddedsuccessfully")
-    );
-
-},
+        },
 
         onGenerateInvoice: function (oEvent) {
             var CustomerData = this.getView().getModel("CustomerData").getData();
