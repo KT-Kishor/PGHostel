@@ -11,7 +11,13 @@ sap.ui.define([
         Formatter: Formatter,
         onInit: function () {
             this.getOwnerComponent().getRouter().getRoute("RouteDamageDashboard").attachMatched(this._onRouteMatched, this);
-            this.getView().setModel(new sap.ui.model.json.JSONModel({ monthly: "column", daily: "column", status: "column", payment: "column" }), "chartTypeModel");
+            // Stacked bars keep the color legend without reserving empty slots beside each bar.
+            this.getView().setModel(new JSONModel({
+                monthly: "column",
+                daily: "column",
+                status: "stacked_column",
+                payment: "stacked_column"
+            }), "chartTypeModel");
             this._connectDamageTooltip("idPropertyDamageChart");
             this._connectDamageTooltip("idDailyDamageChart");
         },
@@ -31,7 +37,7 @@ sap.ui.define([
                 var LoginFUnction = await this.commonLoginFunction("ManageDamage");
                 if (!LoginFUnction) return;
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
-                this._ViewDatePickersReadOnly(["id_DD_year", "id_DD_Date"], this.getView());
+                this._ViewDatePickersReadOnly(["id_DD_year"], this.getView());
                 const oLogin = this.getOwnerComponent().getModel("LoginModel")?.getData();
                 if (!oLogin) {
                     return MessageToast.show(this.i18nModel.getText("Logindatanotfound"));
@@ -71,14 +77,7 @@ sap.ui.define([
 
         DD_onPressClear: function () {
             this.byId("id_DD_branch").setSelectedKeys([]);
-            const today = new Date();
-            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-            const oYearRange = this.byId("id_DD_year");
-            oYearRange.setDateValue(firstDay);
-            oYearRange.setSecondDateValue(lastDay);
-            const oMonthPicker = this.byId("id_DD_Date");
-            oMonthPicker.setDateValue(firstDay);
+            this._setDefaultDates();
         },
 
         DD_search: async function () {
@@ -119,11 +118,6 @@ sap.ui.define([
                 const oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
                     pattern: "yyyy-MM-dd"
                 });
-                const oMonth = this.byId("id_DD_Date").getDateValue() || new Date();
-                const iYear = oMonth.getFullYear();
-                const iMonth = oMonth.getMonth();
-                const sDailyStart = oDateFormat.format(new Date(iYear, iMonth, 1));
-                const sDailyEnd = oDateFormat.format(new Date(iYear, iMonth + 1, 0));
                 let startDate = null;
                 let endDate = null;
                 if (oRange.getDateValue() && oRange.getSecondDateValue()) {
@@ -184,7 +178,7 @@ sap.ui.define([
                     if (sStatus !== "Damage Raised" && sStatus !== "Damage Claimed") continue;
 
                     const sDate = sStatus === "Damage Claimed" ? getCalendarDate(oDamage.ReturnDamageDate) : sInvoiceDate;
-                    if (!sDate || sDate < sDailyStart || sDate > sDailyEnd) continue;
+                    if (!sDate || (startDate && (sDate < startDate || sDate > endDate))) continue;
 
                     addDamageTotals(mDailyTotals, sDate, oDamage);
                 }
@@ -224,22 +218,13 @@ sap.ui.define([
         },
 
         _setDefaultDates: function () {
-            const oDateFormat = sap.ui.core.format.DateFormat.getDateInstance({
-                pattern: "yyyy-MM-dd"
-            });
-
             const today = new Date();
             const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
-            // Set Year filter
             const oYearRange = this.byId("id_DD_year");
             oYearRange.setDateValue(firstDay);
             oYearRange.setSecondDateValue(lastDay);
-
-            // Set Date filter
-            const oDateRange = this.byId("id_DD_Date");
-            oDateRange.setDateValue(firstDay);
         },
 
         onColumnChart: function () {
@@ -271,11 +256,11 @@ sap.ui.define([
         },
 
         onStatusColumnChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/status", "column");
+            this.getView().getModel("chartTypeModel").setProperty("/status", "stacked_column");
         },
 
         onStatusBarChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/status", "bar");
+            this.getView().getModel("chartTypeModel").setProperty("/status", "stacked_bar");
         },
 
         onStatusLineChart: function () {
@@ -287,11 +272,11 @@ sap.ui.define([
         },
 
         onPayColumnChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/payment", "column");
+            this.getView().getModel("chartTypeModel").setProperty("/payment", "stacked_column");
         },
 
         onPayBarChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/payment", "bar");
+            this.getView().getModel("chartTypeModel").setProperty("/payment", "stacked_bar");
         },
 
         onPayLineChart: function () {

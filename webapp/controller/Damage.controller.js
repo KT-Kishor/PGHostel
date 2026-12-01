@@ -1,11 +1,12 @@
 sap.ui.define([
     "./BaseController",
     "sap/ui/model/json/JSONModel",
+    "sap/ui/core/format/DateFormat",
     "../utils/validation",
     "sap/m/MessageToast",
     "../model/formatter",
     "sap/ui/export/Spreadsheet",
-], function (BaseController, JSONModel, utils, MessageToast, Formatter, Spreadsheet) {
+], function (BaseController, JSONModel, DateFormat, utils, MessageToast, Formatter, Spreadsheet) {
     "use strict";
     return BaseController.extend("sap.ui.com.project1.controller.Damage", {
         Formatter: Formatter,
@@ -39,11 +40,20 @@ sap.ui.define([
             });
             this.getView().setModel(model, "DamageModel");
             this._makeDatePickersReadOnly(["HD_id_DamageDate"]);
-            var sPath = oEvent.getParameter("arguments").sPath;
-            this.sPath = oEvent.getParameter("arguments").sPath;
+            const sPath = oEvent.getParameter("arguments").sPath;
+            const bSetDefaultDateRange = !this.sPath || sPath === "TilePage";
+            this.sPath = sPath;
 
             if (sPath === "TilePage") {
                 this.onClearAndSearch("HD_id_FilterbarEmployee");
+            }
+            if (bSetDefaultDateRange) {
+                const oToday = new Date();
+                const iYear = oToday.getFullYear();
+                const iMonth = oToday.getMonth();
+                const oCreatedDateRange = this.byId("DM_id_CreatedDate");
+                oCreatedDateRange.setDateValue(new Date(iYear, iMonth, 1));
+                oCreatedDateRange.setSecondDateValue(new Date(iYear, iMonth + 1, 0));
             }
             var loginModel = this.getOwnerComponent().getModel("LoginModel");
             this.BranchCode = loginModel.getProperty("/BranchCode");
@@ -332,14 +342,24 @@ sap.ui.define([
             var oCustomerBookingFilter = this.byId("Dm_id_CustomerName");
             var bHasCustomerBookingFilter = oCustomerBookingFilter.getSelectedKey() ||
                 oCustomerBookingFilter.getValue().trim();
+            const oCreatedDateRange = this.byId("DM_id_CreatedDate");
+            if (oCreatedDateRange.getValueState() === "Error") {
+                oCreatedDateRange.focus();
+                return;
+            }
 
-            if (!this.byId("DM_id_PropertyName").getSelectedKey() && !bHasCustomerBookingFilter && !this.byId("DM_id_RoomNo").getSelectedKey() && !this.byId("DM_id_Status").getSelectedKey()) {
-
+            if (!this.byId("DM_id_PropertyName").getSelectedKey() && !bHasCustomerBookingFilter &&
+                !this.byId("DM_id_RoomNo").getSelectedKey() && !this.byId("DM_id_Status").getSelectedKey() &&
+                !oCreatedDateRange.getDateValue()) {
                 this.Onsearch("true");
             } else {
                 this.Onsearch("false")
             }
 
+        },
+
+        onCreatedDateRangeChange: function (oEvent) {
+            oEvent.getSource().setValueState(oEvent.getParameter("valid") ? "None" : "Error");
         },
 
         onLiveChangeItemName: function (oEvent) {
@@ -440,6 +460,9 @@ sap.ui.define([
 
             var sRoomNo = oView.byId("DM_id_RoomNo").getSelectedKey() || oView.byId("DM_id_RoomNo").getValue();
             var sStatus = oView.byId("DM_id_Status").getSelectedKey() || oView.byId("DM_id_Status").getValue();
+            const oCreatedDateRange = oView.byId("DM_id_CreatedDate");
+            const oFromDate = oCreatedDateRange.getDateValue();
+            const oToDate = oCreatedDateRange.getSecondDateValue() || oFromDate;
 
 
             let aBranchCodes = [];
@@ -505,6 +528,16 @@ sap.ui.define([
                     this._originalRoomdata = JSON.parse(JSON.stringify(mappedData));
                 } else if (!this._originalRoomdata || this._originalRoomdata.length === 0) {
                     this._originalRoomdata = JSON.parse(JSON.stringify(mappedData));
+                }
+
+                if (oFromDate) {
+                    const oDateFormat = DateFormat.getDateInstance({ pattern: "yyyy-MM-dd" });
+                    const sFromDate = oDateFormat.format(oFromDate);
+                    const sToDate = oDateFormat.format(oToDate);
+                    mappedData = mappedData.filter(({ InvoiceDate }) => {
+                        const sCreatedDate = InvoiceDate ? oDateFormat.format(new Date(InvoiceDate)) : "";
+                        return sCreatedDate >= sFromDate && sCreatedDate <= sToDate;
+                    });
                 }
 
                 // Set filtered data to table
@@ -583,6 +616,7 @@ sap.ui.define([
             this.getView().byId("Dm_id_CustomerName").setValue("")
             this.getView().byId("DM_id_RoomNo").setSelectedKey("")
             this.getView().byId("DM_id_Status").setSelectedKey("")
+            this.byId("DM_id_CreatedDate").setValue("").setValueState("None");
         },
 
         RD_onDownload: function () {
@@ -626,9 +660,9 @@ sap.ui.define([
                 { label: "Booking ID", property: "BookingID", type: "string" },
                 { label: "Customer Name", property: "CustomerName", type: "string" },
                 { label: "Room No", property: "RoomNo", type: "string" },
+                { label: this.i18nModel.getText("Createddate"), property: "InvoiceDate", type: "String" },
                 { label: "Actual Cost", property: "TotalCost", type: "string" },
                 { label: "Recover Cost", property: "RecoverCost", type: "string" },
-                { label: "Date", property: "InvoiceDate", type: "String" },
                 { label: "Status", property: "Status", type: "string" },
                 { label: "Recover Date", property: "ReturnDamageDate", type: "string" }
             ];

@@ -34,6 +34,7 @@
 						<fb:control>
 							<ComboBox
 								id="DM_id_PropertyName"
+								placeholder="{i18n>placeSelectBranchCode}"
 								items="{BranchModel>/}"
 								showClearIcon="true"
 								showSecondaryValues="true">
@@ -54,6 +55,7 @@
 						<fb:control>
 							<ComboBox
                                 id="Dm_id_CustomerName"
+								placeholder="{i18n>selectBookingId}"
 								showClearIcon="true"
 								showSecondaryValues="true"
 								filterSecondaryValues="true">
@@ -70,6 +72,7 @@
 						<fb:control>
 							<ComboBox
                                 id="DM_id_RoomNo"
+                                placeholder="{i18n>selectRoomNumber}"
                                 items="{RoomDetailsModel>/}"
                                 showClearIcon="true">
 								<core:Item key="{RoomDetailsModel>RoomNo}" 
@@ -88,6 +91,7 @@
 						<fb:control>
 							<ComboBox
                                 id="DM_id_Status"
+                                placeholder="{i18n>selectStatus}"
                                 showClearIcon="true">
                                 <core:ListItem
                                     key="Damage Raised"
@@ -98,6 +102,22 @@
                                     text="{i18n>damageClaimed_fe51}"
                                 />
 							</ComboBox>
+						</fb:control>
+					</fb:FilterGroupItem>
+				</fb:filterGroupItems>
+				<fb:filterGroupItems>
+					<fb:FilterGroupItem
+						name="InvoiceDate"
+						label="{i18n>Createddate}"
+						groupName="Group"
+						visibleInFilterBar="true">
+						<fb:control>
+							<DateRangeSelection
+								id="DM_id_CreatedDate"
+								placeholder="{i18n>DateRange}"
+								displayFormat="dd/MM/yyyy"
+								change=".onCreatedDateRangeChange"
+								valueStateText="{i18n>Pleaseentervaliddates}"/>
 						</fb:control>
 					</fb:FilterGroupItem>
 				</fb:filterGroupItems>

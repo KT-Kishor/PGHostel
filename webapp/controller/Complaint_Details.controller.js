@@ -462,12 +462,9 @@ oAssignedTo.setSelectedItem(
                     return;
                 }
             }
-               var loginResponse = await this.ajaxReadWithJQuery("HM_StaffEmailIDs", {
-                BranchCode: Complaint.BranchCode
-            });
+            let payload;
             if ((Complaint.Status === "Pending" || Complaint.Status === "In Progress") && this.flag === false) {
-
-                var payload = {
+                payload = {
                     AssignedBy: Assignedto, 
                     EstimatDate: EstimatDate.includes("-") ? EstimatDate : EstimatDate.split("/").reverse().join("-"),
                     Status: "In Progress",
@@ -477,26 +474,19 @@ oAssignedTo.setSelectedItem(
                     RoomNo: Complaint.RoomNo,
                     ComplaintType: Complaint.ComplaintType,
                     Description:Complaint.Description,
-                    CustomerName: Complaint.CustomerName
-
+                    CustomerName: Complaint.CustomerName,
+                    Updated: Complaint.Status === "In Progress"
                 };
-            }
-            if(Complaint.Status === "In Progress" && this.flag === false){
-                payload.Updated=true
-            }else{
-                payload.Updated=false
-            }
-            if ((Complaint.Status === "In Progress" || Complaint.Status === "Resolved") && this.flag === true) {
-                this.getBusyDialog()
-                    
-         
-
+            } else if ((Complaint.Status === "In Progress" || Complaint.Status === "Resolved") && this.flag === true) {
+                const loginResponse = await this.ajaxReadWithJQuery("HM_StaffEmailIDs", {
+                    BranchCode: Complaint.BranchCode
+                });
             const ccemailIds = (loginResponse.data || [])
                 .map(item => item.EmailID?.trim())
                 .filter(Boolean)
                 .join(",");
 
-                var payload = {
+                payload = {
                     ResolutionDate: ResolutionDate.split("/").reverse().join("-") || "",
                     Comment: Comments,
                     Status: "Resolved",
@@ -508,6 +498,9 @@ oAssignedTo.setSelectedItem(
                     BranchName: Complaint.BranchName,
                     ccmailids:ccemailIds
                 };
+            } else {
+                MessageToast.show(this.i18nModel.getText(this.flag ? "wecannotresolve" : "wecannotAssign"));
+                return;
             }
             this.getBusyDialog()
 
