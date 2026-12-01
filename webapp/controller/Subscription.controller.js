@@ -657,6 +657,7 @@ _activateSubscription: async function (
                 StartDate: fnFormatDate(oStartDate),
                 EndDate: fnFormatDate(oEndDate),
                 Amount: fAmount,
+                IsTrial:bIsFreeTrial ? 1 : 0,
                 SubscriptionStatus: bIsFreeTrial ? "Active" : "Pending",
                 PaymentStatus: bIsFreeTrial ? "Success" : "Pending"
             }
