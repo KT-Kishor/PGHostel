@@ -144,7 +144,9 @@
 					<Column demandPopin="true">
 						<Text text="{i18n>roomNo}" tooltip="{i18n>roomNo}"/>
 					</Column>
-					
+					<Column minScreenWidth="Tablet" demandPopin="true">
+						<Text text="{i18n>Createddate}" tooltip="{i18n>Createddate}"/>
+					</Column>
 					<Column minScreenWidth="Tablet" demandPopin="true">
 						<Text text="{i18n>totalcost}" tooltip="{i18n>totalcost}"/>
 					</Column>
@@ -167,9 +169,9 @@
 							<Text text="{Damage>BookingID}" />
 							<Text text="{Damage>CustomerName}" />
 							<Text text="{Damage>RoomNo}" />
+							<Text text="{path: 'Damage>InvoiceDate', formatter: '.Formatter.formatDate'}"/>
 							<Text text="{parts: ['Damage>TotalCost','Damage>Currency'], formatter: '.Formatter.formatCurrency'}"/>
 							<Text text="{parts: ['Damage>RecoverCost','Damage>Currency'], formatter: '.Formatter.formatCurrency'}"/>
-							<!-- <Text text="{path: 'Damage>InvoiceDate', formatter: '.Formatter.formatDate'}"/> -->
 							<ObjectStatus
 							inverted="false"
 							text="{Damage>Status}"
