@@ -113,13 +113,15 @@
                                             height="400px"
                                             width="100%"
                                             vizType="{chartTypeModel>/monthly}"
+                                            selectData=".onDamageChartSelect($event, 'property')"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{
                                                 title: { visible: false },
-                                                plotArea: { dataLabel: { visible: true }, marker: { visible: true } },
+                                                plotArea: { colorPalette: ['#009EAC'], dataLabel: { visible: true }, marker: { visible: true } },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: true }
+                                                legend: { visible: true },
+                                                interaction: { selectability: { mode: 'SINGLE' } }
                                             }"
                                         >
                                             <viz:dataset>
@@ -209,13 +211,15 @@
                                             id="idDailyDamageChart"
                                             height="400px"
                                             vizType="{chartTypeModel>/daily}"
+                                            selectData=".onDamageChartSelect($event, 'daily')"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{
                                                 title: { visible: false },
-                                                plotArea: { dataLabel: { visible: true, formatString: '0' }, marker: { visible: true } },
+                                                plotArea: { colorPalette: ['#009EAC'], dataLabel: { visible: true, formatString: '0' }, marker: { visible: true } },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: false }
+                                                legend: { visible: false },
+                                                interaction: { selectability: { mode: 'SINGLE' } }
                                             }"
                                         >
                                             <viz:dataset>
@@ -308,12 +312,27 @@
                                             id="idStatusChart"
                                             height="400px"
                                             vizType="{chartTypeModel>/status}"
+                                            selectData=".onDamageChartSelect($event, 'status')"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{= {
                                                 legend: { visible: true },
                                                 title: { visible: false },
                                                 plotArea: {
-                                                    colorPalette: ['#0b8400', '#ec3b14'],
+                                                    dataPointStyle: {
+                                                        rules: [
+                                                            {
+                                                                dataContext: { Status: 'Damage Claimed' },
+                                                                displayName: %{i18n>damageClaimed_fe51},
+                                                                properties: { color: '#009EAC' }
+                                                            },
+                                                            {
+                                                                dataContext: { Status: 'Damage Raised' },
+                                                                displayName: %{i18n>damageRaised},
+                                                                properties: { color: '#FF9800' }
+                                                            }
+                                                        ]
+                                                    },
+                                                    marker: { visible: true },
                                                     dataLabel: (%{chartTypeModel>/status} === 'stacked_column' || %{chartTypeModel>/status} === 'stacked_bar')
                                                         ? { visible: false, showTotal: true }
                                                         : { visible: true, showTotal: false }
@@ -322,7 +341,8 @@
                                                     title: { text: 'Total records' },
                                                     label: { formatString: '0' }
                                                 },
-                                                categoryAxis: { title: { text: 'Status' } }
+                                                categoryAxis: { title: { text: 'Status' } },
+                                                interaction: { selectability: { mode: 'SINGLE' } }
                                             } }"
                                         >
                                             <viz:dataset>
@@ -409,12 +429,27 @@
                                         <viz:VizFrame
                                             height="400px"
                                             vizType="{chartTypeModel>/payment}"
+                                            selectData=".onDamageChartSelect($event, 'type')"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{= {
                                                 legend: { visible: true },
                                                 title: { visible: false },
                                                 plotArea: {
-                                                    colorPalette: ['#ff9800', '#e30613'],
+                                                    dataPointStyle: {
+                                                        rules: [
+                                                            {
+                                                                dataContext: { Type: 'Damage' },
+                                                                displayName: %{i18n>damage},
+                                                                properties: { color: '#009EAC' }
+                                                            },
+                                                            {
+                                                                dataContext: { Type: 'Missing' },
+                                                                displayName: %{i18n>missing},
+                                                                properties: { color: '#FF9800' }
+                                                            }
+                                                        ]
+                                                    },
+                                                    marker: { visible: true },
                                                     dataLabel: (%{chartTypeModel>/payment} === 'stacked_column' || %{chartTypeModel>/payment} === 'stacked_bar')
                                                         ? { visible: false, showTotal: true }
                                                         : { visible: true, showTotal: false }
@@ -423,7 +458,8 @@
                                                     title: { text: 'Total records' },
                                                     label: { formatString: '0' }
                                                 },
-                                                categoryAxis: { title: { text: 'Damage type' } }
+                                                categoryAxis: { title: { text: 'Damage type' } },
+                                                interaction: { selectability: { mode: 'SINGLE' } }
                                             } }"
                                         >
                                             <viz:dataset>

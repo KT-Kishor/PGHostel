@@ -2,10 +2,9 @@ sap.ui.define([
     "./BaseController",
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageToast",
-    "sap/ui/core/Fragment",
     "sap/viz/ui5/controls/VizTooltip",
     "../model/formatter"
-], function (BaseController, JSONModel, MessageToast, Fragment, VizTooltip, Formatter) {
+], function (BaseController, JSONModel, MessageToast, VizTooltip, Formatter) {
     "use strict";
     return BaseController.extend("sap.ui.com.project1.controller.DamageDashboard", {
         Formatter: Formatter,
@@ -140,12 +139,11 @@ sap.ui.define([
                 const aTypeData = (oType?.data || []).map(d => ({ Type: d.name, Count: d.count }));
                 const aStatusData = (oStatus?.data || []).map(d => ({ Status: d.name, Count: d.count }));
 
-                this.getView().setModel(new JSONModel(aTypeData), "typeModel");
-                this.getView().setModel(new JSONModel(aStatusData), "statusModel");
                 console.log("STATUS MODEL:", aStatusData);
 
                 const oDamageResponse = await this.ajaxReadWithJQuery("HM_Damage", oDamageFilters);
                 const aDamages = Array.isArray(oDamageResponse?.data) ? oDamageResponse.data : [];
+                const aInvoiceDamages = [];
                 const mPropertyTotals = new Map();
                 const mDailyTotals = new Map();
                 const getCalendarDate = vDate => {
@@ -153,32 +151,36 @@ sap.ui.define([
                     const sDate = typeof vDate === "string" ? vDate.slice(0, 10) : "";
                     return /^\d{4}-\d{2}-\d{2}$/.test(sDate) ? sDate : "";
                 };
+                const isWithinRange = sDate => !startDate || (sDate >= startDate && sDate <= endDate);
                 const toHundredths = vAmount => {
                     const nAmount = Number(vAmount);
                     return Number.isFinite(nAmount) ? Math.round(nAmount * 100) : 0;
                 };
                 const addDamageTotals = (mTotals, sKey, oDamage) => {
                     const sCurrency = String(oDamage.Currency || "").trim().toUpperCase();
-                    const oTotals = mTotals.get(sKey) || { Count: 0, Costs: new Map() };
+                    const oTotals = mTotals.get(sKey) || { Records: [], Costs: new Map() };
                     const oCosts = oTotals.Costs.get(sCurrency) || { TotalCost: 0, RecoverCost: 0 };
                     oCosts.TotalCost += toHundredths(oDamage.TotalCost);
                     oCosts.RecoverCost += toHundredths(oDamage.RecoverCost);
                     oTotals.Costs.set(sCurrency, oCosts);
-                    oTotals.Count++;
+                    oTotals.Records.push(oDamage);
                     mTotals.set(sKey, oTotals);
                 };
                 for (const oDamage of aDamages) {
-                    const sBranchCode = oDamage?.BranchCode;
-                    const sInvoiceDate = getCalendarDate(oDamage?.InvoiceDate);
-                    if (sBranchCode && (!startDate || (sInvoiceDate >= startDate && sInvoiceDate <= endDate))) {
-                        addDamageTotals(mPropertyTotals, sBranchCode, oDamage);
+                    if (!oDamage) continue;
+                    const sInvoiceDate = getCalendarDate(oDamage.InvoiceDate);
+                    if (isWithinRange(sInvoiceDate)) {
+                        aInvoiceDamages.push(oDamage);
+                        if (oDamage.BranchCode) {
+                            addDamageTotals(mPropertyTotals, oDamage.BranchCode, oDamage);
+                        }
                     }
 
-                    const sStatus = oDamage?.Status;
+                    const sStatus = oDamage.Status;
                     if (sStatus !== "Damage Raised" && sStatus !== "Damage Claimed") continue;
 
                     const sDate = sStatus === "Damage Claimed" ? getCalendarDate(oDamage.ReturnDamageDate) : sInvoiceDate;
-                    if (!sDate || (startDate && (sDate < startDate || sDate > endDate))) continue;
+                    if (!sDate || !isWithinRange(sDate)) continue;
 
                     addDamageTotals(mDailyTotals, sDate, oDamage);
                 }
@@ -191,22 +193,27 @@ sap.ui.define([
                 const aItemsData = Array.from(mPropertyTotals, ([sBranchCode, oTotals]) => ({
                     BranchCode: sBranchCode,
                     PropertyName: mPropertyNames.get(sBranchCode) || this.i18nModel.getText("missing"),
-                    Count: oTotals.Count,
+                    Count: oTotals.Records.length,
+                    Records: oTotals.Records,
                     TotalCost: formatCosts(oTotals.Costs, "TotalCost"),
                     RecoverCost: formatCosts(oTotals.Costs, "RecoverCost")
                 })).sort((a, b) => a.PropertyName.localeCompare(b.PropertyName));
-                this.getView().setModel(new JSONModel(aItemsData), "itemsModel");
-
                 const aDailyData = Array.from(mDailyTotals.keys()).sort().map(sDate => {
                     const oTotals = mDailyTotals.get(sDate);
                     return {
                         Date: Formatter.formatDateString(sDate),
-                        Count: oTotals.Count,
+                        Count: oTotals.Records.length,
+                        Records: oTotals.Records,
                         TotalCost: formatCosts(oTotals.Costs, "TotalCost"),
                         RecoverCost: formatCosts(oTotals.Costs, "RecoverCost")
                     };
                 });
-                this.getView().setModel(new JSONModel({
+                this._oDamageDrilldown = { aInvoiceDamages, mPropertyNames };
+                const oView = this.getView();
+                oView.setModel(new JSONModel(aTypeData), "typeModel");
+                oView.setModel(new JSONModel(aStatusData), "statusModel");
+                oView.setModel(new JSONModel(aItemsData), "itemsModel");
+                oView.setModel(new JSONModel({
                     data: aDailyData,
                     totalCount: aDailyData.reduce((iTotal, oDay) => iTotal + oDay.Count, 0)
                 }), "dailyModel");
@@ -215,6 +222,132 @@ sap.ui.define([
             } finally {
                 this.closeBusyDialog()
             }
+        },
+
+        onDamageChartSelect: async function (oEvent, sChart) {
+            const oDrilldown = this._oDamageDrilldown;
+            const oChart = oEvent.getSource();
+            const sDimension = oChart.getDataset()?.getDimensions()[0]?.getName();
+            const vSelected = oEvent.getParameter("data")?.[0]?.data?.[sDimension];
+            if (!oDrilldown || vSelected == null || vSelected === "") return;
+
+            const oView = this.getView();
+            let sSelection = String(vSelected);
+            let aRecords = [];
+            if (sChart === "property") {
+                const aProperties = oView.getModel("itemsModel").getData();
+                const aSameName = aProperties.filter(oProperty => oProperty.PropertyName === sSelection);
+                const oProperty = aProperties.find(oProperty => String(oProperty.BranchCode) === sSelection) ||
+                    (aSameName.length === 1 ? aSameName[0] : null);
+                aRecords = oProperty?.Records || [];
+                sSelection = oProperty?.PropertyName || sSelection;
+            } else if (sChart === "daily") {
+                const aDays = oView.getModel("dailyModel").getProperty("/data");
+                aRecords = aDays.find(oDay => oDay.Date === sSelection)?.Records || [];
+            } else if (sChart === "status") {
+                aRecords = oDrilldown.aInvoiceDamages.filter(oDamage => oDamage.Status === sSelection);
+            }
+
+            const formatRows = aDamages => aDamages.map(oDamage => ({
+                ...oDamage,
+                BranchName: oDamage.BranchName || oDrilldown.mPropertyNames.get(oDamage.BranchCode) || oDamage.BranchCode
+            }));
+            let oDialogModel;
+            try {
+                if (!this._pDamageChartDetails) {
+                    this._pDamageChartDetails = this.loadFragment({
+                        name: "sap.ui.com.project1.fragment.DamageChartDetails"
+                    }).catch(oError => {
+                        this._pDamageChartDetails = null;
+                        throw oError;
+                    });
+                }
+                const oDialog = await this._pDamageChartDetails;
+                oChart.vizSelection([], { clearSelection: true });
+                if (oDrilldown !== this._oDamageDrilldown) return;
+
+                oDialogModel = new JSONModel({
+                    selection: sSelection,
+                    rows: formatRows(aRecords),
+                    noDataText: ""
+                });
+                oDialog.setModel(oDialogModel, "damageDrilldown");
+                oDialog.open();
+
+                if (sChart === "type") {
+                    if (!oDrilldown.pTypeRows) {
+                        this.getBusyDialog();
+                        oDrilldown.pTypeRows = this._loadDamageTypeRows(oDrilldown.aInvoiceDamages)
+                            .catch(oError => {
+                                oDrilldown.pTypeRows = null;
+                                throw oError;
+                            })
+                            .finally(() => this.closeBusyDialog());
+                    }
+                    const mTypeRows = await oDrilldown.pTypeRows;
+                    oDialogModel.setProperty("/rows", formatRows(mTypeRows.get(sSelection) || []));
+                }
+            } catch (oError) {
+                const sMessage = this.i18nModel.getText("commonErrorMessage");
+                if (oDialogModel) {
+                    oDialogModel.setProperty("/noDataText", sMessage);
+                } else {
+                    oChart.vizSelection([], { clearSelection: true });
+                    MessageToast.show(sMessage);
+                }
+            }
+        },
+
+        _loadDamageTypeRows: async function (aDamages) {
+            const mDamageById = new Map(aDamages.filter(oDamage => oDamage.DamageID)
+                .map(oDamage => [String(oDamage.DamageID), oDamage]));
+            const mTypeRows = new Map();
+            if (!mDamageById.size) return mTypeRows;
+
+            const oResponse = await this.ajaxReadWithJQuery("HM_DamageItem", {
+                DamageID: Array.from(mDamageById.keys()).join(",")
+            });
+            const aDetails = Array.isArray(oResponse?.data) ? oResponse.data : [oResponse?.data];
+            const mTypesByDamageId = new Map();
+            for (const oDetails of aDetails) {
+                if (!Array.isArray(oDetails?.HM_DamageItem)) {
+                    throw new Error("Damage items were not returned");
+                }
+                const vHeaderId = oDetails.HM_Damage?.length === 1 ? oDetails.HM_Damage[0]?.DamageID : undefined;
+                for (const oItem of oDetails.HM_DamageItem) {
+                    if (!oItem?.Type) continue;
+                    const sDamageId = String(oItem.DamageID || vHeaderId || "");
+                    if (!mDamageById.has(sDamageId)) continue;
+                    const oTypes = mTypesByDamageId.get(sDamageId) || new Set();
+                    oTypes.add(oItem.Type);
+                    mTypesByDamageId.set(sDamageId, oTypes);
+                }
+            }
+
+            for (const [sDamageId, oDamage] of mDamageById) {
+                for (const sType of mTypesByDamageId.get(sDamageId) || []) {
+                    const aRows = mTypeRows.get(sType) || [];
+                    aRows.push(oDamage);
+                    mTypeRows.set(sType, aRows);
+                }
+            }
+            return mTypeRows;
+        },
+
+        onCloseDamageChartDetails: function () {
+            this.byId("damageChartDetailsDialog").close();
+        },
+
+        onDamageChartRowPress: function (oEvent) {
+            const sDamageID = oEvent.getSource().getBindingContext("damageDrilldown")?.getProperty("DamageID");
+            if (!sDamageID) return;
+            const sRouteHash = this.getOwnerComponent().getRouter().getURL("RouteDamageDetails", {
+                sPath: encodeURIComponent(sDamageID)
+            });
+            const oDetailsUrl = new URL(window.location.href);
+            // Match the browser hash written by navTo before UI5 decodes it on startup.
+            oDetailsUrl.hash = "/" + encodeURI(sRouteHash);
+            window.open(oDetailsUrl.href, "_blank", "noopener,noreferrer");
         },
 
         _setDefaultDates: function () {
