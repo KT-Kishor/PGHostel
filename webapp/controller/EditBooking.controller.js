@@ -138,6 +138,19 @@ sap.ui.define([
             BookingController.prototype.onDeleteFamilyMemberRow.call(this, oEvent);
         },
 
+        _saveMemberWithIdentityDocument: async function (oMember, oDraft, bCreate, sPreviousType) {
+            if (!bCreate && oDraft.DocumentFile) {
+                const sBookingID = this.getView().getModel("HostelModel").getProperty("/BookingID");
+                const sLoginName = this.getOwnerComponent().getModel("LoginModel")?.getProperty("/UserName");
+                if (!sBookingID || !sLoginName) {
+                    throw new Error(this.getI18nText("failedSaveMember"));
+                }
+                oMember = { ...oMember, BookingID: sBookingID, LoginName: sLoginName };
+            }
+
+            return BookingController.prototype._saveMemberWithIdentityDocument.call(this, oMember, oDraft, bCreate, sPreviousType);
+        },
+
         /**
          * Decode a base64 route parameter that may arrive single- OR double-URL-encoded.
          * navTo with a query object (e.g. the FromMyBookings flag) makes UI5 re-encode the
@@ -408,7 +421,6 @@ sap.ui.define([
                 oHostelModel.setData(oEditData);
                 oHostelModel.setProperty("/IsEditMode", true);
                 this._updateEndDateMinDate();
-                oHostelModel.setProperty("/BookingID", sBookingID);
                 oHostelModel.setProperty("/EditMemberID", oBooking.MemberID || oCustomer.MemberID || "");
                 oHostelModel.setProperty("/HasExistingPayments", aExistingPayments.length > 0);
                 oHostelModel.setProperty("/PaymentPaidAmount", fPaymentPaidAmount);
@@ -1515,7 +1527,7 @@ sap.ui.define([
 
             return {
                 // Booking identifiers
-                BookingID: sBookingID || oBooking.BookingID || "",
+                BookingID: oBooking.BookingID || oCustomer.BookingID || sBookingID || "",
                 UserID: oBooking.UserID || oCustomer.UserID || "",
                 MemberID: oBooking.MemberID || oCustomer.MemberID || "",
                 BookingDate: oBooking.BookingDate || new Date().toISOString(),
