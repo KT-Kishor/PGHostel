@@ -730,6 +730,7 @@
                                                         value="{ManageInvoiceItemModel>GrossPrice}"
                                                         textAlign="End"
                                                         editable="{ManageInvoiceItemModel>GrossPriceEditable}"
+                                                        liveChange="onGrossPriceLiveChange"
                                                         change="GrossPriceChange"
                                                     />
                                                 </m:cells>
