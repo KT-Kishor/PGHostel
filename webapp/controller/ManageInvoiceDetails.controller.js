@@ -5658,6 +5658,31 @@ sap.ui.define([
                 this._validateAndCalculateInvoiceItem(oData, oEvent.getSource());
             },
 
+            onGrossPriceLiveChange: function (oEvent) {
+                const oInput = oEvent.getSource();
+                const sValue = oEvent.getParameter("value");
+                const oModel = this.getView().getModel("ManageInvoiceItemModel");
+                const oCtx = oInput.getBindingContext("ManageInvoiceItemModel");
+
+                let sFilteredValue = sValue
+                    .replace(/[^0-9.]/g, "")
+                    .replace(/(\..*)\./g, "$1");
+
+                if (sFilteredValue.includes(".")) {
+                    const aParts = sFilteredValue.split(".");
+                    aParts[1] = aParts[1].slice(0, 2);
+                    sFilteredValue = aParts.join(".");
+                }
+
+                if (sFilteredValue !== sValue) {
+                    oInput.setValue(sFilteredValue);
+                }
+
+                if (oCtx) {
+                    oModel.setProperty(oCtx.getPath() + "/GrossPrice", sFilteredValue);
+                }
+            },
+
             GrossPriceChange: function (oEvent) {
                 const oContext = oEvent.getSource().getBindingContext("ManageInvoiceItemModel");
                 const oData = oContext.getObject();
