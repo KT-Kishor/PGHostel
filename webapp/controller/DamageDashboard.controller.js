@@ -3,20 +3,24 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageToast",
     "sap/viz/ui5/controls/VizTooltip",
+    "sap/viz/ui5/controls/common/feeds/FeedItem",
     "../model/formatter"
-], function (BaseController, JSONModel, MessageToast, VizTooltip, Formatter) {
+], function (BaseController, JSONModel, MessageToast, VizTooltip, FeedItem, Formatter) {
     "use strict";
     return BaseController.extend("sap.ui.com.project1.controller.DamageDashboard", {
         Formatter: Formatter,
         onInit: function () {
             this.getRouter().attachRoutePatternMatched(this._onRouteMatched, this);
-            // Stacked bars keep the color legend without reserving empty slots beside each bar.
             this.getView().setModel(new JSONModel({
                 monthly: "column",
-                daily: "column",
-                status: "stacked_column",
-                payment: "stacked_column"
+                daily: "line",
+                status: "pie",
+                payment: "bar",
+                piePalette: ["#009EAC"]
             }), "chartTypeModel");
+            const oChartTypes = this.getView().getModel("chartTypeModel");
+            this._updateDistributionChartFeeds("idStatusChart", oChartTypes.getProperty("/status"), "Total Records", "Status");
+            this._updateDistributionChartFeeds("idTypeDamageChart", oChartTypes.getProperty("/payment"), "Total Records", "Type");
             this._connectDamageTooltip("idPropertyDamageChart");
             this._connectDamageTooltip("idDailyDamageChart");
         },
@@ -383,6 +387,33 @@ sap.ui.define([
             oYearRange.setSecondDateValue(lastDay);
         },
 
+        _updateDistributionChartFeeds: function (sChartId, sChartType, sMeasure, sDimension) {
+            const oChart = this.byId(sChartId);
+            if (!oChart) {
+                return;
+            }
+            // Pie charts need size/color; cartesian charts need valueAxis/categoryAxis.
+            const bPie = sChartType === "pie";
+            oChart.destroyFeeds();
+            oChart.addFeed(new FeedItem({
+                uid: bPie ? "size" : "valueAxis",
+                type: "Measure",
+                values: [sMeasure]
+            }));
+            if (!bPie) {
+                oChart.addFeed(new FeedItem({
+                    uid: "categoryAxis",
+                    type: "Dimension",
+                    values: [sDimension]
+                }));
+            }
+            oChart.addFeed(new FeedItem({
+                uid: "color",
+                type: "Dimension",
+                values: [sDimension]
+            }));
+        },
+
         onColumnChart: function () {
             this.getView().getModel("chartTypeModel").setProperty("/monthly", "column");
         },
@@ -411,35 +442,47 @@ sap.ui.define([
             this.getView().getModel("chartTypeModel").setProperty("/daily", "line");
         },
 
+        ondayPieChart: function () {
+            this.getView().getModel("chartTypeModel").setProperty("/daily", "pie");
+        },
+
         onStatusColumnChart: function () {
+            this._updateDistributionChartFeeds("idStatusChart", "stacked_column", "Total Records", "Status");
             this.getView().getModel("chartTypeModel").setProperty("/status", "stacked_column");
         },
 
         onStatusBarChart: function () {
+            this._updateDistributionChartFeeds("idStatusChart", "stacked_bar", "Total Records", "Status");
             this.getView().getModel("chartTypeModel").setProperty("/status", "stacked_bar");
         },
 
         onStatusLineChart: function () {
+            this._updateDistributionChartFeeds("idStatusChart", "line", "Total Records", "Status");
             this.getView().getModel("chartTypeModel").setProperty("/status", "line");
         },
 
         onStatusPieChart: function () {
+            this._updateDistributionChartFeeds("idStatusChart", "pie", "Total Records", "Status");
             this.getView().getModel("chartTypeModel").setProperty("/status", "pie");
         },
 
         onPayColumnChart: function () {
+            this._updateDistributionChartFeeds("idTypeDamageChart", "stacked_column", "Total Records", "Type");
             this.getView().getModel("chartTypeModel").setProperty("/payment", "stacked_column");
         },
 
         onPayBarChart: function () {
+            this._updateDistributionChartFeeds("idTypeDamageChart", "stacked_bar", "Total Records", "Type");
             this.getView().getModel("chartTypeModel").setProperty("/payment", "stacked_bar");
         },
 
         onPayLineChart: function () {
+            this._updateDistributionChartFeeds("idTypeDamageChart", "line", "Total Records", "Type");
             this.getView().getModel("chartTypeModel").setProperty("/payment", "line");
         },
 
         onPayPieChart: function () {
+            this._updateDistributionChartFeeds("idTypeDamageChart", "pie", "Total Records", "Type");
             this.getView().getModel("chartTypeModel").setProperty("/payment", "pie");
         },
 

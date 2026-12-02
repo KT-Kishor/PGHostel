@@ -97,6 +97,11 @@
                                 icon="sap-icon://line-chart"
                                 press="onLineChart"
                             />
+                            <Button
+                                icon="sap-icon://pie-chart"
+                                tooltip="{i18n>pieChart}"
+                                press="onPieChart"
+                            />
                         </Toolbar>
                     </f:header>
 
@@ -115,14 +120,18 @@
                                             vizType="{chartTypeModel>/monthly}"
                                             selectData=".onDamageChartSelect($event, 'property')"
                                             uiConfig="{applicationSet:'fiori'}"
-                                            vizProperties="{
+                                            vizProperties="{= {
                                                 title: { visible: false },
-                                                plotArea: { colorPalette: ['#009EAC'], dataLabel: { visible: true }, marker: { visible: true } },
+                                                plotArea: {
+                                                    colorPalette: %{chartTypeModel>/monthly} === 'pie' ? %{chartTypeModel>/piePalette} : ['#009EAC'],
+                                                    dataLabel: { visible: true },
+                                                    marker: { visible: true }
+                                                },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: true },
+                                                legend: { visible: %{chartTypeModel>/monthly} !== 'pie' },
                                                 interaction: { selectability: { mode: 'SINGLE' } }
-                                            }"
+                                            } }"
                                         >
                                             <viz:dataset>
                                                 <viz.data:FlattenedDataset
@@ -196,6 +205,11 @@
                                 icon="sap-icon://line-chart"
                                 press="ondayLineChart"
                             />
+                            <Button
+                                icon="sap-icon://pie-chart"
+                                tooltip="{i18n>pieChart}"
+                                press="ondayPieChart"
+                            />
                         </Toolbar>
                     </f:header>
 
@@ -213,14 +227,21 @@
                                             vizType="{chartTypeModel>/daily}"
                                             selectData=".onDamageChartSelect($event, 'daily')"
                                             uiConfig="{applicationSet:'fiori'}"
-                                            vizProperties="{
+                                            vizProperties="{= {
                                                 title: { visible: false },
-                                                plotArea: { colorPalette: ['#009EAC'], dataLabel: { visible: true, formatString: '0' }, marker: { visible: true } },
+                                                plotArea: {
+                                                    colorPalette: %{chartTypeModel>/daily} === 'pie' ? %{chartTypeModel>/piePalette} : ['#009EAC'],
+                                                    dataLabel: {
+                                                        visible: true,
+                                                        formatString: %{chartTypeModel>/daily} === 'pie' ? '0.0%' : '0'
+                                                    },
+                                                    marker: { visible: true }
+                                                },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
                                                 legend: { visible: false },
                                                 interaction: { selectability: { mode: 'SINGLE' } }
-                                            }"
+                                            } }"
                                         >
                                             <viz:dataset>
                                                 <viz.data:FlattenedDataset
@@ -366,14 +387,9 @@
 
                                             <viz:feeds>
                                                 <viz.feeds:FeedItem
-                                                    uid="valueAxis"
+                                                    uid="size"
                                                     type="Measure"
                                                     values="Total Records"
-                                                />
-                                                <viz.feeds:FeedItem
-                                                    uid="categoryAxis"
-                                                    type="Dimension"
-                                                    values="Status"
                                                 />
                                                 <viz.feeds:FeedItem
                                                     uid="color"
@@ -427,6 +443,7 @@
                                 <com:ChartContainerContent>
                                     <com:content>
                                         <viz:VizFrame
+                                            id="idTypeDamageChart"
                                             height="400px"
                                             vizType="{chartTypeModel>/payment}"
                                             selectData=".onDamageChartSelect($event, 'type')"

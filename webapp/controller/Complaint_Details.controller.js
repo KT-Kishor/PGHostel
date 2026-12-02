@@ -515,12 +515,16 @@ oAssignedTo.setSelectedItem(
 
             var table = this.byId("idPOTable1");
             table.removeSelections();
+            this.byId("CD_id_resolveBtn").setEnabled(false);
+            this.byId("CD_id_assignBtn").setEnabled(false);
             this.CD_Dialog.close();
 
         },
         onAddComplainCancel: function () {
             var table = this.byId("idPOTable1");
             table.removeSelections();
+            this.byId("CD_id_resolveBtn").setEnabled(false);
+            this.byId("CD_id_assignBtn").setEnabled(false);
             this.CD_Dialog.close();
 
         },
@@ -529,6 +533,32 @@ oAssignedTo.setSelectedItem(
         },
         onCommentsLiveChange: function (oEvent) {
             utils._LCvalidateMandatoryField(oEvent.getSource(), "ID");
+        },
+        CD_onSelectionChange: function () {
+            var oTable = this.byId("idPOTable1");
+            var oSelected = oTable.getSelectedItem();
+            var oResolveBtn = this.byId("CD_id_resolveBtn");
+            var oAssignBtn = this.byId("CD_id_assignBtn");
+
+            if (!oSelected) {
+                if (oResolveBtn) {
+                    oResolveBtn.setEnabled(false);
+                }
+                if (oAssignBtn) {
+                    oAssignBtn.setEnabled(false);
+                }
+                return;
+            }
+
+            var oData = oSelected.getBindingContext("ComplaintModel").getObject();
+            var bResolved = oData.Status === "Resolved";
+
+            if (oResolveBtn) {
+                oResolveBtn.setEnabled(!bResolved);
+            }
+            if (oAssignBtn) {
+                oAssignBtn.setEnabled(!bResolved);
+            }
         },
         CD_resolve: function () {
             var table = this.byId("idPOTable1");
@@ -542,6 +572,11 @@ oAssignedTo.setSelectedItem(
             var Model = selected.getBindingContext("ComplaintModel");
             var data = Model.getObject();
             this.flag = true
+            if (data.Status === "Resolved") {
+                MessageToast.show(this.i18nModel.getText("alreadyResolved"));
+                this.byId("CD_id_resolveBtn").setEnabled(false);
+                return;
+            }
             if (data.Status === "Pending") {
                 MessageToast.show(this.i18nModel.getText("wecannotresolve"));
                 return;
