@@ -305,6 +305,8 @@ var sStartingAt = oBundle.getText("StartingAt");
                     return "Indication01"
                 case "In Progress":
                     return "Warning"
+                case "Damage Raised":
+                    return "Error";
                 case "Damage Claimed":
                     return "Success"
                 case "Partially Recovered":

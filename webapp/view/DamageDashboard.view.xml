@@ -328,7 +328,7 @@
                                                             {
                                                                 dataContext: { Status: 'Damage Raised' },
                                                                 displayName: %{i18n>damageRaised},
-                                                                properties: { color: '#FF9800' }
+                                                                properties: { color: '#aa0808' }
                                                             }
                                                         ]
                                                     },
@@ -445,7 +445,7 @@
                                                             {
                                                                 dataContext: { Type: 'Missing' },
                                                                 displayName: %{i18n>missing},
-                                                                properties: { color: '#FF9800' }
+                                                                properties: { color: '#aa0808' }
                                                             }
                                                         ]
                                                     },
