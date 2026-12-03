@@ -31,6 +31,14 @@
                         </fb:control>
                     </fb:FilterGroupItem>
                 </fb:filterGroupItems>
+
+                <fb:filterGroupItems>
+                    <fb:FilterGroupItem name="ComplaintDate" label="{i18n>ComplaintRaisedDate}" groupName="Group" visibleInFilterBar="true">
+                        <fb:control>
+                            <DateRangeSelection id="CD_id_ComplaintDate" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" />
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
             </fb:FilterBar>
             <Table id="idPOTable1" sticky="ColumnHeaders,HeaderToolbar" mode="SingleSelectLeft" width="auto" busyIndicatorDelay="0" updateFinished="onTableUpdateFinished" selectionChange="CD_onSelectionChange" items="{path: 'ComplaintModel>/',  sorter: [{
                     path: 'BranchName', group: true },

@@ -23,6 +23,7 @@ sap.ui.define([
             this.getBusyDialog();
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
+            this._setCurrentMonthComplaintDate();
             this.commonLoginFunction();
             this._ViewDatePickersReadOnly(["CD_id_EstimatedDate", "CD_id_ResolutionDate"],this.getView());
 
@@ -69,6 +70,73 @@ sap.ui.define([
             })
             this.closeBusyDialog()
         },
+        _setCurrentMonthComplaintDate: function () {
+            const oRange = this.byId("CD_id_ComplaintDate");
+            if (!oRange) {
+                return;
+            }
+
+            const oToday = new Date();
+            const iYear = oToday.getFullYear();
+            const iMonth = oToday.getMonth();
+
+            oRange.setDateValue(new Date(iYear, iMonth, 1));
+            oRange.setSecondDateValue(new Date(iYear, iMonth + 1, 0));
+            oRange.setValueState("None");
+            oRange.setValueStateText("");
+        },
+
+        _parseComplaintDate: function (vDate) {
+            if (!vDate) {
+                return null;
+            }
+
+            if (typeof vDate === "string") {
+                const sIso = vDate.slice(0, 10);
+                const aParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sIso);
+                if (aParts) {
+                    return new Date(Number(aParts[1]), Number(aParts[2]) - 1, Number(aParts[3]));
+                }
+            }
+
+            const dDate = new Date(vDate);
+            return Number.isNaN(dDate.getTime()) ? null : dDate;
+        },
+
+        _getComplaintDateRange: function () {
+            const oRange = this.byId("CD_id_ComplaintDate");
+
+            if (!oRange) {
+                return { dStart: null, dEnd: null, bValid: true };
+            }
+
+            const dFrom = oRange.getDateValue();
+            const dTo = oRange.getSecondDateValue();
+            const bHasFrom = !!dFrom;
+            const bHasTo = !!dTo;
+
+            if ((bHasFrom && !bHasTo) || (!bHasFrom && bHasTo) || (bHasFrom && bHasTo && dFrom > dTo)) {
+                oRange.setValueState("Error");
+                oRange.setValueStateText("Select a valid start and end date.");
+                return { dStart: null, dEnd: null, bValid: false };
+            }
+
+            oRange.setValueState("None");
+            oRange.setValueStateText("");
+
+            const dStart = bHasFrom ? new Date(dFrom) : null;
+            const dEnd = bHasTo ? new Date(dTo) : null;
+
+            if (dStart) {
+                dStart.setHours(0, 0, 0, 0);
+            }
+            if (dEnd) {
+                dEnd.setHours(23, 59, 59, 999);
+            }
+
+            return { dStart: dStart, dEnd: dEnd, bValid: true };
+        },
+
         CD_Search:function(){
             if(!this.byId("PCD_id_RoomNo").getSelectedKey() && !this.byId("CD_id_Status").getSelectedKey()){
 
@@ -127,7 +195,28 @@ sap.ui.define([
                 if (flag===true) {
                     this._originalRoomdata = response;
                 }
-                var model = new JSONModel(response);
+
+                // Complaint Date range filter (applied on ComplaintRaisedDate)
+                const oDateRange = this._getComplaintDateRange();
+                if (!oDateRange.bValid) {
+                    return;
+                }
+
+                const aVisibleData = response.filter(item => {
+                    if (!oDateRange.dStart && !oDateRange.dEnd) {
+                        return true;
+                    }
+
+                    const dRaised = this._parseComplaintDate(item.ComplaintRaisedDate);
+                    if (!dRaised) {
+                        return false;
+                    }
+
+                    return (!oDateRange.dStart || dRaised >= oDateRange.dStart) &&
+                        (!oDateRange.dEnd || dRaised <= oDateRange.dEnd);
+                });
+
+                var model = new JSONModel(aVisibleData);
                 this.getView().setModel(model, "ComplaintModel");
 
                 this._populateUniqueFilterValues(this._originalRoomdata);
@@ -336,6 +425,24 @@ oAssignedTo.setSelectedItem(
         CD_onPressClear: function () {
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
+
+            // Same toggle as the complaint dashboard: first clear empties the
+            // date range, pressing clear again refills the current month.
+            const oRange = this.byId("CD_id_ComplaintDate");
+
+            if (!oRange) {
+                return;
+            }
+
+            if (oRange.getDateValue() || oRange.getSecondDateValue() || oRange.getValue()) {
+                oRange.setDateValue(null);
+                oRange.setSecondDateValue(null);
+                oRange.setValue("");
+                oRange.setValueState("None");
+                oRange.setValueStateText("");
+            } else {
+                this._setCurrentMonthComplaintDate();
+            }
         },
         CD_viewimage: function (oEvent) {
             var oContext = oEvent.getSource().getBindingContext("ComplaintModel");
