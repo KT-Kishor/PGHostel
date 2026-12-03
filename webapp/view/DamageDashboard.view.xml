@@ -123,13 +123,14 @@
                                             vizProperties="{= {
                                                 title: { visible: false },
                                                 plotArea: {
-                                                    colorPalette: %{chartTypeModel>/monthly} === 'pie' ? %{chartTypeModel>/piePalette} : ['#009EAC'],
+                                                    colorPalette: %{chartColorModel>/propertyPalette},
+                                                    dataPointStyle: { rules: %{chartColorModel>/propertyRules} },
                                                     dataLabel: { visible: true },
                                                     marker: { visible: true }
                                                 },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: %{chartTypeModel>/monthly} !== 'pie' },
+                                                legend: { visible: true },
                                                 interaction: { selectability: { mode: 'SINGLE' } }
                                             } }"
                                         >
@@ -230,7 +231,8 @@
                                             vizProperties="{= {
                                                 title: { visible: false },
                                                 plotArea: {
-                                                    colorPalette: %{chartTypeModel>/daily} === 'pie' ? %{chartTypeModel>/piePalette} : ['#009EAC'],
+                                                    colorPalette: %{chartColorModel>/dailyPalette},
+                                                    dataPointStyle: { rules: %{chartColorModel>/dailyRules} },
                                                     dataLabel: {
                                                         visible: true,
                                                         formatString: %{chartTypeModel>/daily} === 'pie' ? '0.0%' : '0'
@@ -239,7 +241,7 @@
                                                 },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: false },
+                                                legend: { visible: %{chartTypeModel>/daily} === 'pie' },
                                                 interaction: { selectability: { mode: 'SINGLE' } }
                                             } }"
                                         >

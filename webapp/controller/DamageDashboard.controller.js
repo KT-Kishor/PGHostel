@@ -7,6 +7,40 @@ sap.ui.define([
     "../model/formatter"
 ], function (BaseController, JSONModel, MessageToast, VizTooltip, FeedItem, Formatter) {
     "use strict";
+    const DAMAGE_PRIMARY_COLOR = "#009EAC";
+    const DAMAGE_MIN_PALETTE_SIZE = 8;
+
+    const _toHex = nValue => Math.max(0, Math.min(255, Math.round(nValue))).toString(16).padStart(2, "0");
+
+    const _hslToHex = function (nHue, nSaturation, nLightness) {
+        const nS = nSaturation / 100;
+        const nL = nLightness / 100;
+        const nC = (1 - Math.abs(2 * nL - 1)) * nS;
+        const nX = nC * (1 - Math.abs((nHue / 60) % 2 - 1));
+        const nM = nL - nC / 2;
+        const aRgb = nHue < 60 ? [nC, nX, 0]
+            : nHue < 120 ? [nX, nC, 0]
+            : nHue < 180 ? [0, nC, nX]
+            : nHue < 240 ? [0, nX, nC]
+            : nHue < 300 ? [nX, 0, nC]
+            : [nC, 0, nX];
+        return `#${aRgb.map(nChannel => _toHex((nChannel + nM) * 255)).join("")}`;
+    };
+
+    // Teal stays the primary color; further colors are generated with a golden-angle
+    // hue shift so any number of branches/days gets distinguishable colors.
+    const _getDamageChartPalette = function (iCount) {
+        const iSize = Math.max(iCount || 0, DAMAGE_MIN_PALETTE_SIZE);
+        const aColors = [DAMAGE_PRIMARY_COLOR];
+        for (let i = 1; i < iSize; i++) {
+            const nHue = (190 + i * 137.508) % 360;
+            const nSaturation = i % 2 === 0 ? 68 : 58;
+            const nLightness = i % 3 === 0 ? 38 : 46;
+            aColors.push(_hslToHex(nHue, nSaturation, nLightness));
+        }
+        return aColors;
+    };
+
     return BaseController.extend("sap.ui.com.project1.controller.DamageDashboard", {
         Formatter: Formatter,
         onInit: function () {
@@ -15,9 +49,14 @@ sap.ui.define([
                 monthly: "column",
                 daily: "line",
                 status: "pie",
-                payment: "bar",
-                piePalette: ["#009EAC"]
+                payment: "bar"
             }), "chartTypeModel");
+            this.getView().setModel(new JSONModel({
+                propertyRules: [],
+                dailyRules: [],
+                propertyPalette: _getDamageChartPalette(0),
+                dailyPalette: _getDamageChartPalette(0)
+            }), "chartColorModel");
             const oChartTypes = this.getView().getModel("chartTypeModel");
             this._updateDistributionChartFeeds("idStatusChart", oChartTypes.getProperty("/status"), "Total Records", "Status");
             this._updateDistributionChartFeeds("idTypeDamageChart", oChartTypes.getProperty("/payment"), "Total Records", "Type");
@@ -28,6 +67,15 @@ sap.ui.define([
         onExit: function () {
             this.getRouter()?.detachRoutePatternMatched(this._onRouteMatched, this);
             BaseController.prototype.onExit.call(this);
+        },
+
+        _buildDamageColorRules: function (aRows, sDimensionName, sValueField, sLabelField, aPalette) {
+            const aColors = aPalette || _getDamageChartPalette(aRows.length);
+            return aRows.map((oRow, iIndex) => ({
+                dataContext: { [sDimensionName]: oRow[sValueField] },
+                displayName: oRow[sLabelField],
+                properties: { color: aColors[iIndex % aColors.length] }
+            }));
         },
 
         _connectDamageTooltip: function (sChartId) {
@@ -246,6 +294,14 @@ sap.ui.define([
                     data: aDailyData,
                     totalCount: aDailyData.reduce((iTotal, oDay) => iTotal + oDay.Count, 0)
                 }), "dailyModel");
+                const aPropertyPalette = _getDamageChartPalette(aItemsData.length);
+                const aDailyPalette = _getDamageChartPalette(aDailyData.length);
+                oView.setModel(new JSONModel({
+                    propertyRules: this._buildDamageColorRules(aItemsData, this.i18nModel.getText("propertyName"), "BranchCode", "PropertyName", aPropertyPalette),
+                    dailyRules: this._buildDamageColorRules(aDailyData, this.i18nModel.getText("date"), "Date", "Date", aDailyPalette),
+                    propertyPalette: aPropertyPalette,
+                    dailyPalette: aDailyPalette
+                }), "chartColorModel");
             } catch (err) {
                 sap.m.MessageToast.show(this.i18nModel.getText("Dashboardloadfailed"));
             } finally {
@@ -414,35 +470,64 @@ sap.ui.define([
             }));
         },
 
+        _updateDamageChartFeeds: function (sChartId, sChartType, sDimensionKey) {
+            const oChart = this.byId(sChartId);
+            if (!oChart) {
+                return;
+            }
+            const oBundle = this.getView().getModel("i18n").getResourceBundle();
+            // Pie charts need size/color feeds (color also drives the legend).
+            const bPie = sChartType === "pie";
+            oChart.destroyFeeds();
+            oChart.addFeed(new FeedItem({
+                uid: bPie ? "size" : "valueAxis",
+                type: "Measure",
+                values: [oBundle.getText("DamageCount")]
+            }));
+            oChart.addFeed(new FeedItem({
+                uid: bPie ? "color" : "categoryAxis",
+                type: "Dimension",
+                values: [oBundle.getText(sDimensionKey)]
+            }));
+        },
+
         onColumnChart: function () {
+            this._updateDamageChartFeeds("idPropertyDamageChart", "column", "propertyName");
             this.getView().getModel("chartTypeModel").setProperty("/monthly", "column");
         },
 
         onBarChart: function () {
+            this._updateDamageChartFeeds("idPropertyDamageChart", "bar", "propertyName");
             this.getView().getModel("chartTypeModel").setProperty("/monthly", "bar");
         },
 
         onLineChart: function () {
+            this._updateDamageChartFeeds("idPropertyDamageChart", "line", "propertyName");
             this.getView().getModel("chartTypeModel").setProperty("/monthly", "line");
         },
 
         onPieChart: function () {
+            this._updateDamageChartFeeds("idPropertyDamageChart", "pie", "propertyName");
             this.getView().getModel("chartTypeModel").setProperty("/monthly", "pie");
         },
 
         ondayColumnChart: function () {
+            this._updateDamageChartFeeds("idDailyDamageChart", "column", "date");
             this.getView().getModel("chartTypeModel").setProperty("/daily", "column");
         },
 
         ondayBarChart: function () {
+            this._updateDamageChartFeeds("idDailyDamageChart", "bar", "date");
             this.getView().getModel("chartTypeModel").setProperty("/daily", "bar");
         },
 
         ondayLineChart: function () {
+            this._updateDamageChartFeeds("idDailyDamageChart", "line", "date");
             this.getView().getModel("chartTypeModel").setProperty("/daily", "line");
         },
 
         ondayPieChart: function () {
+            this._updateDamageChartFeeds("idDailyDamageChart", "pie", "date");
             this.getView().getModel("chartTypeModel").setProperty("/daily", "pie");
         },
 
