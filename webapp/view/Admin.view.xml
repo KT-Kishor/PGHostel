@@ -230,6 +230,7 @@
                             tooltip="{i18n>sendreminder}"
                             press="HM_sendreminder"
                             class="myUnifiedBtn"
+                            visible="{= ${TileVisibility>/ManageInvoice} !== 0}"
                         />
 						<Button
                             text="{i18n>assignRoom}"
@@ -243,6 +244,11 @@
                             press="onRoomAvailability"
                             class="myUnifiedBtn"
                         />
+                           <Button text="{i18n>Dashboard}" 
+						    tooltip="{i18n>Dashboard}" 
+						    press="CD_Dashboard" 
+						    class="myUnifiedBtn" 
+						    visible="{= ${TileVisibility>/ManageBookingDashboard} !== 0 &amp;&amp; ${LoginModel>/Role} !== 'Front Office Employee'}"/>
 					
 						<Button
                             text="{i18n>download}"

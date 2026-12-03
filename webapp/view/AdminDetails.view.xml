@@ -1037,7 +1037,7 @@
                         text="{i18n>goToInvoice}"
                         class="myUnifiedBtn"
                         press="onGenerateInvoice"
-                        visible="{= ${CustomerData>/Status} === 'Assigned' &amp;&amp; !${VisibleModel>/visible}}"
+                        visible="{= ${CustomerData>/Status} === 'Assigned' &amp;&amp; !${VisibleModel>/visible} &amp;&amp; ${TileVisibility>/ManageInvoice} !== 0}"
                     />
                     
                     <Button

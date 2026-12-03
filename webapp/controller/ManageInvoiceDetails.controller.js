@@ -5684,9 +5684,9 @@ sap.ui.define([
             },
 
             GrossPriceChange: function (oEvent) {
+                utils.onNumber(oEvent);
                 const oContext = oEvent.getSource().getBindingContext("ManageInvoiceItemModel");
                 const oData = oContext.getObject();
-
                 this._validateAndCalculateInvoiceItem(oData, oEvent.getSource());
             },
 

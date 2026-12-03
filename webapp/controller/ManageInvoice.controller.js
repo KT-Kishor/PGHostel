@@ -37,6 +37,10 @@ sap.ui.define(
                 try {
                     this.getBusyDialog();
 
+                    var oModel = this.getOwnerComponent().getModel("TileVisibility");
+
+                     this.getView().setModel(oModel, "TileVisibility");
+
                     const bLoginFunction =
                         await this.commonLoginFunction("ManageInvoice");
 

@@ -54,6 +54,9 @@ sap.ui.define([
                 var oRouter = sap.ui.core.UIComponent.getRouterFor(this);
                 oRouter.navTo("RouteHostel", {}, true);
             }
+                var oModel = this.getOwnerComponent().getModel("TileVisibility");
+
+                 this.getView().setModel(oModel, "TileVisibility");
             this.call = false
             this._fromRoute = oEvent.getParameter("arguments").from;
             this._ViewDatePickersReadOnly(["Ad_id_editStartDate", "editEndDate", "AD_id_Date"], this.getView());

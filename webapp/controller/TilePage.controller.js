@@ -67,6 +67,7 @@ sap.ui.define([
                 Email: ""
             });
             this.getView().setModel(model, "RaiseBugModel")
+            this.closeBusyDialog();
         },
           _featureToTileMap: {
             "Manage Branch": "Manage Branch",
@@ -97,7 +98,6 @@ sap.ui.define([
 
         SubscriptionReadCall: async function () {
             try {
-                this.getBusyDialog();
                 let filter
                 if(this.LoginModel.getProperty("/Role")==="Admin"){
                 filter = { UserID: this.LoginModel.getProperty("/UserID") };
@@ -153,9 +153,7 @@ sap.ui.define([
 
             } catch (err) {
                 sap.m.MessageToast.show(err.message || err.responseText);
-            } finally {
-                this.closeBusyDialog();
-            }
+            } 
         },
 
         buildTileVisibility: async function (sPackageTier) {
@@ -188,7 +186,7 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 }.bind(this));
 
                 let oTileModel = new JSONModel(oFinal);
-                this.getView().setModel(oTileModel, "TileVisibility");
+                this.getOwnerComponent().setModel(oTileModel, "TileVisibility");
 
             } catch (err) {
                 sap.m.MessageToast.show(err.message || err.responseText);
@@ -203,11 +201,8 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 var oModel = new JSONModel(oData.data[0]);
                 this.getOwnerComponent().setModel(oModel, "TileVisibility");
             } catch (err) {
-                this.closeBusyDialog()
                 MessageToast.show(err.message || err.responseText);
-            } finally {
-                this.closeBusyDialog()
-            }
+            } 
         },
 
         onMyBookingsPress: function () {

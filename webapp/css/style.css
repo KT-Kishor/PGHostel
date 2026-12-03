@@ -16062,3 +16062,112 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     color: #087f5b;
     margin-right: 6px;
 }
+/* Main Dialog */
+.trialDarkDialog.sapMDialog {
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+.trialDarkDialog .sapMDialogSection,
+.trialDarkDialog .sapMDialogScroll,
+.trialDarkDialog .sapMDialogScrollCont {
+    background: #ffffff !important;
+}
+
+/* Header */
+.trialDarkDialog .trialCustomHeader {
+    background: #ffffff !important;
+    border-bottom: 1px solid #eeeeee !important;
+    padding: 12px 20px !important;
+    height: 64px !important;
+}
+
+.trialDialogTitle {
+    color: #fff !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
+}
+
+/* Body */
+.trialDialogBody {
+    background: #ffffff !important;
+    padding: 25px !important;
+}
+
+/* Package Title */
+.trialPackageTitle {
+    color: #222222 !important;
+    font-size: 25px !important;
+    font-weight: 700 !important;
+    margin-bottom: 12px !important;
+}
+
+/* Divider */
+.trialDivider {
+    height: 1px !important;
+    width: 100% !important;
+    background: #e5e7eb !important;
+    margin: 12px 0 !important;
+}
+
+/* Detail Rows */
+.trialDetailRow {
+    width: 100% !important;
+    padding: 12px 0 !important;
+}
+
+/* Labels */
+.trialMutedLabel {
+    color: #777777 !important;
+    font-size: 14px !important;
+}
+
+/* Values */
+.trialBoldValue {
+    color: #222222 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+}
+
+/* Green Badge */
+.trialBadgeGreen {
+    background: #e8f8ee !important;
+    color: #16834a !important;
+    padding: 7px 14px !important;
+    border-radius: 20px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+/* Section Title */
+.trialSectionTitle {
+    color: #222222 !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+}
+
+/* Bottom Badge */
+.trialBottomBadgeWrap {
+    width: 100% !important;
+    padding: 20px 0 5px !important;
+}
+
+/* Footer */
+.trialDarkDialog .sapMDialogFooter,
+.trialDarkDialog .sapMIBar {
+    background: #ffffff !important;
+    border-top: 1px solid #eeeeee !important;
+}
+
+/* Buttons */
+.trialDarkDialog .sapMBtnInner {
+    border-radius: 8px !important;
+}
+
+/* Primary Button */
+.trialDarkDialog .myUnifiedBtn .sapMBtnInner {
+    min-width: 150px !important;
+    font-weight: 600 !important;
+}

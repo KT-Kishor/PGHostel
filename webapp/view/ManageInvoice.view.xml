@@ -115,6 +115,10 @@
 						<ToolbarSpacer />
 						<Button text="{i18n>download}"   class="myUnifiedBtn"
                         tooltip="{i18n>invoicedownload}" press="CI_onPressDownload"/>
+						
+						<Button text="Dashboard" class="myUnifiedBtn" tooltip="Dashboard"
+                        press="CI_onPressDashboard"
+						visible="{= ${TileVisibility>/ManagePaymentDashboard} !== 0 &amp;&amp; ${LoginModel>/Role} !== 'Front Office Employee'}"/>
 						<Button text="{i18n>InvoiceAddBtn}" class="myUnifiedBtn" tooltip="{i18n>addInvoice}"
                         press="CI_onPressAddInvoice"/>
 					</OverflowToolbar>

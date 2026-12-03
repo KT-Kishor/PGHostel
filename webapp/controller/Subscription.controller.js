@@ -65,8 +65,7 @@ sap.ui.define([
                     if (this._oSubscriptionToUpgrade) {
                         this._buildUpgradeContext();
                     }
-                }
-               const oPackageModel = this.getView().getModel("packageModel");
+                                const oPackageModel = this.getView().getModel("packageModel");
 const iGSTPercentage = Number(
     this.getView().getModel("CompanyDetailsModel").getProperty("/GSTPercentage")
 ) || 18;
@@ -79,6 +78,8 @@ aPackages.forEach(function (oPackage) {
 
 oPackageModel.setData(aPackages);
 oPackageModel.refresh(true);
+                }
+   
 
             } catch (e) {
                 this._hideBusy();
@@ -606,7 +607,8 @@ _addDaysToDate: function (oDate, iDays) {
     
 
 
-onPayNow: async function (oPackage,sButtonId) {
+
+onPayNow: async function (oPackage, sButtonId) {
     this._showBusy();
 
     try {
@@ -620,7 +622,26 @@ onPayNow: async function (oPackage,sButtonId) {
         var aSubscriptions = oData?.data || [];
         var iTotalFreeTrialDaysUsed = 0;
 
+        // Convert date to UTC
+        var fnGetUTCDate = function (sDate) {
+            var aParts = String(sDate).split("T")[0].split("-");
+
+            return Date.UTC(
+                Number(aParts[0]),
+                Number(aParts[1]) - 1,
+                Number(aParts[2])
+            );
+        };
+
         // Calculate previously used free trial days
+        var oToday = new Date();
+
+        var iToday = Date.UTC(
+            oToday.getFullYear(),
+            oToday.getMonth(),
+            oToday.getDate()
+        );
+
         aSubscriptions.forEach(function (oSub) {
 
             if (Number(oSub.Amount) !== 0) {
@@ -631,26 +652,8 @@ onPayNow: async function (oPackage,sButtonId) {
                 return;
             }
 
-            var fnGetUTCDate = function (sDate) {
-                var aParts = String(sDate).split("T")[0].split("-");
-
-                return Date.UTC(
-                    Number(aParts[0]),
-                    Number(aParts[1]) - 1,
-                    Number(aParts[2])
-                );
-            };
-
             var iStart = fnGetUTCDate(oSub.StartDate);
             var iEnd = fnGetUTCDate(oSub.EndDate);
-
-            var oToday = new Date();
-
-            var iToday = Date.UTC(
-                oToday.getFullYear(),
-                oToday.getMonth(),
-                oToday.getDate()
-            );
 
             var iUsedDays = Math.max(
                 0,
@@ -675,18 +678,31 @@ onPayNow: async function (oPackage,sButtonId) {
             ? Math.max(0, iPackageTrialDays - iTotalFreeTrialDaysUsed)
             : 0;
 
-        var oUpgrade = this.getView()
-            .getModel("upgradeModel")?.getData() || {};
-
+        // Calculate package amount
         var fAmount = Number(
-        oPackage.FinalPrice ?? oPackage.Price
-           ) || 0;
+            oPackage.FinalPrice ?? oPackage.Price
+        ) || 0;
 
-         fAmount = (Number(fAmount * 1.18)).toFixed(2);
+        // GST Calculation
+        var oCompanyData = this.getView()
+            .getModel("CompanyDetailsModel")
+            .getData();
 
+        var fGSTPercentage = Number(oCompanyData?.GSTPercentage) || 0;
 
-         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
+        var fGSTAmount = fAmount * (fGSTPercentage / 100);
 
+        var fAmountWithGST = Number(
+            (fAmount + fGSTAmount).toFixed(2)
+        );
+
+        // Discount Calculation
+        var fDiscountAmount = Number(
+            (Number(oPackage.OriginalPrice || 0) -
+                Number(oPackage.FinalPrice || 0)).toFixed(2)
+        );
+
+        // Format Date
         var fnFormatDate = function (oDate) {
             var y = oDate.getFullYear();
             var m = String(oDate.getMonth() + 1).padStart(2, "0");
@@ -698,73 +714,180 @@ onPayNow: async function (oPackage,sButtonId) {
         this._hideBusy();
 
         // =====================================
-        // FREE TRIAL AVAILABLE - SHOW BOTH OPTIONS
+        // FREE TRIAL AVAILABLE
         // =====================================
-        if (iRemainingTrialDays > 0 && sButtonId === "idFreeTrialBtn") {
+        if (
+            iRemainingTrialDays > 0 &&
+            sButtonId === "idFreeTrialBtn"
+        ) {
 
             var oTrialStartDate = new Date();
             oTrialStartDate.setHours(0, 0, 0, 0);
 
             var oTrialEndDate = new Date(oTrialStartDate);
+
             oTrialEndDate.setDate(
                 oTrialEndDate.getDate() + iRemainingTrialDays
             );
 
-            var sMessage =
-                "Package: " + oPackage.PackageName + "\n\n" +
+            // Create Detail Row
+            var fnCreateRow = function (sLabel, sValue) {
 
-                "Previously Used Free Trial: " +
-                iTotalFreeTrialDaysUsed + " Days\n\n" +
+                return new sap.m.FlexBox({
+                    justifyContent: "SpaceBetween",
+                    alignItems: "Center",
+                    width: "100%",
+                    items: [
+                        new sap.m.Text({
+                            text: sLabel
+                        }).addStyleClass("trialMutedLabel"),
 
-                "Available Free Trial: " +
-                iRemainingTrialDays + " Days\n\n" +
+                        new sap.m.Text({
+                            text: sValue
+                        }).addStyleClass("trialBoldValue")
+                    ]
+                }).addStyleClass("trialDetailRow");
+            };
 
-                "Trial Start Date: " +
-                fnFormatDate(oTrialStartDate) + "\n" +
+            // Create Dialog
+            var oDialog = new sap.m.Dialog({
+                contentWidth: "560px",
+                contentHeight: "auto",
+                resizable: false,
+                draggable: false,
+                showHeader: false,
 
-                "Trial End Date: " +
-                fnFormatDate(oTrialEndDate) + "\n\n";
+                customHeader: new sap.m.Bar({
+                    contentLeft: [
+                        new sap.m.Title({
+                            text: "Subscription Details",
+                            level: "H4"
+                        }).addStyleClass("trialDialogTitle")
+                    ],
 
-        MessageBox.show(sMessage, {
-    icon: MessageBox.Icon.INFORMATION,
-    title: "Confirm Free Trial Subscription",
-    styleClass: "myUnifiedBtn",
+                    contentRight: [
+                        new sap.m.Text({
+                            text: "Trial Available"
+                        }).addStyleClass("trialBadgeGreen")
+                    ]
+                }).addStyleClass("trialCustomHeader"),
 
-    actions: [
-        "Start Free Trial",
-        MessageBox.Action.CANCEL
-    ],
+                content: [
 
-    emphasizedAction: "Start Free Trial",
+                    new sap.m.VBox({
+                        width: "100%",
+                        items: [
 
-    onClose: function (sAction) {
+                            // Package Name
+                            new sap.m.Title({
+                                text: oPackage.PackageName,
+                                level: "H2"
+                            }).addStyleClass("trialPackageTitle"),
 
-        if (sAction === "Start Free Trial") {
+                            // Divider
+                            new sap.m.HBox()
+                                .addStyleClass("trialDivider"),
 
-            this._activateSubscription(
-                oPackage,
-                0,
-                0,
-                iRemainingTrialDays
-            );
+                            // Trial Usage
+                            fnCreateRow(
+                                "Previously Used Free Trial",
+                                iTotalFreeTrialDaysUsed + " Days"
+                            ),
 
-        } else if (sAction === MessageBox.Action.CANCEL) {
+                            fnCreateRow(
+                                "Available Free Trial",
+                                iRemainingTrialDays + " Days"
+                            ),
 
-            this._hideBusy();
+                            // Divider
+                            new sap.m.HBox()
+                                .addStyleClass("trialDivider"),
 
-        }
+                            // Section Heading
+                            new sap.m.Title({
+                                text: "Free Trial Period",
+                                level: "H5"
+                            }).addStyleClass("trialSectionTitle"),
 
-    }.bind(this)
-});
+                            // Trial Dates
+                            fnCreateRow(
+                                "Trial Start Date",
+                                fnFormatDate(oTrialStartDate)
+                            ),
+
+                            fnCreateRow(
+                                "Trial End Date",
+                                fnFormatDate(oTrialEndDate)
+                            ),
+
+                            // Bottom Badge
+                            new sap.m.HBox({
+                                justifyContent: "Center",
+                                items: [
+                                    new sap.m.Text({
+                                        text: iRemainingTrialDays +
+                                            "-Day Free Trial"
+                                    }).addStyleClass("trialBadgeGreen")
+                                ]
+                            }).addStyleClass("trialBottomBadgeWrap")
+
+                        ]
+                    }).addStyleClass("trialDialogBody")
+
+                ],
+
+                buttons: [
+
+                    // Start Free Trial
+                    new sap.m.Button({
+                        text: "Start Free Trial",
+                        type: "Emphasized",
+
+                        press: function () {
+
+                            oDialog.close();
+
+                            this._activateSubscription(
+                                oPackage,
+                                0,
+                                0,
+                                iRemainingTrialDays
+                            );
+
+                        }.bind(this)
+
+                    }).addStyleClass("myUnifiedBtn"),
+
+                    // Cancel
+                    new sap.m.Button({
+                        text: "Cancel",
+                        type: "Emphasized",
+
+                        press: function () {
+                            oDialog.close();
+                        }
+
+                    }).addStyleClass("myUnifiedBtn")
+
+                ],
+
+                afterClose: function () {
+                    oDialog.destroy();
+                }
+
+            }).addStyleClass("trialDarkDialog");
+
+            oDialog.open();
 
         } else {
 
             // =====================================
             // NO FREE TRIAL - DIRECT PAYMENT
             // =====================================
+
             this._activateSubscription(
                 oPackage,
-                fAmount,
+                fAmountWithGST,
                 fDiscountAmount,
                 0
             );
@@ -773,6 +896,7 @@ onPayNow: async function (oPackage,sButtonId) {
     } catch (error) {
 
         console.error("Subscription Error:", error);
+
         MessageToast.show("Something went wrong");
 
     } finally {
@@ -780,6 +904,7 @@ onPayNow: async function (oPackage,sButtonId) {
         this._hideBusy();
     }
 },
+
 
 // =====================================
 // CREATE SUBSCRIPTION AND PROCESS PAYMENT
@@ -951,6 +1076,7 @@ _activateSubscription: async function (
                                                 };       
 
                          await that.ajaxCreateWithJQuery("SubscriptionPayment", PaymentPayload);
+                              that._hideBusy();
 
                             MessageToast.show("Subscription Activated Successfully");
 
@@ -1078,8 +1204,8 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         const fSubTotal = fGrossPrice - fDiscount;
 
         // CGST and SGST 9%
-        const fCGST = fSubTotal * 0.09;
-        const fSGST = fSubTotal * 0.09;
+        const fCGST = fSubTotal * (CompanyData.GSTPercentage / 200);
+        const fSGST = fSubTotal * (CompanyData.GSTPercentage / 200);
 
         var fGrandTotal =fSubTotal + fCGST + fSGST
 
@@ -1820,10 +1946,11 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
         var oUpgrade = this.getView()
             .getModel("upgradeModel")
             .getData();
+        var oCompanyData = this.getView().getModel("CompanyDetailsModel").getData();
 
         var fBasePrice = Number(oPackage.FinalPrice) || 0;
-var fGSTAmount = Number((fBasePrice * 0.18).toFixed(2));
-var fNewPrice = Number((fBasePrice + fGSTAmount).toFixed(2));
+        var fGSTAmount = Number((fBasePrice * oCompanyData.GSTPercentage / 100).toFixed(2));
+        var fNewPrice = Number((fBasePrice + fGSTAmount).toFixed(2));
         this.UnusedValue= Number(oUpgrade.UnusedValue) || 0;
 
         var fAmountPayable = Math.max(

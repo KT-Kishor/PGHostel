@@ -16,6 +16,10 @@ sap.ui.define([
         },
 
         _onRouteMatched: async function (oEvent) {
+             var oModel = this.getOwnerComponent().getModel("TileVisibility");
+
+                 this.getView().setModel(oModel, "TileVisibility");
+
             this.getBusyDialog();
             this.getView().setModel(new JSONModel([]), "HostelModel");
 
