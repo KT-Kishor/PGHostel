@@ -4948,6 +4948,19 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   margin-right:1rem;
 }
 
+.dynamicCard :has(> .sapMLabel):has(> .sapMObjStatus) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+}
+
+.dynamicCard :has(> .sapMObjStatus) > .sapMLabel {
+    font-family: var(--sapFontFamily);
+    font-size: var(--sapFontSize);
+    font-weight: normal;
+    color: var(--sapTextColor);
+}
+
 /* Base card style */
 .todayCard {
   flex: 0 0 calc(20% - 16px);

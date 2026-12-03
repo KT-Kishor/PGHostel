@@ -80,6 +80,14 @@ sap.ui.define([
                 today.getFullYear() + "-" +
                 String(today.getMonth() + 1).padStart(2, "0") + "-" +
                 String(today.getDate()).padStart(2, "0");
+            const mStatusStates = {
+                New: "Information",   // Blue
+                Assigned: "Warning",  // Orange
+                Confirmed: "Success", // Green
+                Completed: "Success", // Green
+                Cancelled: "Error",   // Red
+                Rejected: "Error"     // Red
+            };
             aData.forEach((oBooking) => {
                 if (!["New", "Assigned", "Completed", "Cancelled", "Confirmed", "Rejected"].includes(oBooking.Status)) return;
                 if (!aAllowedBranches.includes("ALL") && !aAllowedBranches.includes(oBooking.BranchCode)
@@ -93,11 +101,16 @@ sap.ui.define([
                     CustomerName: this._mCustomerMap[oBooking.BookingID],
                     RoomNo: oBooking.RoomNo,
                     Status: oBooking.Status,
+                    StatusState: mStatusStates[oBooking.Status] || "None",
                     StartDate: this.Formatter.formatDate(oBooking.StartDate),
                     EndDate: this.Formatter.formatDate(oBooking.EndDate),
                     MemberID : oBooking.MemberID
                 });
             });
+            aCards.sort((a, b) =>
+                Number(b.Status === "New") - Number(a.Status === "New")
+            );
+
             this.dashboardModels(aCards);
         },
 
@@ -635,23 +648,23 @@ sap.ui.define([
                     StartDate = "2000-01-01";
                     EndDate = "2099-12-31";
                 }
-                let aFilteredBookings;
-                if (aBranchesToUse.includes("ALL")) {
-                    aFilteredBookings = this._aAllBookings || [];
-                } else {
-                    aFilteredBookings = (this._aAllBookings || []).filter(b =>
-                        aBranchesToUse.includes(b.BranchCode)
-                    );
-                }
-                aFilteredBookings = aFilteredBookings.filter(b => {
-                    const d = new Date(b.BookingDate);
-                    const formatted =
-                        d.getFullYear() + "-" +
-                        String(d.getMonth() + 1).padStart(2, "0") + "-" +
-                        String(d.getDate()).padStart(2, "0");
-                    return formatted >= StartDate && formatted <= EndDate;
-                });
-                this.dashboardSetDate(aFilteredBookings, aBranchesToUse);
+                // let aFilteredBookings;
+                // if (aBranchesToUse.includes("ALL")) {
+                //     aFilteredBookings = this._aAllBookings || [];
+                // } else {
+                //     aFilteredBookings = (this._aAllBookings || []).filter(b =>
+                //         aBranchesToUse.includes(b.BranchCode)
+                //     );
+                // }
+                // aFilteredBookings = aFilteredBookings.filter(b => {
+                //     const d = new Date(b.BookingDate);
+                //     const formatted =
+                //         d.getFullYear() + "-" +
+                //         String(d.getMonth() + 1).padStart(2, "0") + "-" +
+                //         String(d.getDate()).padStart(2, "0");
+                //     return formatted >= StartDate && formatted <= EndDate;
+                // });
+                // this.dashboardSetDate(aFilteredBookings, aBranchesToUse);
                 let oMonthPayload = {
                     BranchCode: oUserBranch,
                     StartDate: StartDate,

@@ -19,7 +19,10 @@
               "value": "Booking Date: {data>/BookingDate}"
             },
             {
-              "value": "Status: {data>/Status}"
+              "type": "Status",
+              "label": "Status",
+              "value": "{data>/Status}",
+              "state": "{data>/StatusState}"
             },
             {
               "value": "Stay: {data>/StartDate} to {data>/EndDate}"
