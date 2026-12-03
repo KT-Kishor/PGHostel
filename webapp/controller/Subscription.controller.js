@@ -53,6 +53,11 @@ sap.ui.define([
                     UnusedValue: 0
                 }), "upgradeModel");
 
+                        let filter = { companyCode: "KT001" };
+
+             const oCompanyDetailsModel = await this.ajaxReadWithJQuery("CompanyCodeDetails", filter);
+             this.getView().setModel(new JSONModel(oCompanyDetailsModel?.data || []), "CompanyDetailsModel");
+
                 if (this.sPath === "ViewSubscrption") {
                     await this._getCustomerSubscriptions();
                 } else {
@@ -61,6 +66,19 @@ sap.ui.define([
                         this._buildUpgradeContext();
                     }
                 }
+               const oPackageModel = this.getView().getModel("packageModel");
+const iGSTPercentage = Number(
+    this.getView().getModel("CompanyDetailsModel").getProperty("/GSTPercentage")
+) || 18;
+
+const aPackages = oPackageModel.getData();
+
+aPackages.forEach(function (oPackage) {
+    oPackage.GSTPercentage = iGSTPercentage;
+});
+
+oPackageModel.setData(aPackages);
+oPackageModel.refresh(true);
 
             } catch (e) {
                 this._hideBusy();
@@ -809,7 +827,10 @@ _activateSubscription: async function (
                 DiscountAmount: fDiscountAmount,
                 IsTrial:bIsFreeTrial ? 1 : 0,
                 SubscriptionStatus: bIsFreeTrial ? "Active" : "Pending",
-                PaymentStatus: bIsFreeTrial ? "Success" : "Pending"
+                PaymentStatus: bIsFreeTrial ? "Success" : "Pending",
+                PackageName: oPackage.PackageName || "",
+                EmailID: this.LoginModel.getProperty("/EmailID") || "",
+                Update: false
             }
         };
 
@@ -887,7 +908,7 @@ _activateSubscription: async function (
         openRazorpay: function (order) {
             const that = this;
             const options = {
-                key: "rzp_test_SuMeTYlGdHxqOo",
+                key: "rzp_test_U7VUrMaqvbyU5D",
                 amount: order.amount,
                 currency: order.currency,
                 name: "StayVriksha",
@@ -1744,44 +1765,45 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
         var aSubscriptions = oData?.data || [];
         var iTotalFreeTrialDaysUsed = 0;
 
-        aSubscriptions.forEach(function (oSub) {
-            if (Number(oSub.Amount) !== 0) {
-                return;
-            }
+    aSubscriptions.forEach(function (oSub) {
 
-            if (!oSub.StartDate || !oSub.EndDate) {
-                return;
-            }
+    if (Number(oSub.Amount) !== 0) {
+        return;
+    }
 
-            var fnGetUTCDate = function (sDate) {
-                var aParts = String(sDate).split("T")[0].split("-");
-                return Date.UTC(
-                    Number(aParts[0]),
-                    Number(aParts[1]) - 1,
-                    Number(aParts[2])
-                );
-            };
+    if (!oSub.StartDate || !oSub.EndDate) {
+        return;
+    }
 
-    var iStart = fnGetUTCDate(oSub.StartDate);
-var iEnd = fnGetUTCDate(oSub.EndDate);
+    // Convert ISO dates to local dates (IST)
+    var oStartDate = new Date(oSub.StartDate);
+    var oEndDate = new Date(oSub.EndDate);
+    var oToday = new Date();
 
-var oToday = new Date();
+    // Get UTC timestamp using local calendar date
+    var fnGetUTCDate = function (oDate) {
+        return Date.UTC(
+            oDate.getFullYear(),
+            oDate.getMonth(),
+            oDate.getDate()
+        );
+    };
 
-var iToday = Date.UTC(
-    oToday.getFullYear(),
-    oToday.getMonth(),
-    oToday.getDate()
-);
+    var iStart = fnGetUTCDate(oStartDate);
+    var iEnd = fnGetUTCDate(oEndDate);
+    var iToday = fnGetUTCDate(oToday);
 
-var iUsedDays = Math.max(
-    0,
-    Math.round(
-        (Math.min(iToday, iEnd) - iStart) / 86400000
-    )
-);
+    // Calculate elapsed trial days
+    var iUsedDays = Math.max(
+        0,
+        Math.floor(
+            (Math.min(iToday, iEnd) - iStart) / 86400000
+        )
+    );
 
-iTotalFreeTrialDaysUsed += iUsedDays;
-        });
+    iTotalFreeTrialDaysUsed += iUsedDays;
+
+});
 
         var iPackageTrialDays = Number(oPackage.FreeTrialDays) || 0;
 
@@ -1869,6 +1891,7 @@ var fNewPrice = Number((fBasePrice + fGSTAmount).toFixed(2));
 
                         this.onUpgradePayNow(
                             oPackage,
+                            0,
                             0,
                             iRemainingTrialDays
                         );
@@ -1958,6 +1981,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
 
         this.upgradePayload = {
             SubscriptionID: oUpgrade.SubscriptionID,
+            PackageName: oPackage.PackageName,
             PackageID: oPackage.PackageID,
             StartDate: fnFormatDate(oStartDate),
             EndDate: fnFormatDate(oEndDate),
@@ -2014,7 +2038,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
     const that = this;
 
     const options = {
-        key: "rzp_test_SuMeTYlGdHxqOo",
+        key: "rzp_test_U7VUrMaqvbyU5D",
         amount: order.amount,
         currency: order.currency,
         name: "StayVriksha",
@@ -2081,6 +2105,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
             var oBody = {
                 data: {
                     PackageID: oPayload.PackageID,
+                    PackageName: oPayload.PackageName,
                     StartDate: oPayload.StartDate,
                     EndDate: oPayload.EndDate,
                     Amount: oPayload.Amount,
@@ -2089,6 +2114,8 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
                     IsTrial:oPayload.IsTrial,
                     UserID: this.LoginModel.getProperty("/UserID") || "",
                     UserName: this.LoginModel.getProperty("/UserName") || "",
+                    EmailID: this.LoginModel.getProperty("/EmailID") || "",
+                    Update: true
                 },
                   filters: {
                     SubscriptionID: oPayload.SubscriptionID

@@ -122,7 +122,7 @@ sap.ui.define([
 
                 if (!oActiveSub) {
                     sap.m.MessageBox.information(
-                        "You don't have an active subscription. Please subscribe to continue.",
+                        "You don't have an active subscription. Please subscribe to a plan to continue using this service.",
                         {
                             title: "Subscription Required",
                             actions: ["Apply", "Logout"],
@@ -146,7 +146,7 @@ sap.ui.define([
                     sap.m.MessageToast.show("Package details not found for your subscription.");
                     return;
                 }
-                let sPackageName = aPackage[0].PackageName; // expected: "Basic" | "Silver" | "Gold" | "Platinum"
+                let sPackageName = aPackage[0].PreferredPackage; // expected: "Basic" | "Silver" | "Gold" | "Platinum"
                 let sPackageTier = this._normalizePackageTier(sPackageName);
                 // NEW: FETCH FEATURE FLAGS AND BUILD TILE VISIBILITY MODEL
                 await this.buildTileVisibility(sPackageTier);
@@ -163,7 +163,7 @@ sap.ui.define([
                 const oFeatureData = await this.ajaxReadWithJQuery("Package_Feature_Comparison", {});
                 let aFeatures = oFeatureData?.data || [];
 
-                let aValidTiers = ["Basic", "Silver", "Gold", "Platinum"];
+                let aValidTiers = ["Package1", "Package2", "Package3", "Package4", "Package5", "Package6", "Package7", "Package8", "Package9", "Package10"];
                 if (aValidTiers.indexOf(sPackageTier) === -1) {
                     sap.m.MessageToast.show("Unknown package tier: " + sPackageTier);
                     return;

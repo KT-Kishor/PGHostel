@@ -234,7 +234,7 @@
         <Text text="CGST (9%)" class="taxLabel"/>
 
         <Text
-            text="{= '₹' + (Number(${packageModel>FinalPrice}) * 0.09).toFixed(2) }"
+            text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2) }"
             class="taxAmount"/>
     </HBox>
 
@@ -247,7 +247,7 @@
         <Text text="SGST (9%)" class="taxLabel"/>
 
         <Text
-            text="{= '₹' + (Number(${packageModel>FinalPrice}) * 0.09).toFixed(2) }"
+            text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2) }"
             class="taxAmount"/>
     </HBox>
 
@@ -271,7 +271,7 @@
         </VBox>
 
     <Title
-    text="{= '₹' + (Number(${packageModel>FinalPrice}) * 1.18).toFixed(2) }"
+    text="{= '₹' + (Number(${packageModel>FinalPrice}) * (1 + Number(${packageModel>GSTPercentage}) / 100)).toFixed(2) }"
     level="H3"
     class="totalAmount"/>
     </HBox>
