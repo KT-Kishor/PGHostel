@@ -10703,6 +10703,8 @@ onSaveNewMember: async function () {
             Relation: oMember.Relation || "",
             Gender: oMember.Gender || "",
             UserID: oMember.UserID || "",
+            BookingID: this.getView().getModel("CustomerData").getData()?.BookingID || "",
+            LoginName: this.getOwnerComponent().getModel("LoginModel").getData().UserName || "",
             DateOfBirth: oMember.DateOfBirth
                 ? oMember.DateOfBirth.split("/").reverse().join("-")
                 : ""

@@ -41,6 +41,8 @@ sap.ui.define([
                 const sEncodedCustomerID = oArgs.EncodedCustomerID;
                 const sMemberID = oArgs.MemberID;
                 const sDecodedCustomerID = this._decodeRoutePart(sEncodedCustomerID);
+                this.DecodedBookingID = this._decodeRoutePart(sEncodedCustomerID);
+
                 const sDecodedMemberID = this._decodeRoutePart(sMemberID);
 
                 if (!sDecodedCustomerID || !sDecodedMemberID) {
@@ -1346,6 +1348,8 @@ sap.ui.define([
 
             // },
             OnSubmit: async function () {
+                var BookingID=this.DecodedBookingID
+                var LoginName=this.getOwnerComponent().getModel("LoginModel").getData().UserName 
                 if (this._bDocumentSubmitInProgress) {
                     return;
                 }
@@ -1384,6 +1388,8 @@ sap.ui.define([
                             DateOfBirth: oMember.DateOfBirth
                                 ? oMember.DateOfBirth.split("/").reverse().join("-")
                                 : "",
+                             BookingID: BookingID || "",
+                             LoginName: LoginName || "",   
 
                             Documents: oDoc ? [{
                                 DocumentID: oDoc.DocumentID || "",

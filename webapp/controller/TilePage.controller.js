@@ -43,6 +43,13 @@ sap.ui.define([
             var LoginFUnction = await this.commonLoginFunction("TilePage");
             if (!LoginFUnction) return;
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
+              this.LoginModel=this.getView().getModel("LoginModel");
+               await this.AppVisibilityReadCall();
+
+              if (this.LoginModel.getProperty("/Role")==="Admin" || this.LoginModel.getProperty("/Role")==="Front Office Employee"
+                 || this.LoginModel.getProperty("/Role")==="Branch Manager"){
+                   await this.SubscriptionReadCall();
+                      }
              this.getView().setModel(
                 new JSONModel({
                     tokens: []
@@ -60,7 +67,132 @@ sap.ui.define([
                 Email: ""
             });
             this.getView().setModel(model, "RaiseBugModel")
-            this.AppVisibilityReadCall();
+        },
+          _featureToTileMap: {
+            "Manage Branch": "Manage Branch",
+            "Manage Bed Template": "Manage Bed Template",
+            "Manage Room": "Manage Room",
+            "Manage Facilities": "Manage Facilities",
+            "Manage Amenities": "Manage Amenities",
+            "Manage Coupon": "Manage Coupon",
+            "Manage Staff": "Manage Staff",
+            "Manage Booking": "ManageCustomer",          // used for id3roomTile "Inbox/assign rooms"
+            "Generate invoice": "ManageInvoice",
+            "Deposite Details": "ManageSecurityDeposit",
+            "Payment History": "ManagePaymentHistory",
+            "Damage Details": "ManageDamage",
+            "Complain Details": "ManageComplainTracking",
+            "Customer review": "ManageCustomerReview",
+            "Booking Dashboard": "ManageBookingDashboard",
+            "Payment Dashboard": "ManagePaymentDashboard",
+            "Complain Dashboard": "ManageComplaintDashboard",
+            "Damage Dashboard": "DamageDashboard"
+        },
+
+        // Converts "Basic Package" -> "Basic", "Silver Package" -> "Silver", etc.
+        _normalizePackageTier: function (sPackageName) {
+            if (!sPackageName) return "";
+            return sPackageName.replace(/\s*Package\s*$/i, "").trim();
+        },
+
+        SubscriptionReadCall: async function () {
+            try {
+                this.getBusyDialog();
+                let filter
+                if(this.LoginModel.getProperty("/Role")==="Admin"){
+                filter = { UserID: this.LoginModel.getProperty("/UserID") };
+                    
+                }else{
+                filter = { UserID: this.LoginModel.getProperty("/Type") };
+
+                }
+                const oData = await this.ajaxReadWithJQuery("Subscription", filter);
+                let aData = oData?.data || [];
+                
+                let oToday = new Date();
+                oToday.setHours(0, 0, 0, 0);
+
+                // FIND THE ACTIVE, NON-EXPIRED SUBSCRIPTION ROW (not just a boolean)
+                let oActiveSub = aData.find(function (oItem) {
+                    let oEndDate = new Date(oItem.EndDate);
+                    oEndDate.setHours(0, 0, 0, 0);
+                    return oItem.SubscriptionStatus === "Active" && oEndDate >= oToday;
+                });
+
+
+                if (!oActiveSub) {
+                    sap.m.MessageBox.information(
+                        "You don't have an active subscription. Please subscribe to continue.",
+                        {
+                            title: "Subscription Required",
+                            actions: ["Apply", "Logout"],
+                            styleClass:"myUnifiedBtn",
+                            onClose: function (sAction) {
+                                if (sAction === "Apply") {
+                                    this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ApplySunscription"});
+                                } else {
+                                    this.CommonLogoutFunction();
+                                    this.getOwnerComponent().getRouter().navTo("RouteHostel");
+                                }
+                            }.bind(this)
+                        });
+                    return;
+                }
+
+                // NEW: RESOLVE THE PACKAGE NAME FOR THIS SUBSCRIPTION
+                const oPackageData = await this.ajaxReadWithJQuery("Package", { PackageID: oActiveSub.PackageID });
+                let aPackage = oPackageData?.data || [];
+                if (!aPackage.length) {
+                    sap.m.MessageToast.show("Package details not found for your subscription.");
+                    return;
+                }
+                let sPackageName = aPackage[0].PackageName; // expected: "Basic" | "Silver" | "Gold" | "Platinum"
+                let sPackageTier = this._normalizePackageTier(sPackageName);
+                // NEW: FETCH FEATURE FLAGS AND BUILD TILE VISIBILITY MODEL
+                await this.buildTileVisibility(sPackageTier);
+
+            } catch (err) {
+                sap.m.MessageToast.show(err.message || err.responseText);
+            } finally {
+                this.closeBusyDialog();
+            }
+        },
+
+        buildTileVisibility: async function (sPackageTier) {
+            try {
+                const oFeatureData = await this.ajaxReadWithJQuery("Package_Feature_Comparison", {});
+                let aFeatures = oFeatureData?.data || [];
+
+                let aValidTiers = ["Basic", "Silver", "Gold", "Platinum"];
+                if (aValidTiers.indexOf(sPackageTier) === -1) {
+                    sap.m.MessageToast.show("Unknown package tier: " + sPackageTier);
+                    return;
+                }
+
+                // READ role flags from the model AppVisibilityReadCall already set (unchanged logic)
+                let oRoleModel = this.getOwnerComponent().getModel("TileVisibility");
+                let oRoleFlags = oRoleModel ? oRoleModel.getData() : {};
+
+                let oFinal = Object.assign({}, oRoleFlags);
+
+                aFeatures.forEach(function (oFeature) {
+               let sTileKey = this._featureToTileMap[oFeature.Application];
+if (!sTileKey) return;
+
+let sNewTileKey = sTileKey.replaceAll(" ", "");
+
+let bPackageAllowed = oFeature[sPackageTier] === 1;
+let bRoleAllowed = oRoleFlags[sNewTileKey] === 1;
+
+oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
+                }.bind(this));
+
+                let oTileModel = new JSONModel(oFinal);
+                this.getView().setModel(oTileModel, "TileVisibility");
+
+            } catch (err) {
+                sap.m.MessageToast.show(err.message || err.responseText);
+            }
         },
 
         AppVisibilityReadCall: async function () {
@@ -2917,6 +3049,11 @@ sap.ui.define([
             } finally {
                 this._hideRPBusy();
             }
+        },
+           TileV_onpresscustomerSubscription: function () {
+       
+             this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ViewSubscrption"});
+
         },
 
         onRPResetPasswordPress: async function () {

@@ -549,6 +549,13 @@
           "target": [
             "targetPolicies"
           ]
+        },
+          {
+          "name": "RouteSubscription",
+          "pattern": "Subscription/{sPath}",
+          "target": [
+            "targetSubscription"
+          ]
         }
       ],
       "targets": {
@@ -628,6 +635,13 @@
           "clearControlAggregation": false,
           "viewId": "Facilitis",
           "viewName": "Facilitis"
+        },
+          "targetSubscription": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "Subscription",
+          "viewName": "Subscription"
         },
         "TargetBookRoom": {
           "viewType": "XML",
