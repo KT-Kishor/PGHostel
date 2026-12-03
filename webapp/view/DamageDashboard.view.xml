@@ -56,7 +56,7 @@
                 <fb:filterGroupItems>
                     <fb:FilterGroupItem
                         name="year"
-                        label="{i18n>DateRange}"
+                        label="{i18n>DamageDate}"
                         groupName="Group"
                         visibleInFilterBar="true"
                     >
