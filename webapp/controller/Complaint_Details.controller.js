@@ -16,6 +16,10 @@ sap.ui.define([
         },
 
         _onRouteMatched: async function (oEvent) {
+             const oArguments =
+                        oEvent.getParameter("arguments") || {};
+
+            this.sPath = oArguments.sPath;
             this.getBusyDialog();
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
@@ -411,8 +415,13 @@ oAssignedTo.setSelectedItem(
                 return;
         },
         onNavBack: function () {
-            var oRouter = this.getOwnerComponent().getRouter();
-            oRouter.navTo("TilePage");
+             if (this.sPath === "Dashboard") {
+                var oRouter = this.getOwnerComponent().getRouter();
+                oRouter.navTo("RouteComplainDashboard",{ sPath: "Complaindashboard" });
+            } else {
+                var oRouter = this.getOwnerComponent().getRouter();
+                oRouter.navTo("TilePage");
+            }
 
         },
         onAddComplainSave: async function () {

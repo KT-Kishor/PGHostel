@@ -7,9 +7,9 @@ sap.ui.define([
 ], function (BaseController, JSONModel, MessageToast, Fragment, formatter) {
     "use strict";
     const INITIAL_CHART_TYPES = {
-        statusType: "donut",
+        statusType: "pie",
+        monthlyType: "column",
         DailyType: "column",
-        monthlyType: "bar",
         yearlyType: "bar"
 
     };
@@ -57,7 +57,7 @@ sap.ui.define([
             await this._loadBranchCode();
             this._buildBranchMap();
             this._setCurrentMonthDateRange();
-            this._setCurrentMonthYear(); 
+            //this._setCurrentMonthYear(); 
             this.readComplainData();
             //    this.ReadEmpData()
             var oVizFrame = this.getView().byId("CD_donutChartStatus");
@@ -74,48 +74,47 @@ sap.ui.define([
                 }
             });
         },
-        _setCurrentMonthDateRange: function () {
-            var oDateRange = this.byId("CD_complain_Date");
+      _setCurrentMonthDateRange: function () {
+            const oRange = this.byId("CD_complain_Date");
+            const oToday = new Date();
+            const iYear = oToday.getFullYear();
+            const iMonth = oToday.getMonth();
 
-            var oToday = new Date();
+            oRange.setMinDate(null);
+            oRange.setMaxDate(null);
 
-            // First day of current month
-            var oStartDate = new Date(oToday.getFullYear(), oToday.getMonth(), 1);
-
-            // Last day of current month
-            var oEndDate = new Date(oToday.getFullYear(), oToday.getMonth() + 1, 0);
-
-            oDateRange.setDateValue(oStartDate);
-            oDateRange.setSecondDateValue(oEndDate);
+            oRange.setDateValue(new Date(iYear, iMonth, 1));
+            oRange.setSecondDateValue(new Date(iYear, iMonth + 1, 0));
+            oRange.setValueState("None");
         },
-        _setCurrentMonthYear: function () {
+//         _setCurrentMonthYear: function () {
 
-    const oMonthPicker = this.byId("CD_complain_Permonth");
+//     const oMonthPicker = this.byId("CD_complain_Permonth");
 
-    const today = new Date();
+//     const today = new Date();
 
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const year = today.getFullYear();
+//     const month = String(today.getMonth() + 1).padStart(2, "0");
+//     const year = today.getFullYear();
 
-    const value = month + "/" + year;
+//     const value = month + "/" + year;
 
-    oMonthPicker.setValue(value);
-},
-onMonthChange: function (oEvent) {
+//     oMonthPicker.setValue(value);
+// },
+// onMonthChange: function (oEvent) {
 
-    const oDate = oEvent.getSource().getDateValue();
+//     const oDate = oEvent.getSource().getDateValue();
 
-    if (!oDate) {
-        this._selectedMonth = null;
-        return;
-    }
+//     if (!oDate) {
+//         this._selectedMonth = null;
+//         return;
+//     }
 
-    this._selectedMonth = {
-        year: oDate.getFullYear(),
-        month: oDate.getMonth()
-    };
+//     this._selectedMonth = {
+//         year: oDate.getFullYear(),
+//         month: oDate.getMonth()
+//     };
 
-},
+// },
 
         _loadBranchCode: async function () {
             try {
@@ -253,133 +252,83 @@ onMonthChange: function (oEvent) {
             }
         },
         onFilterChange: function () {
-
-    const today = new Date();
-    const currentYear = today.getFullYear();
-    const currentMonth = today.getMonth();
-
-    if (!this.rawComplainData) return;
-
-            this.getBusyDialog()
-
-    setTimeout(() => {
-
-        try {
-
-            const aRawData = [...this.rawComplainData];
-
-            const aSelectedBranches = this.byId("CD_branchFilter").getSelectedKeys();
-            const sSelectedStatus = this.byId("CD_statusFilter").getSelectedKey();
-            const sAssignedBy = this.byId("CD_assignedStaffFilter").getSelectedKey();
-
-            const oDateRange = this.byId("CD_complain_Date");
-            const dFrom = oDateRange.getDateValue();
-            const dTo = oDateRange.getSecondDateValue();
-
-            const oMonthPicker = this.byId("CD_complain_Permonth");
-            const oMonthDate = oMonthPicker.getDateValue();
-
-            let selectedMonth = null;
-            let selectedYear = null;
-
-            if (oMonthDate) {
-                selectedMonth = oMonthDate.getMonth();
-                selectedYear = oMonthDate.getFullYear();
+            if (!this.rawComplainData) {
+                return;
             }
 
-            const aFilteredData = aRawData.filter(item => {
+            this.getBusyDialog();
 
-                // Branch filter
-                if (aSelectedBranches.length > 0 &&
-                    !aSelectedBranches.includes(item.BranchCode)) {
-                    return false;
-                }
+            setTimeout(() => {
+                try {
+                    const aSelectedBranches = this.byId("CD_branchFilter").getSelectedKeys();
+                    const sSelectedStatus = this.byId("CD_statusFilter").getSelectedKey();
+                    const sAssignedBy = this.byId("CD_assignedStaffFilter").getSelectedKey();
 
-                // Status filter
-                if (sSelectedStatus && item.Status !== sSelectedStatus) {
-                    return false;
-                }
-
-                // Assigned Staff filter
-                if (sAssignedBy && item.AssignedBy !== sAssignedBy) {
-                    return false;
-                }
-
-                const dItemDate = new Date(item.ComplaintRaisedDate || item.InvoiceDate);
-
-                if (isNaN(dItemDate)) return false;
-
-                dItemDate.setHours(0,0,0,0);
-
-                // -------------------------------
-                // MONTH FILTER (highest priority)
-                // -------------------------------
-                if (selectedMonth !== null && selectedYear !== null) {
-
-                    if (
-                        dItemDate.getFullYear() !== selectedYear ||
-                        dItemDate.getMonth() !== selectedMonth
-                    ) {
-                        return false;
+                    const oDateRange = this.byId("CD_complain_Date");
+                    const dFrom = oDateRange.getDateValue();
+                    const dTo = oDateRange.getSecondDateValue();
+                  
+                    if (!dFrom || !dTo || dFrom > dTo) {
+                        oDateRange.setValueState("Error");
+                        oDateRange.setValueStateText("Select a valid start and end date.");
+                        return;
                     }
 
-                }
+                    oDateRange.setValueState("None");
 
-                // -------------------------------
-                // DATE RANGE FILTER
-                // -------------------------------
-                else if (dFrom && dTo) {
+                    const dStart = new Date(dFrom);
+                    const dEnd = new Date(dTo);
+                    dStart.setHours(0, 0, 0, 0);
+                    dEnd.setHours(23, 59, 59, 999);
 
-                    const from = new Date(dFrom);
-                    const to = new Date(dTo);
+                    const aFilteredData = this.rawComplainData.filter(item => {
+                        if (aSelectedBranches.length > 0 &&
+                            !aSelectedBranches.includes(String(item.BranchCode))) {
+                            return false;
+                        }
 
-                    from.setHours(0,0,0,0);
-                    to.setHours(23,59,59,999);
+                        if (sSelectedStatus && item.Status !== sSelectedStatus) {
+                            return false;
+                        }
 
-                    if (dItemDate < from || dItemDate > to) {
-                        return false;
-                    }
+                        if (sAssignedBy && item.AssignedBy !== sAssignedBy) {
+                            return false;
+                        }
 
-                }
+                        const dItemDate = this._getComplaintDate(item);
+                        return dItemDate !== null && dItemDate >= dStart && dItemDate <= dEnd;
+                    });
 
-                // -------------------------------
-                // DEFAULT CURRENT MONTH
-                // -------------------------------
-                else {
+                    aFilteredData.forEach(item => {
+                        item.BranchName =
+                            (this._branchMap && this._branchMap[item.BranchCode]) ||
+                            item.BranchCode ||
+                            "Unknown";
+                    });
 
-                    if (
-                        dItemDate.getFullYear() !== currentYear ||
-                        dItemDate.getMonth() !== currentMonth
-                    ) {
-                        return false;
-                    }
-
-                }
-
-                return true;
-
-            });
-
-            // Map Branch Name
-            aFilteredData.forEach(item => {
-
-                item.BranchName =
-                    (this._branchMap && this._branchMap[item.BranchCode]) ||
-                    item.BranchCode ||
-                    "Unknown";
-
-            });
-
-            this._aCurrentFilteredData = aFilteredData;
-
-            this._aggregateAndSetAllChartData(aFilteredData, this.rawComplainData);
-
-                } catch (e) {
+                    this._aCurrentFilteredData = aFilteredData;
+                    this._aggregateAndSetAllChartData(aFilteredData, dStart, dEnd);
+                } catch (error) {
                     MessageToast.show(this.i18nModel.getText("commonErrorMessage"));
                 } finally {
-                    this.closeBusyDialog()
+                    this.closeBusyDialog();
                 }
             }, 0);
+        },
+        _getComplaintDate: function (item) {
+            const vDate = item.ComplaintRaisedDate || item.InvoiceDate;
+            if (!vDate) {
+                return null;
+            }
+
+            const aParts = typeof vDate === "string" &&
+                /^(\d{4})-(\d{2})-(\d{2})$/.exec(vDate);
+
+            const dDate = aParts
+                ? new Date(Number(aParts[1]), Number(aParts[2]) - 1, Number(aParts[3]))
+                : new Date(vDate);
+
+            return Number.isNaN(dDate.getTime()) ? null : dDate;
         },
         onBranchChange: function () {
             if (!this.rawComplainData) return;
@@ -399,17 +348,11 @@ onMonthChange: function (oEvent) {
         },
 
 
-  _prepareDailyStatusData: function (aData) {
+  _prepareDailyStatusData: function (aData, dFrom, dTo) {
 
-    const today = new Date();
-
-    let dStart = new Date(today.getFullYear(), today.getMonth(), 1);
-    let dEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-
-    dStart.setHours(0,0,0,0);
-    dEnd.setHours(23,59,59,999);
-
-    const aStatuses = [...new Set(aData.map(i => i.Status || "Unknown"))];
+    const dStart = new Date(dFrom);
+    const dEnd = new Date(dTo);
+    const aStatuses = ["Pending", "In Progress", "Resolved"];
 
     const aDailyData = [];
 
@@ -436,9 +379,8 @@ onMonthChange: function (oEvent) {
 
     aData.forEach(item => {
 
-        const dItemDate = new Date(item.ComplaintRaisedDate || item.InvoiceDate);
-
-        if (!isNaN(dItemDate)) {
+        const dItemDate = this._getComplaintDate(item);
+        if (dItemDate && aStatuses.includes(item.Status)) {
 
             dItemDate.setHours(0,0,0,0);
 
@@ -477,16 +419,18 @@ onMonthChange: function (oEvent) {
         _prepareMonthlyStatusData: function (aFilteredData) {
 
             const oMonthMap = {};
-            const aStatuses = new Set();
+            const aStatuses = new Set(["Pending", "In Progress", "Resolved"]);
 
             aFilteredData.forEach(item => {
                 if (!item.ComplaintRaisedDate) return;
 
-                const d = new Date(item.ComplaintRaisedDate);
-                if (isNaN(d)) return;
+                const d = this._getComplaintDate(item);
+                if (!d || !aStatuses.has(item.Status)) {
+                    return;
+                }
 
                 const monthKey = d.toLocaleString("en-US", { month: "short", year: "numeric" });
-                const status = item.Status || "Unknown";
+                const status = item.Status;
 
                 aStatuses.add(status);
 
@@ -513,48 +457,41 @@ onMonthChange: function (oEvent) {
                 statuses: aStatusArray
             };
         },
-        _prepareYearlyStatusData: function (aFilteredData) {
+     _prepareBranchStatusData: function (aFilteredData) {
+        const aStatuses = ["In Progress", "Resolved", "Pending"];
+        const mBranches = new Map();
 
-            const oTotalMap = { Total: "Total" };
-            const aStatuses = new Set();
+        aFilteredData.forEach(item => {
+            if (!aStatuses.includes(item.Status)) {
+                return;
+            }
 
-            aFilteredData.forEach(item => {
-                if (!item.ComplaintRaisedDate) return;
+            const sBranchCode = String(item.BranchCode ?? "").trim();
 
-                const d = new Date(item.ComplaintRaisedDate);
-                if (isNaN(d)) return;
+            if (!mBranches.has(sBranchCode)) {
+                mBranches.set(sBranchCode, {
+                    Branch: item.BranchName || sBranchCode || "Unknown branch",
+                    "In Progress": 0,
+                    Resolved: 0,
+                    Pending: 0
+                });
+            }
 
-                const status = item.Status || "Unknown";
+            mBranches.get(sBranchCode)[item.Status]++;
+        });
 
-                aStatuses.add(status);
-                oTotalMap[status] = (oTotalMap[status] || 0) + 1;
-            });
+        return Array.from(mBranches.values()).sort((a, b) =>
+            a.Branch.localeCompare(b.Branch)
+        );
+    },
 
-            const aStatusArray = Array.from(aStatuses);
-
-            // Initialize missing statuses with 0
-            aStatusArray.forEach(status => {
-                if (!oTotalMap[status]) {
-                    oTotalMap[status] = 0;
-                }
-            });
-
-            const aFinalData = [oTotalMap];
-
-            return {
-                yearlyValue: aFinalData,
-                statuses: aStatusArray
-            };
-        },
-
-       _aggregateAndSetAllChartData: function (aFilteredData, aRawComplainData) {
+    _aggregateAndSetAllChartData: function (aFilteredData, dStart, dEnd) {
 
     // Daily should NOT depend on date filter
-    const oDailyStatusData = this._prepareDailyStatusData(aRawComplainData);
-
+    const oDailyStatusData = this._prepareDailyStatusData(aFilteredData, dStart, dEnd);
     const oMonthlyStatusData = this._prepareMonthlyStatusData(aFilteredData);
-
-    const oYearlyStatusData = this._prepareYearlyStatusData(aRawComplainData || aFilteredData);
+    // const oYearlyStatusData = this._prepareYearlyStatusData(aFilteredData);
+    const aBranchStatusData = this._prepareBranchStatusData(aFilteredData);
 
     // Aggregate Status Distribution
     const oStatusCount = aFilteredData.reduce((acc, item) => {
@@ -570,12 +507,28 @@ onMonthChange: function (oEvent) {
         })
     );
 
-    const statusOrder = ['Open', 'In Progress', 'Resolved'];
+    const aStatusOrder = ["Pending", "In Progress", "Resolved"];
+    const mStatusColors = {
+        "Pending": "#E76500",
+        "In Progress": "#0070F2",
+        "Resolved": "#30914C"
+    };
 
-    aStatusDistribution.sort((a, b) => {
-        return statusOrder.indexOf(a.Status) - statusOrder.indexOf(b.Status);
+    const mDistribution = new Map(
+        aStatusDistribution.map(oRow => [oRow.Status, oRow])
+    );
+
+    aStatusDistribution = aStatusOrder
+        .map(sStatus => mDistribution.get(sStatus))
+        .filter(Boolean);
+
+    this.byId("CD_donutChartStatus").setVizProperties({
+        plotArea: {
+            colorPalette: aStatusDistribution.length
+                ? aStatusDistribution.map(oRow => mStatusColors[oRow.Status])
+                : aStatusOrder.map(sStatus => mStatusColors[sStatus])
+        }
     });
-
     const oChartModel = this.getView().getModel("chartData").getData() || {};
 
     this.getView().getModel("chartData").setData({
@@ -585,11 +538,135 @@ onMonthChange: function (oEvent) {
         dailyStatuses: oDailyStatusData.statuses,
         monthlyValue: oMonthlyStatusData.monthlyValue,
         monthlyStatuses: oMonthlyStatusData.statuses,
-        yearlyValue: oYearlyStatusData.yearlyValue,
-        yearlyStatuses: oYearlyStatusData.statuses
+        yearlyValue: aBranchStatusData,
+        yearlyStatuses: aBranchStatusData.statuses
     });
 },
+onComplaintChartSelect: function (oEvent) {
+    const oPoint = (oEvent.getParameter("data") || [])[0]?.data;
+    if (!oPoint) {
+        return;
+    }
 
+    const aStatuses = ["Pending", "In Progress", "Resolved"];
+    const aMeasures = aStatuses.filter(sStatus =>
+        Object.prototype.hasOwnProperty.call(oPoint, sStatus)
+    );
+
+    const sStatus = aStatuses.includes(oPoint.Status)
+        ? oPoint.Status
+        : aMeasures.length === 1 ? aMeasures[0] : "";
+
+    if (!sStatus) {
+        console.warn("Could not identify the clicked complaint status.", oPoint);
+        return;
+    }
+
+    const vDay = oPoint.Day;
+    const sMonth = oPoint.Month;
+    const sBranch = oPoint.Branch;
+
+    const aRows = (this._aCurrentFilteredData || []).filter(oComplaint => {
+        if (oComplaint.Status !== sStatus) {
+            return false;
+        }
+
+        if (sBranch && oComplaint.BranchName !== sBranch) {
+            return false;
+        }
+
+        if (vDay != null || sMonth) {
+            const dDate = this._getComplaintDate(oComplaint);
+            if (!dDate) {
+                return false;
+            }
+
+            if (sMonth && dDate.toLocaleString("en-US", {
+                month: "short",
+                year: "numeric"
+            }) !== sMonth) {
+                return false;
+            }
+
+            const sDate = [
+                dDate.getFullYear(),
+                String(dDate.getMonth() + 1).padStart(2, "0"),
+                String(dDate.getDate()).padStart(2, "0")
+            ].join("-");
+
+            if (vDay != null && sDate !== String(vDay)) {
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    const sGroup = sBranch || sMonth || vDay;
+    const sTitle = (sGroup ? sGroup + " – " : "") +
+        sStatus + " (" + aRows.length + ")";
+
+    return this._openComplaintDrilldown(sTitle, aRows);
+},
+
+_openComplaintDrilldown: async function (sTitle, aRows) {
+    const oView = this.getView();
+
+    if (!this._pComplaintDialog) {
+        this._pComplaintDialog = Fragment.load({
+            id: oView.getId(),
+            name: "sap.ui.com.project1.fragment.ComplaintListDialog",
+            controller: this
+        }).then(oDialog => {
+            oView.addDependent(oDialog);
+            return oDialog;
+        }).catch(oError => {
+            this._pComplaintDialog = null;
+            throw oError;
+        });
+    }
+
+    try {
+        const oDialog = await this._pComplaintDialog;
+        const aSortedRows = aRows.slice().sort((a, b) =>
+            (this._getComplaintDate(b)?.getTime() ?? 0) -
+            (this._getComplaintDate(a)?.getTime() ?? 0)
+        );
+
+        const oModel = oDialog.getModel("complaintDrilldown");
+        const oData = { title: sTitle, rows: aSortedRows };
+
+        if (oModel) {
+            oModel.setData(oData);
+        } else {
+            oDialog.setModel(new JSONModel(oData), "complaintDrilldown");
+        }
+
+        oDialog.open();
+    } catch (oError) {
+        console.error("Could not open the complaint list.", oError);
+        MessageToast.show("Could not open the complaint list.");
+    }
+},
+
+onCloseComplaintDrilldown: async function () {
+    if (this._pComplaintDialog) {
+        const oDialog = await this._pComplaintDialog;
+        oDialog.close();
+    }
+},
+
+onComplaintDrilldownRowPress: async function (oEvent) {
+    const oItem = oEvent.getParameter("listItem");
+    const oContext = oItem?.getBindingContext("complaintDrilldown");
+
+    if (!oContext) {
+        return;
+    }
+
+    await this.onCloseComplaintDrilldown();
+    this.getRouter().navTo("RouteComplaintDetails", { sPath: "Dashboard" });
+},
         onCloseDialog: function (oEvent) {
             oEvent.getSource().getParent().getParent().close();
         },
@@ -599,7 +676,7 @@ onMonthChange: function (oEvent) {
         IN_onPressStatusDonut: function () { this.getView().getModel("ComplaintChartModel").setProperty("/statusType", "donut"); },
         IN_onPressDailyBar: function () { this.getView().getModel("ComplaintChartModel").setProperty("/DailyType", "bar"); },
         IN_onPressDailyLine: function () { this.getView().getModel("ComplaintChartModel").setProperty("/DailyType", "line"); },
-        IN_onPressMonthlyPie: function () { this.getView().getModel("ComplaintChartModel").setProperty("/monthlyType", "waterfall"); },
+        IN_onPressMonthlyPie: function () { this.getView().getModel("ComplaintChartModel").setProperty("/monthlyType", "column"); },
         IN_onPressMonthlyBar: function () { this.getView().getModel("ComplaintChartModel").setProperty("/monthlyType", "bar"); },
         IN_onPressYearlyBar: function () { this.getView().getModel("ComplaintChartModel").setProperty("/yearlyType", "bar"); },
         IN_onPressYearlyLine: function () { this.getView().getModel("ComplaintChartModel").setProperty("/yearlyType", "line"); },

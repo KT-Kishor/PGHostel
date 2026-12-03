@@ -34,7 +34,7 @@
 							</fb:control>
 						</fb:FilterGroupItem>
 
-						<fb:FilterGroupItem name="Complainpermonth"
+						<!-- <fb:FilterGroupItem name="Complainpermonth"
     label="{i18n>DailyComplaindate}"
     groupName="Group1"
     visibleInFilterBar="true">
@@ -47,7 +47,7 @@
             change="onMonthChange"/>
     </fb:control>
 
-</fb:FilterGroupItem>
+</fb:FilterGroupItem> -->
 						<fb:FilterGroupItem name="Staff" label="{i18n>AssignedStaff}" groupName="Group1" visibleInFilterBar="true">
 							<fb:control>
 							<ComboBox id="CD_assignedStaffFilter" width="400px" placeholder="{i18n>SelectAssignedStaff}"  items="{path: 'AssignedStaffModel>/'}">
@@ -61,7 +61,7 @@
 							<fb:control>
 								<ComboBox id="CD_statusFilter" width="400px" placeholder="{i18n>SelectStatus}" >
 									<items>
-										<core:Item key="Open" text="Open" />
+										<core:Item key="Pending" text="Pending" />
 										<core:Item key="In Progress" text="In Progress" />
 										<core:Item key="Resolved" text="Resolved" />
 									</items>
@@ -94,10 +94,10 @@
     legend: { label: { color: '#ffffff' } },
     plotArea: {
         dataLabel: { visible: false },
-        colorPalette: ['#ec3b14', '#e2f026', '#0b8400']
+        colorPalette: ['#E76500', '#0070F2', '#30914C']
     }
     
-}" selectData="onStatusChartSelect">
+}" selectData="onComplaintChartSelect">
     <viz:dataset>
         <vizData:FlattenedDataset data="{chartData>/statusDistribution}">
             <vizData:dimensions>
@@ -139,7 +139,7 @@
 												<viz:VizFrame id="CD_Monthlyid" vizType="{ComplaintChartModel>/monthlyType}" width="100%" vizProperties="{
   title: { visible: false },
   plotArea: {
-    colorPalette: ['#e2f026','#0b8400','#ec3b14'],
+    colorPalette: ['#0070F2', '#30914C', '#E76500'],
     dataLabel: {
       visible: false,
       formatString: '#'
@@ -155,7 +155,7 @@
     selectability: { mode: 'SINGLE' }
   }
 }"
-selectData="onTotalInvoiceValueSelect">
+selectData="onComplaintChartSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/monthlyValue}">
 															<vizData:dimensions>
@@ -164,7 +164,7 @@ selectData="onTotalInvoiceValueSelect">
 															<vizData:measures>
 																 <vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
         <vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
-        <vizData:MeasureDefinition name="Open" value="{chartData>Open}" />
+        <vizData:MeasureDefinition name="Pending" value="{chartData>Pending}" />
 															</vizData:measures>
 														</vizData:FlattenedDataset>
 													</viz:dataset>
@@ -172,7 +172,7 @@ selectData="onTotalInvoiceValueSelect">
 														 <vizFeeds:FeedItem
         uid="valueAxis"
         type="Measure"
-        values="In Progress,Resolved,Open" />
+        values="In Progress,Resolved,Pending" />
 
     <vizFeeds:FeedItem
         uid="categoryAxis"
@@ -182,7 +182,7 @@ selectData="onTotalInvoiceValueSelect">
     <vizFeeds:FeedItem
         uid="color"
         type="Measure"
-        values="In Progress,Resolved,Open" />
+        values="In Progress,Resolved,Pending" />
 													</viz:feeds>
 												</viz:VizFrame>
 											</com:content>
@@ -210,7 +210,7 @@ selectData="onTotalInvoiceValueSelect">
 												<viz:VizFrame id="DailyChartMonthly" vizType="{ComplaintChartModel>/DailyType}" width="100%" vizProperties="{
   title: { visible: false },
   plotArea: {
-    colorPalette: ['#ec3b14','#0b8400','#e2f026'],
+    colorPalette: ['#E76500', '#30914C', '#0070F2'],
     dataLabel: {
       visible: false,
       formatString: '#'
@@ -226,23 +226,23 @@ selectData="onTotalInvoiceValueSelect">
     selectability: { mode: 'SINGLE' }
   }
 }"
-selectData="onDailyComplainSelect">
+selectData="onComplaintChartSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/dailyValue}">
 															<vizData:dimensions>
-																<vizData:DimensionDefinition name="Day" value="{day}" />
+																<vizData:DimensionDefinition name="Day" value="{chartData>day}" />
 															</vizData:dimensions>
 															<vizData:measures>
-																  <vizData:MeasureDefinition name="Open" value="{Open}" />
-        <vizData:MeasureDefinition name="Resolved" value="{Resolved}" />
-        <vizData:MeasureDefinition name="In Progress" value="{In Progress}" />
+																  <vizData:MeasureDefinition name="Pending" value="{chartData>Pending}" />
+        <vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
+		<vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
 															</vizData:measures>
 														</vizData:FlattenedDataset>
 													</viz:dataset>
 													<viz:feeds>
-														<vizFeeds:FeedItem uid="valueAxis" type="Measure" values="Open,Resolved,In Progress" />
+														<vizFeeds:FeedItem uid="valueAxis" type="Measure" values="Pending,Resolved,In Progress" />
 <vizFeeds:FeedItem uid="categoryAxis" type="Dimension" values="Day" />
-<vizFeeds:FeedItem uid="color" type="Measure" values="Open,Resolved,In Progress" />
+<vizFeeds:FeedItem uid="color" type="Measure" values="Pending,Resolved,In Progress" />
 													</viz:feeds>
 												</viz:VizFrame>
 											</com:content>
@@ -270,7 +270,7 @@ selectData="onDailyComplainSelect">
 												<viz:VizFrame id="CD_lineChartYearly" vizType="{ComplaintChartModel>/yearlyType}" width="100%" vizProperties="{
     title: { visible: false },
     plotArea: {
-        colorPalette: ['#e2f026','#0b8400','#ec3b14'],
+        colorPalette: ['#0070F2', '#30914C', '#E76500'],
         dataLabel: {
             visible: true,
             formatString: '#'
@@ -286,16 +286,16 @@ selectData="onDailyComplainSelect">
         selectability: { mode: 'SINGLE' }
     }
 }"
- selectData="onYearlyInvoiceSelect">
+ selectData="onComplaintChartSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/yearlyValue}">
 															<vizData:dimensions>
-																<vizData:DimensionDefinition name="Total" value="{chartData>Total}" />
+																<vizData:DimensionDefinition name="Branch" value="{chartData>Branch}" />
 															</vizData:dimensions>
 															<vizData:measures>
 															 <vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
-        <vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
-        <vizData:MeasureDefinition name="Open" value="{chartData>Open}" />
+<vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
+<vizData:MeasureDefinition name="Pending" value="{chartData>Pending}" />
 															</vizData:measures>
 														</vizData:FlattenedDataset>
 													</viz:dataset>
@@ -303,17 +303,17 @@ selectData="onDailyComplainSelect">
     <vizFeeds:FeedItem
         uid="valueAxis"
         type="Measure"
-        values="In Progress,Resolved,Open" />
+        values="In Progress,Resolved,Pending" />
 
     <vizFeeds:FeedItem
         uid="categoryAxis"
         type="Dimension"
-        values="Total" />
+        values="Branch" />
 
     <vizFeeds:FeedItem
         uid="color"
         type="Measure"
-        values="In Progress,Resolved,Open" />
+        values="In Progress,Resolved,Pending" />
 </viz:feeds>
 												</viz:VizFrame>
 											</com:content>

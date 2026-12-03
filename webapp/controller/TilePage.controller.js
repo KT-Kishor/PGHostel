@@ -348,7 +348,7 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
         },
         TileV_onpressComplaintdetails: function () {
             var oRouter = this.getOwnerComponent().getRouter();
-            oRouter.navTo("RouteComplaintDetails");
+            oRouter.navTo("RouteComplaintDetails",{sPath:"TilePage"});
         },
 
         TileV_onpressdamage: function () {

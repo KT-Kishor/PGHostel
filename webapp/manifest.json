@@ -467,7 +467,7 @@
         },
         {
           "name": "RouteComplaintDetails",
-          "pattern": "ComplaintDetails",
+          "pattern": "ComplaintDetails/{sPath}",
           "target": [
             "targetComplaintDetails"
           ]

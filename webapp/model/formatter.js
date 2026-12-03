@@ -374,6 +374,14 @@ var sStartingAt = oBundle.getText("StartingAt");
 
             return "None";
         },
+        formatComplaintDisplayDate: function (vDate) {
+            if (!vDate) {
+                return "";
+            }
+
+            const aParts = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(String(vDate));
+            return aParts ? `${aParts[3]}/${aParts[2]}/${aParts[1]}` : String(vDate);
+        },
 
         formatCustomerTypeValue: function (sType, sValue) {
             if (sValue && sValue !== "") {
