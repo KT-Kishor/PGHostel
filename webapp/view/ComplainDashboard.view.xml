@@ -28,9 +28,9 @@
 								</MultiComboBox>
 							</fb:control>
 						</fb:FilterGroupItem>
-						<fb:FilterGroupItem name="ComplainDate" label="{i18n>DateRange}" groupName="Group1" visibleInFilterBar="true">
+						<fb:FilterGroupItem name="ComplainDate" label="{i18n>ComplaintRaisedDate}" groupName="Group1" visibleInFilterBar="true">
 							<fb:control>
-								<DateRangeSelection id="CD_complain_Date" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" change="onFilterChange" />
+								<DateRangeSelection id="CD_complain_Date" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" />
 							</fb:control>
 						</fb:FilterGroupItem>
 
@@ -48,6 +48,7 @@
     </fb:control>
 
 </fb:FilterGroupItem> -->
+						<!-- Assigned Staff filter hidden
 						<fb:FilterGroupItem name="Staff" label="{i18n>AssignedStaff}" groupName="Group1" visibleInFilterBar="true">
 							<fb:control>
 							<ComboBox id="CD_assignedStaffFilter" width="400px" placeholder="{i18n>SelectAssignedStaff}"  items="{path: 'AssignedStaffModel>/'}">
@@ -57,6 +58,7 @@
 								</ComboBox>
 							</fb:control>
 						</fb:FilterGroupItem>
+						-->
 						<fb:FilterGroupItem name="Status" label="{i18n>resetPasswordCurrentStatus}" groupName="Group1" visibleInFilterBar="true">
 							<fb:control>
 								<ComboBox id="CD_statusFilter" width="400px" placeholder="{i18n>SelectStatus}" >
@@ -73,15 +75,16 @@
 				<!-- Grid for Charts -->
 				<layout:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiResponsiveMargin">
 					<layout:content>
-						<!-- 1. Status Distribution Chart -->
+						<!-- 1. Property Wise Complaint Chart -->
 						<f:Card class="sapUiTinyMargin">
 							<f:header>
 								<Toolbar class="customdashboard">
-                                <Title text="{i18n>ComplainStatusDistribution}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis"/>
+                                <Title text="{i18n>PropertyWiseComplaints}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis"/>
 									<ToolbarSpacer />
-									<Button icon="sap-icon://pie-chart" press="IN_onPressStatusPie" tooltip="Pie Chart" />
-									<!-- <Button icon="sap-icon://bar-chart" press="	" tooltip="Bar Chart" /> -->
-									<Button icon="sap-icon://donut-chart" press="IN_onPressStatusDonut" tooltip="Donut Chart" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressPropertyColumn" tooltip="{i18n>columnChart}" />
+									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressPropertyBar" tooltip="{i18n>barChart}" />
+									<Button icon="sap-icon://line-chart" press="IN_onPressPropertyLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressPropertyPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -89,28 +92,43 @@
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="CD_donutChartStatus" vizType="{ComplaintChartModel>/statusType}" width="100%" vizProperties="{
+												<viz:VizFrame id="CD_propertyComplaintChart" vizType="{ComplaintChartModel>/propertyType}" width="100%" vizProperties="{= {
     title: { visible: false },
-    legend: { label: { color: '#ffffff' } },
+    legend: { visible: %{ComplaintChartModel>/propertyType} === 'pie' },
     plotArea: {
-        dataLabel: { visible: false },
-        colorPalette: ['#E76500', '#0070F2', '#30914C']
+        dataLabel: {
+            visible: true,
+            formatString: %{ComplaintChartModel>/propertyType} === 'pie' ? '0.0%' : '#'
+        },
+        colorPalette: %{chartColorModel>/propertyPalette},
+        dataPointStyle: { rules: %{chartColorModel>/propertyRules} }
+    },
+    valueAxis: {
+        label: {
+            formatString: '#',
+            unitFormatType: 'NoUnits'
+        }
+    },
+    categoryAxis: {
+        title: { visible: false }
+    },
+    interaction: {
+        selectability: { mode: 'SINGLE' }
     }
-    
-}" selectData="onComplaintChartSelect">
+} }" selectData="onComplaintChartSelect">
     <viz:dataset>
-        <vizData:FlattenedDataset data="{chartData>/statusDistribution}">
+        <vizData:FlattenedDataset data="{chartData>/propertyWiseComplaints}">
             <vizData:dimensions>
-                <vizData:DimensionDefinition name="Status" value="{chartData>Status}" />
+                <vizData:DimensionDefinition name="{i18n>BranchName}" value="{chartData>Branch}" />
             </vizData:dimensions>
             <vizData:measures>
-                <vizData:MeasureDefinition name="Count" value="{chartData>Count}" />
+                <vizData:MeasureDefinition name="{i18n>ComplaintCount}" value="{chartData>Count}" />
             </vizData:measures>
         </vizData:FlattenedDataset>
     </viz:dataset>
     <viz:feeds>
-        <vizFeeds:FeedItem uid="size" type="Measure" values="Count" />
-        <vizFeeds:FeedItem uid="color" type="Dimension" values="Status" />
+        <vizFeeds:FeedItem uid="valueAxis" type="Measure" values="{= [%{i18n>ComplaintCount}] }" />
+        <vizFeeds:FeedItem uid="categoryAxis" type="Dimension" values="{= [%{i18n>BranchName}] }" />
     </viz:feeds>
 </viz:VizFrame>
 											</com:content>
@@ -119,16 +137,17 @@
 								</com:ChartContainer>
 							</f:content>
 						</f:Card>
-						<!-- 2.Monthly  Chart -->
+						<!-- 2.Daily Complaints Chart -->
 						<f:Card class="sapUiTinyMargin">
 							<f:header>
 								<Toolbar class="customdashboard">
-									<Title text="{i18n>CurrentMonthComplainTrend}" level="H5"
-									
+									<Title text="{i18n>DailyComplaints} ({= %{chartData>/dailyTotalCount} || 0 })" level="H5"
                                   wrapping="false" class="Dashboardtitle automatedEllipsis" />
 									<ToolbarSpacer />
-									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressMonthlyPie" tooltip="Vertical Chart" />
-									<Button icon="sap-icon://bar-chart" press="IN_onPressMonthlyBar" tooltip="Bar Chart" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressMonthlyColumn" tooltip="{i18n>columnChart}" />
+									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressMonthlyBar" tooltip="{i18n>barChart}" />
+									<Button icon="sap-icon://line-chart" press="IN_onPressMonthlyLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressMonthlyPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -136,13 +155,15 @@
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="CD_Monthlyid" vizType="{ComplaintChartModel>/monthlyType}" width="100%" vizProperties="{
+												<viz:VizFrame id="CD_Monthlyid" vizType="{ComplaintChartModel>/monthlyType}" width="100%" vizProperties="{= {
   title: { visible: false },
+  legend: { visible: true },
   plotArea: {
-    colorPalette: ['#0070F2', '#30914C', '#E76500'],
+    colorPalette: %{ComplaintChartModel>/monthlyType} === 'pie' ? %{chartColorModel>/dailyPalette} : ['#E76500', '#009EAC', '#30914C'],
+    dataPointStyle: { rules: %{ComplaintChartModel>/monthlyType} === 'pie' ? %{chartColorModel>/dailyRules} : [] },
     dataLabel: {
-      visible: false,
-      formatString: '#'
+      visible: %{ComplaintChartModel>/monthlyType} === 'pie',
+      formatString: %{ComplaintChartModel>/monthlyType} === 'pie' ? '0.0%' : '#'
     }
   },
   valueAxis: {
@@ -154,17 +175,18 @@
   interaction: {
     selectability: { mode: 'SINGLE' }
   }
-}"
+} }"
 selectData="onComplaintChartSelect">
 													<viz:dataset>
-														<vizData:FlattenedDataset data="{chartData>/monthlyValue}">
+														<vizData:FlattenedDataset data="{chartData>/dailyValue}">
 															<vizData:dimensions>
-																<vizData:DimensionDefinition name="Month" value="{chartData>Month}" />
+																<vizData:DimensionDefinition name="Day" value="{chartData>date}" displayValue="{chartData>day}" />
 															</vizData:dimensions>
 															<vizData:measures>
-																 <vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
-        <vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
         <vizData:MeasureDefinition name="Pending" value="{chartData>Pending}" />
+        <vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
+        <vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
+        <vizData:MeasureDefinition name="Total" value="{chartData>Total}" />
 															</vizData:measures>
 														</vizData:FlattenedDataset>
 													</viz:dataset>
@@ -172,17 +194,17 @@ selectData="onComplaintChartSelect">
 														 <vizFeeds:FeedItem
         uid="valueAxis"
         type="Measure"
-        values="In Progress,Resolved,Pending" />
+        values="Pending,In Progress,Resolved" />
 
     <vizFeeds:FeedItem
         uid="categoryAxis"
         type="Dimension"
-        values="Month" />
+        values="Day" />
 
     <vizFeeds:FeedItem
         uid="color"
         type="Measure"
-        values="In Progress,Resolved,Pending" />
+        values="Pending,In Progress,Resolved" />
 													</viz:feeds>
 												</viz:VizFrame>
 											</com:content>
@@ -191,15 +213,16 @@ selectData="onComplaintChartSelect">
 								</com:ChartContainer>
 							</f:content>
 						</f:Card>
-						<!-- 3. Daily Trend Chart -->
+						<!-- 3. Complaint Status Chart -->
 						<f:Card class="sapUiTinyMargin">
 							<f:header>
 								<Toolbar class="customdashboard">
-									<Title text="{i18n>DailyComplainTrend}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
+									<Title text="{i18n>ComplaintStatus}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
 									<ToolbarSpacer />
-									<!-- <Button icon="sap-icon://vertical-bar-chart" press="IN_onPressDailyPie" tooltip="Vertical Chart" /> -->
-									<Button icon="sap-icon://bar-chart" press="IN_onPressDailyBar" tooltip="Bar Chart" />
-									<Button icon="sap-icon://line-chart" press="IN_onPressDailyLine" tooltip="Line Chart" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressStatusColumn" tooltip="{i18n>columnChart}" />
+									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressStatusBar" tooltip="{i18n>barChart}" />
+									<Button icon="sap-icon://line-chart" press="IN_onPressStatusLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressStatusPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -207,13 +230,33 @@ selectData="onComplaintChartSelect">
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="DailyChartMonthly" vizType="{ComplaintChartModel>/DailyType}" width="100%" vizProperties="{
+												<viz:VizFrame id="DailyChartMonthly" vizType="{ComplaintChartModel>/DailyType}" width="100%" vizProperties="{= {
   title: { visible: false },
+  legend: { visible: %{ComplaintChartModel>/DailyType} === 'pie' },
   plotArea: {
-    colorPalette: ['#E76500', '#30914C', '#0070F2'],
+    colorPalette: ['#E76500', '#009EAC', '#30914C'],
+    dataPointStyle: {
+      rules: [
+        {
+          dataContext: { Status: 'Pending' },
+          displayName: 'Pending',
+          properties: { color: '#E76500' }
+        },
+        {
+          dataContext: { Status: 'In Progress' },
+          displayName: 'In Progress',
+          properties: { color: '#009EAC' }
+        },
+        {
+          dataContext: { Status: 'Resolved' },
+          displayName: 'Resolved',
+          properties: { color: '#30914C' }
+        }
+      ]
+    },
     dataLabel: {
-      visible: false,
-      formatString: '#'
+      visible: true,
+      formatString: %{ComplaintChartModel>/DailyType} === 'pie' ? '0.0%' : '#'
     }
   },
   valueAxis: {
@@ -222,27 +265,27 @@ selectData="onComplaintChartSelect">
       unitFormatType: 'NoUnits'
     }
   },
+  categoryAxis: {
+    title: { visible: false }
+  },
   interaction: {
     selectability: { mode: 'SINGLE' }
   }
-}"
+} }"
 selectData="onComplaintChartSelect">
 													<viz:dataset>
-														<vizData:FlattenedDataset data="{chartData>/dailyValue}">
+														<vizData:FlattenedDataset data="{chartData>/statusCounts}">
 															<vizData:dimensions>
-																<vizData:DimensionDefinition name="Day" value="{chartData>day}" />
+																<vizData:DimensionDefinition name="Status" value="{chartData>Status}" />
 															</vizData:dimensions>
 															<vizData:measures>
-																  <vizData:MeasureDefinition name="Pending" value="{chartData>Pending}" />
-        <vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
-		<vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
+																<vizData:MeasureDefinition name="{i18n>ComplaintCount}" value="{chartData>Count}" />
 															</vizData:measures>
 														</vizData:FlattenedDataset>
 													</viz:dataset>
 													<viz:feeds>
-														<vizFeeds:FeedItem uid="valueAxis" type="Measure" values="Pending,Resolved,In Progress" />
-<vizFeeds:FeedItem uid="categoryAxis" type="Dimension" values="Day" />
-<vizFeeds:FeedItem uid="color" type="Measure" values="Pending,Resolved,In Progress" />
+														<vizFeeds:FeedItem uid="valueAxis" type="Measure" values="{= [%{i18n>ComplaintCount}] }" />
+														<vizFeeds:FeedItem uid="categoryAxis" type="Dimension" values="Status" />
 													</viz:feeds>
 												</viz:VizFrame>
 											</com:content>
@@ -251,15 +294,17 @@ selectData="onComplaintChartSelect">
 								</com:ChartContainer>
 							</f:content>
 						</f:Card>
-						<!-- 4. Total Trend Chart -->
+						<!-- 4. Complaints by Category Chart -->
 						<f:Card class="sapUiTinyMargin">
 							<f:header>
 								<Toolbar class="customdashboard">
-									<Title text="{i18n>TotalComplainTrend}" 
+									<Title text="{i18n>ComplaintsByCategory}" 
 									level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
 									<ToolbarSpacer />
-									<Button icon="sap-icon://bar-chart" press="IN_onPressYearlyBar" tooltip="Bar Chart" />
-									<Button icon="sap-icon://line-chart" press="IN_onPressYearlyLine" tooltip="Line Chart" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressYearlyColumn" tooltip="{i18n>columnChart}" />
+									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressYearlyBar" tooltip="{i18n>barChart}" />
+									<Button icon="sap-icon://line-chart" press="IN_onPressYearlyLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressYearlyPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -267,13 +312,15 @@ selectData="onComplaintChartSelect">
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="CD_lineChartYearly" vizType="{ComplaintChartModel>/yearlyType}" width="100%" vizProperties="{
+												<viz:VizFrame id="CD_lineChartYearly" vizType="{ComplaintChartModel>/yearlyType}" width="100%" vizProperties="{= {
     title: { visible: false },
+    legend: { visible: %{ComplaintChartModel>/yearlyType} === 'pie' },
     plotArea: {
-        colorPalette: ['#0070F2', '#30914C', '#E76500'],
+        colorPalette: %{chartColorModel>/typePalette},
+        dataPointStyle: { rules: %{chartColorModel>/typeRules} },
         dataLabel: {
             visible: true,
-            formatString: '#'
+            formatString: %{ComplaintChartModel>/yearlyType} === 'pie' ? '0.0%' : '#'
         }
     },
     valueAxis: {
@@ -282,20 +329,21 @@ selectData="onComplaintChartSelect">
             unitFormatType: 'NoUnits'
         }
     },
+    categoryAxis: {
+        title: { visible: false }
+    },
     interaction: {
         selectability: { mode: 'SINGLE' }
     }
-}"
+} }"
  selectData="onComplaintChartSelect">
 													<viz:dataset>
-														<vizData:FlattenedDataset data="{chartData>/yearlyValue}">
+														<vizData:FlattenedDataset data="{chartData>/complaintTypeValue}">
 															<vizData:dimensions>
-																<vizData:DimensionDefinition name="Branch" value="{chartData>Branch}" />
+																<vizData:DimensionDefinition name="{i18n>ComplaintType}" value="{chartData>Type}" />
 															</vizData:dimensions>
 															<vizData:measures>
-															 <vizData:MeasureDefinition name="In Progress" value="{chartData>In Progress}" />
-<vizData:MeasureDefinition name="Resolved" value="{chartData>Resolved}" />
-<vizData:MeasureDefinition name="Pending" value="{chartData>Pending}" />
+																<vizData:MeasureDefinition name="{i18n>ComplaintCount}" value="{chartData>Count}" />
 															</vizData:measures>
 														</vizData:FlattenedDataset>
 													</viz:dataset>
@@ -303,17 +351,12 @@ selectData="onComplaintChartSelect">
     <vizFeeds:FeedItem
         uid="valueAxis"
         type="Measure"
-        values="In Progress,Resolved,Pending" />
+        values="{= [%{i18n>ComplaintCount}] }" />
 
     <vizFeeds:FeedItem
         uid="categoryAxis"
         type="Dimension"
-        values="Branch" />
-
-    <vizFeeds:FeedItem
-        uid="color"
-        type="Measure"
-        values="In Progress,Resolved,Pending" />
+        values="{= [%{i18n>ComplaintType}] }" />
 </viz:feeds>
 												</viz:VizFrame>
 											</com:content>

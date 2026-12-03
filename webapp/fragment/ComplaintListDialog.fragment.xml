@@ -34,7 +34,6 @@
     <columns>
         <Column><Text text="Name" /></Column>
         <Column><Text text="Complaint Type" /></Column>
-        <Column><Text text="Description" /></Column>
         <Column><Text text="Complaint Date" /></Column>
         <Column><Text text="Room No" /></Column>
         <Column><Text text="Estimated Date" /></Column>
@@ -50,7 +49,6 @@
                     <Text text="{complaintDrilldown>BookingID}" />
                 </VBox>
                 <Text text="{complaintDrilldown>ComplaintType}" />
-                <Text text="{complaintDrilldown>Description}" />
                 <!-- Complaint Date -->
                 <Text text="{path: 'complaintDrilldown>ComplaintRaisedDate',
                             formatter: '.Formatter.formatComplaintDisplayDate'}" />
