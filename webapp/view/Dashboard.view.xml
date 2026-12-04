@@ -280,9 +280,6 @@
                                                 vizProperties="{
                                                 title: {visible: false},
                                                     plotArea: { dataLabel: { visible: true } },
-                                                    legend: {
-                                                        visible: false
-                                                       },
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'PaymentType' } }
                                                 }" selectData="onBookingChartSelect"
@@ -342,9 +339,6 @@
                                                 vizProperties="{
                                                 title: {visible: false},
                                                     plotArea: { dataLabel: { visible: true } },
-                                                    legend: {
-                                                        visible: false
-                                                       },
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'Day' } }
                                                 }" selectData="onBookingChartSelect"
@@ -403,7 +397,6 @@
                                                 vizProperties="{
                                                 title: {visible: false},
                                                     plotArea: { dataLabel: { visible: true } },
-                                                    legend: {visible: false},
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'Status' } }
                                                 }" selectData="onBookingChartSelect"
