@@ -1878,7 +1878,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         /* SHOW CALCULATION BREAKDOWN BEFORE CHARGING */
       
 
-_confirmUpgrade: async function (oPackage,sButtonId) {
+_confirmUpgrade: async function (oPackage, sButtonId) {
     this._showBusy();
 
     try {
@@ -1891,45 +1891,43 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
         var aSubscriptions = oData?.data || [];
         var iTotalFreeTrialDaysUsed = 0;
 
-    aSubscriptions.forEach(function (oSub) {
+        aSubscriptions.forEach(function (oSub) {
+            if (Number(oSub.Amount) !== 0) {
+                return;
+            }
 
-    if (Number(oSub.Amount) !== 0) {
-        return;
-    }
+            if (!oSub.StartDate || !oSub.EndDate) {
+                return;
+            }
 
-    if (!oSub.StartDate || !oSub.EndDate) {
-        return;
-    }
+            // Convert ISO dates to local dates (IST)
+            var oStartDate = new Date(oSub.StartDate);
+            var oEndDate = new Date(oSub.EndDate);
+            var oToday = new Date();
 
-    // Convert ISO dates to local dates (IST)
-    var oStartDate = new Date(oSub.StartDate);
-    var oEndDate = new Date(oSub.EndDate);
-    var oToday = new Date();
+            // Get UTC timestamp using local calendar date
+            var fnGetUTCDate = function (oDate) {
+                return Date.UTC(
+                    oDate.getFullYear(),
+                    oDate.getMonth(),
+                    oDate.getDate()
+                );
+            };
 
-    // Get UTC timestamp using local calendar date
-    var fnGetUTCDate = function (oDate) {
-        return Date.UTC(
-            oDate.getFullYear(),
-            oDate.getMonth(),
-            oDate.getDate()
-        );
-    };
+            var iStart = fnGetUTCDate(oStartDate);
+            var iEnd = fnGetUTCDate(oEndDate);
+            var iToday = fnGetUTCDate(oToday);
 
-    var iStart = fnGetUTCDate(oStartDate);
-    var iEnd = fnGetUTCDate(oEndDate);
-    var iToday = fnGetUTCDate(oToday);
+            // Calculate elapsed trial days
+            var iUsedDays = Math.max(
+                0,
+                Math.floor(
+                    (Math.min(iToday, iEnd) - iStart) / 86400000
+                )
+            );
 
-    // Calculate elapsed trial days
-    var iUsedDays = Math.max(
-        0,
-        Math.floor(
-            (Math.min(iToday, iEnd) - iStart) / 86400000
-        )
-    );
-
-    iTotalFreeTrialDaysUsed += iUsedDays;
-
-});
+            iTotalFreeTrialDaysUsed += iUsedDays;
+        });
 
         var iPackageTrialDays = Number(oPackage.FreeTrialDays) || 0;
 
@@ -1951,7 +1949,7 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
         var fBasePrice = Number(oPackage.FinalPrice) || 0;
         var fGSTAmount = Number((fBasePrice * oCompanyData.GSTPercentage / 100).toFixed(2));
         var fNewPrice = Number((fBasePrice + fGSTAmount).toFixed(2));
-        this.UnusedValue= Number(oUpgrade.UnusedValue) || 0;
+        this.UnusedValue = Number(oUpgrade.UnusedValue) || 0;
 
         var fAmountPayable = Math.max(
             0,
@@ -1959,11 +1957,9 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
                 (fNewPrice - (Number(oUpgrade.UnusedValue) || 0)) * 100
             ) / 100
         );
-       
 
-         fAmountPayable = Number(fAmountPayable).toFixed(2);
-         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
-
+        fAmountPayable = Number(fAmountPayable).toFixed(2);
+        var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
 
         var fnFormatDate = function (oDate) {
             var y = oDate.getFullYear();
@@ -1972,11 +1968,11 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
             return d + "-" + m + "-" + y;
         };
 
-        this._hideBusy();
+        var bIsFreeTrial = iRemainingTrialDays > 0 && sButtonId === "idFreeTrialBtn";
+        var sStartDateFormatted = "";
+        var sEndDateFormatted = "";
 
-        // FREE TRIAL AVAILABLE
-        if (iRemainingTrialDays > 0  && sButtonId === "idFreeTrialBtn") {
-
+        if (bIsFreeTrial) {
             var oTrialStartDate = new Date();
             oTrialStartDate.setHours(0, 0, 0, 0);
 
@@ -1985,81 +1981,182 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
                 oTrialEndDate.getDate() + iRemainingTrialDays
             );
 
-            var sMessage =
-                "Current Plan: " + oUpgrade.OldPackageName + "\n\n" +
+            sStartDateFormatted = fnFormatDate(oTrialStartDate);
+            sEndDateFormatted = fnFormatDate(oTrialEndDate);
+        }
 
-                "Previously Used Free Trial: " +
-                iTotalFreeTrialDaysUsed + " Days\n\n" +
+        var oDialogModel = new sap.ui.model.json.JSONModel({
+            isFreeTrial: bIsFreeTrial,
+            currentPlan: oUpgrade.OldPackageName || "",
+            packageName: oPackage.PackageName || "",
+            usedTrialDays: iTotalFreeTrialDaysUsed + " Days",
+            availableTrialDays: iRemainingTrialDays + " Days",
+            trialBadgeText: iRemainingTrialDays + "-Day Free Trial",
+            startDate: sStartDateFormatted,
+            endDate: sEndDateFormatted,
+            unusedCredit: "₹" + (Number(oUpgrade.UnusedValue) || 0).toFixed(2),
+            amountPayable: "₹" + fAmountPayable,
+            confirmText: bIsFreeTrial ? "Start Free Trial" : "Confirm & Pay"
+        });
 
-                "New Plan: " + oPackage.PackageName + "\n" +
+        this._hideBusy();
 
-                "Available Free Trial: " +
-                iRemainingTrialDays + " Days\n\n" +
+        if (this._oUpgradeConfirmDialog) {
+            this._oUpgradeConfirmDialog.destroy();
+            this._oUpgradeConfirmDialog = null;
+        }
 
-                "Trial Start Date: " +
-                fnFormatDate(oTrialStartDate) + "\n" +
+        var aContent = [
+            new sap.m.Title({
+                text: "{/packageName}",
+                level: sap.ui.core.TitleLevel.H2
+            }).addStyleClass("sapUiSmallMarginBottom trialPackageTitle"),
 
-                "Trial End Date: " +
-                fnFormatDate(oTrialEndDate) + "\n\n" 
+            new sap.m.HBox({
+                justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                items: [
+                    new sap.m.Text({ text: "Current Plan" }).addStyleClass("subDetailLabel"),
+                    new sap.m.Text({ text: "{/currentPlan}" }).addStyleClass("subDetailValue")
+                ]
+            }).addStyleClass("sapUiTinyMarginBottom"),
 
-            MessageBox.show(sMessage, {
-                icon: MessageBox.Icon.INFORMATION,
-                title: "Confirm Free Subscription Upgrade",
+            new sap.m.HBox({
+                justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                items: [
+                    new sap.m.Text({ text: "Previously Used Free Trial" }).addStyleClass("subDetailLabel"),
+                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue")
+                ]
+            }).addStyleClass("sapUiTinyMarginBottom")
+        ];
 
-                actions: [
-                    "Upgrade Free Trial",
-                    MessageBox.Action.CANCEL
-                ],
+        if (bIsFreeTrial) {
+            aContent.push(
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                    items: [
+                        new sap.m.Text({ text: "Available Free Trial" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "{/availableTrialDays}" }).addStyleClass("subDetailValue")
+                    ]
+                }).addStyleClass("sapUiSmallMarginBottom"),
 
-                styleClass: "myUnifiedBtn",
-                onClose: function (sAction) {
+                new sap.m.HBox({
+                    renderType: sap.m.FlexRendertype.Div,
+                    items: [
+                        new sap.m.Title({
+                            text: "Free Trial Period",
+                            level: sap.ui.core.TitleLevel.H5
+                        }).addStyleClass("sapUiTinyMarginBottom")
+                    ]
+                }).addStyleClass("subDetailDividerTop sapUiSmallMarginTop"),
 
-                    if (sAction === "Upgrade Free Trial") {
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                    items: [
+                        new sap.m.Text({ text: "Trial Start Date" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "{/startDate}" }).addStyleClass("subDetailValue")
+                    ]
+                }).addStyleClass("sapUiTinyMarginBottom"),
 
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                    items: [
+                        new sap.m.Text({ text: "Trial End Date" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "{/endDate}" }).addStyleClass("subDetailValue")
+                    ]
+                }).addStyleClass("sapUiMediumMarginBottom"),
+
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.Center,
+                    items: [
+                        new sap.m.ObjectStatus({
+                            text: "{/trialBadgeText}",
+                            state: sap.ui.core.ValueState.Success
+                        }).addStyleClass("subTrialPill")
+                    ]
+                }).addStyleClass("sapUiTinyMarginTop")
+            );
+        } else {
+            aContent.push(
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                    items: [
+                        new sap.m.Text({ text: "Unused Credit" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue")
+                    ]
+                }).addStyleClass("sapUiTinyMarginBottom"),
+
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                    items: [
+                        new sap.m.Text({ text: "Amount Payable Now" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "{/amountPayable}" }).addStyleClass("subDetailValueBold")
+                    ]
+                }).addStyleClass("subDetailDividerTop sapUiSmallMarginTop")
+            );
+        }
+
+        var oCustomHeader = new sap.m.Bar({
+            contentLeft: [
+                new sap.m.Title({
+                    text: "Subscription Details"
+                }).addStyleClass("subTealHeaderTitle")
+            ],
+            contentRight: [
+                new sap.m.ObjectStatus({
+                    text: bIsFreeTrial ? "Trial Available" : "Paid Upgrade",
+                    state: bIsFreeTrial ? sap.ui.core.ValueState.Success : sap.ui.core.ValueState.Information
+                }).addStyleClass("trialBadgeGreen")
+            ]
+        }).addStyleClass("subTealHeader");
+
+        this._oUpgradeConfirmDialog = new sap.m.Dialog({
+            contentWidth: "560px",
+            showHeader: true,
+            customHeader: oCustomHeader,
+            content: [
+                new sap.m.VBox({
+                    items: aContent
+                }).addStyleClass("sapUiMediumMargin")
+            ],
+            beginButton: new sap.m.Button({
+                text: "{/confirmText}",
+                type: sap.m.ButtonType.Emphasized,
+                press: function () {
+                    this._oUpgradeConfirmDialog.close();
+                    if (bIsFreeTrial) {
                         this.onUpgradePayNow(
                             oPackage,
                             0,
                             0,
                             iRemainingTrialDays
                         );
-
-                    } 
-
+                    } else {
+                        this.onUpgradePayNow(
+                            oPackage,
+                            fAmountPayable,
+                            fDiscountAmount,
+                            0
+                        );
+                    }
                 }.bind(this)
-            });
-
-        } else {
-
-            // NO FREE TRIAL AVAILABLE
-            MessageBox.confirm(
-                "Current Plan: " + oUpgrade.OldPackageName + "\n\n" +
-
-                "Previously Used Free Trial: " +
-                iTotalFreeTrialDaysUsed + " Days\n\n" +
-
-                "New Plan: " + oPackage.PackageName + "\n\n" +
-
-                "Unused Credit: ₹" +
-                (Number(oUpgrade.UnusedValue) || 0) + "\n\n" +
-
-                "Amount Payable Now: ₹" + fAmountPayable,
-
-                {
-                    title: "Confirm Paid Upgrade",
-                    styleClass: "myUnifiedBtn",
-                    onClose: function (sAction) {
-                        if (sAction === MessageBox.Action.OK) {
-                            this.onUpgradePayNow(
-                                oPackage,
-                                fAmountPayable,
-                                fDiscountAmount,
-                                0
-                            );
-                        }
-                    }.bind(this)
+            }),
+            endButton: new sap.m.Button({
+                text: "Cancel",
+                press: function () {
+                    this._oUpgradeConfirmDialog.close();
+                }.bind(this)
+            }),
+            afterClose: function () {
+                if (this._oUpgradeConfirmDialog) {
+                    this._oUpgradeConfirmDialog.destroy();
+                    this._oUpgradeConfirmDialog = null;
                 }
-            );
-        }
+            }.bind(this)
+        }).addStyleClass("myUnifiedBtn subDetailsDialog");
+
+        this._oUpgradeConfirmDialog.setModel(oDialogModel);
+        this.getView().addDependent(this._oUpgradeConfirmDialog);
+        this._oUpgradeConfirmDialog.open();
 
     } catch (error) {
         console.error("Upgrade Confirmation Error:", error);
@@ -2068,7 +2165,6 @@ _confirmUpgrade: async function (oPackage,sButtonId) {
         this._hideBusy();
     }
 },
-
 
 
         /* UPGRADE: CALCULATE PAYABLE AMOUNT, CHARGE (IF ANY), THEN UPDATE THE EXISTING ROW */
