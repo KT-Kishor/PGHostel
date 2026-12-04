@@ -235,7 +235,188 @@
                     class="sapUiResponsiveMargin sapUiMediumMarginTop"
                 >
                     <!-- 1. Monthly Booking Trend -->
-              <f:Card class="sapUiTinyMargin">
+                      <f:Card class="sapUiTinyMargin">
+                        <f:header>
+                            <Toolbar class="customdashboard">
+                                <Title
+                                    text="{i18n>dashPaymentTypeBooking}"
+                                    level="H5"
+                                    wrapping="true"
+                                    class="Dashboardtitle"
+                                />
+                                <ToolbarSpacer />
+                                <Button
+                                    icon="sap-icon://vertical-bar-chart"
+                                    press="onPayColumnChart"
+                                />
+                                <Button
+                                    icon="sap-icon://bar-chart"
+                                    press="onPayBarChart"
+                                />
+                                <Button
+                                    icon="sap-icon://line-chart"
+                                    press="onPayLineChart"
+                                />
+                                <Button
+                                    icon="sap-icon://pie-chart"
+                                    press="onPayPieChart"
+                                />
+                            </Toolbar>
+                        </f:header>
+
+                        <f:content>
+                            <com:ChartContainer
+                                showFullScreen="true"
+                                showPersonalization="false"
+                            >
+                                <com:content>
+                                    <com:ChartContainerContent>
+                                        <com:content>
+                                            <viz:VizFrame
+                                                id="paymentTypeChart"
+                                                height="400px"
+                                                vizType="{chartTypeModel>/payment}"
+                                                uiConfig="{applicationSet:'fiori'}"
+                                                vizProperties="{
+                                                title: {visible: false},
+                                                    plotArea: { dataLabel: { visible: true } },
+                                                    legend: {
+                                                        visible: false
+                                                       },
+                                                    valueAxis: { title: { text: 'Number of Bookings' } },
+                                                    categoryAxis: { title: { text: 'PaymentType' } }
+                                                }" selectData="onBookingChartSelect"
+                                                
+                                            />
+                                        </com:content>
+                                    </com:ChartContainerContent>
+                                </com:content>
+                            </com:ChartContainer>
+                        </f:content>
+                    </f:Card>
+             
+
+                    <!-- 2. Daily Booking Trend -->
+                    <f:Card class="sapUiTinyMargin">
+                        <f:header>
+                            <Toolbar class="customdashboard">
+                                <Title
+                                    text="{i18n>dashDailyBooking}"
+                                    level="H5"
+                                    wrapping="true"
+                                    class="Dashboardtitle"
+                                />
+                                <ToolbarSpacer />
+                                <Button
+                                    icon="sap-icon://vertical-bar-chart"
+                                    press="ondayColumnChart"
+                                />
+                                <Button
+                                    icon="sap-icon://bar-chart"
+                                    press="ondayBarChart"
+                                />
+                                <Button
+                                    icon="sap-icon://line-chart"
+                                    press="ondayLineChart"
+                                />
+                                <Button
+                                    icon="sap-icon://pie-chart"
+                                    press="ondayPieChart"
+                                />
+                            </Toolbar>
+                        </f:header>
+
+                        <f:content>
+                            <com:ChartContainer
+                                showFullScreen="true"
+                                showPersonalization="false"
+                            >
+                                <com:content>
+                                    <com:ChartContainerContent>
+                                        <com:content>
+                                            <viz:VizFrame
+                                                id="dailyBookingChart"
+                                                height="400px"
+                                                vizType="{chartTypeModel>/daily}"
+                                                uiConfig="{applicationSet:'fiori'}"
+                                                vizProperties="{
+                                                title: {visible: false},
+                                                    plotArea: { dataLabel: { visible: true } },
+                                                    legend: {
+                                                        visible: false
+                                                       },
+                                                    valueAxis: { title: { text: 'Number of Bookings' } },
+                                                    categoryAxis: { title: { text: 'Day' } }
+                                                }" selectData="onBookingChartSelect"
+                                                
+                                            />
+                                        </com:content>
+                                    </com:ChartContainerContent>
+                                </com:content>
+                            </com:ChartContainer>
+                        </f:content>
+                    </f:Card>
+
+                    <!-- 3. Status Wise Booking Trend -->
+                    <f:Card class="sapUiTinyMargin">
+                        <f:header>
+                            <Toolbar class="customdashboard">
+                                <Title
+                                    text="{i18n>dashStatusWiseBooking}"
+                                    level="H5"
+                                    wrapping="true"
+                                    class="Dashboardtitle"
+                                />
+                                <ToolbarSpacer />
+                                <Button
+                                    icon="sap-icon://vertical-bar-chart"
+                                    press="onStatusColumnChart"
+                                />
+                                <Button
+                                    icon="sap-icon://bar-chart"
+                                    press="onStatusBarChart"
+                                />
+                                <Button
+                                    icon="sap-icon://line-chart"
+                                    press="onStatusLineChart"
+                                />
+                                <Button
+                                    icon="sap-icon://pie-chart"
+                                    press="onStatusPieChart"
+                                />
+                            </Toolbar>
+                        </f:header>
+
+                        <f:content>
+                            <com:ChartContainer
+                                showFullScreen="true"
+                                showPersonalization="false"
+                            >
+                                <com:content>
+                                    <com:ChartContainerContent>
+                                        <com:content>
+                                            <viz:VizFrame
+                                                id="statusBookingChart"
+                                                height="400px"
+                                                vizType="{chartTypeModel>/status}"
+                                                uiConfig="{applicationSet:'fiori'}"
+                                                vizProperties="{
+                                                title: {visible: false},
+                                                    plotArea: { dataLabel: { visible: true } },
+                                                    legend: {visible: false},
+                                                    valueAxis: { title: { text: 'Number of Bookings' } },
+                                                    categoryAxis: { title: { text: 'Status' } }
+                                                }" selectData="onBookingChartSelect"
+                                            />
+                                        </com:content>
+                                    </com:ChartContainerContent>
+                                </com:content>
+                            </com:ChartContainer>
+                        </f:content>
+                    </f:Card>
+
+                    <!-- 4. Payment Type Booking Trend -->
+                   <f:Card class="sapUiTinyMargin">
     <f:header>
         <Toolbar class="customdashboard">
             <Title
@@ -331,184 +512,14 @@
                     }
                 },
                 legend: {
-                    visible: true
+                    visible: false
                 }
             }"
+            selectData="onBookingChartSelect"
         />
     </VBox>
 </f:content>
 </f:Card>
-
-                    <!-- 2. Daily Booking Trend -->
-                    <f:Card class="sapUiTinyMargin">
-                        <f:header>
-                            <Toolbar class="customdashboard">
-                                <Title
-                                    text="{i18n>dashDailyBooking}"
-                                    level="H5"
-                                    wrapping="true"
-                                    class="Dashboardtitle"
-                                />
-                                <ToolbarSpacer />
-                                <Button
-                                    icon="sap-icon://vertical-bar-chart"
-                                    press="ondayColumnChart"
-                                />
-                                <Button
-                                    icon="sap-icon://bar-chart"
-                                    press="ondayBarChart"
-                                />
-                                <Button
-                                    icon="sap-icon://line-chart"
-                                    press="ondayLineChart"
-                                />
-                                <Button
-                                    icon="sap-icon://pie-chart"
-                                    press="ondayPieChart"
-                                />
-                            </Toolbar>
-                        </f:header>
-
-                        <f:content>
-                            <com:ChartContainer
-                                showFullScreen="true"
-                                showPersonalization="false"
-                            >
-                                <com:content>
-                                    <com:ChartContainerContent>
-                                        <com:content>
-                                            <viz:VizFrame
-                                                id="dailyBookingChart"
-                                                height="400px"
-                                                vizType="{chartTypeModel>/daily}"
-                                                uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { dataLabel: { visible: true } },
-                                                    valueAxis: { title: { text: 'Number of Bookings' } },
-                                                    categoryAxis: { title: { text: 'Day' } }
-                                                }"
-                                            />
-                                        </com:content>
-                                    </com:ChartContainerContent>
-                                </com:content>
-                            </com:ChartContainer>
-                        </f:content>
-                    </f:Card>
-
-                    <!-- 3. Status Wise Booking Trend -->
-                    <f:Card class="sapUiTinyMargin">
-                        <f:header>
-                            <Toolbar class="customdashboard">
-                                <Title
-                                    text="{i18n>dashStatusWiseBooking}"
-                                    level="H5"
-                                    wrapping="true"
-                                    class="Dashboardtitle"
-                                />
-                                <ToolbarSpacer />
-                                <Button
-                                    icon="sap-icon://vertical-bar-chart"
-                                    press="onStatusColumnChart"
-                                />
-                                <Button
-                                    icon="sap-icon://bar-chart"
-                                    press="onStatusBarChart"
-                                />
-                                <Button
-                                    icon="sap-icon://line-chart"
-                                    press="onStatusLineChart"
-                                />
-                                <Button
-                                    icon="sap-icon://pie-chart"
-                                    press="onStatusPieChart"
-                                />
-                            </Toolbar>
-                        </f:header>
-
-                        <f:content>
-                            <com:ChartContainer
-                                showFullScreen="true"
-                                showPersonalization="false"
-                            >
-                                <com:content>
-                                    <com:ChartContainerContent>
-                                        <com:content>
-                                            <viz:VizFrame
-                                                id="statusBookingChart"
-                                                height="400px"
-                                                vizType="{chartTypeModel>/status}"
-                                                uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { dataLabel: { visible: true } },
-                                                    valueAxis: { title: { text: 'Number of Bookings' } },
-                                                    categoryAxis: { title: { text: 'Status' } }
-                                                }"
-                                            />
-                                        </com:content>
-                                    </com:ChartContainerContent>
-                                </com:content>
-                            </com:ChartContainer>
-                        </f:content>
-                    </f:Card>
-
-                    <!-- 4. Payment Type Booking Trend -->
-                    <f:Card class="sapUiTinyMargin">
-                        <f:header>
-                            <Toolbar class="customdashboard">
-                                <Title
-                                    text="{i18n>dashPaymentTypeBooking}"
-                                    level="H5"
-                                    wrapping="true"
-                                    class="Dashboardtitle"
-                                />
-                                <ToolbarSpacer />
-                                <Button
-                                    icon="sap-icon://vertical-bar-chart"
-                                    press="onPayColumnChart"
-                                />
-                                <Button
-                                    icon="sap-icon://bar-chart"
-                                    press="onPayBarChart"
-                                />
-                                <Button
-                                    icon="sap-icon://line-chart"
-                                    press="onPayLineChart"
-                                />
-                                <Button
-                                    icon="sap-icon://pie-chart"
-                                    press="onPayPieChart"
-                                />
-                            </Toolbar>
-                        </f:header>
-
-                        <f:content>
-                            <com:ChartContainer
-                                showFullScreen="true"
-                                showPersonalization="false"
-                            >
-                                <com:content>
-                                    <com:ChartContainerContent>
-                                        <com:content>
-                                            <viz:VizFrame
-                                                id="paymentTypeChart"
-                                                height="400px"
-                                                vizType="{chartTypeModel>/payment}"
-                                                uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { dataLabel: { visible: true } },
-                                                    valueAxis: { title: { text: 'Number of Bookings' } },
-                                                    categoryAxis: { title: { text: 'Payment Type' } }
-                                                }"
-                                            />
-                                        </com:content>
-                                    </com:ChartContainerContent>
-                                </com:content>
-                            </com:ChartContainer>
-                        </f:content>
-                    </f:Card>
                 </layout:Grid>
             </VBox>
         </content>

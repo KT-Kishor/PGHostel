@@ -4182,26 +4182,26 @@ HM_ConfirmRoom: async function (oEvent) {
         }
 
         // Room details
-        var RoomData = this.getOwnerComponent()
-            .getModel("RoomDetailsModel").getData();
+        // var RoomData = this.getOwnerComponent()
+        //     .getModel("RoomDetailsModel").getData();
 
-        var HostelData = this.getOwnerComponent()
-            .getModel("HostelModelcheckrooms").getData().filter((item) => {
+        // var HostelData = this.getOwnerComponent()
+        //     .getModel("HostelModelcheckrooms").getData().filter((item) => {
 
-                return (
-                    (item.Status === "Assigned" || item.Status === "Confirmed") &&
-                    item.BedType === ID.BedType &&
-                    item.BranchCode === ID.BranchCode
-                );
+        //         return (
+        //             (item.Status === "Assigned" || item.Status === "Confirmed") &&
+        //             item.BedType === ID.BedType &&
+        //             item.BranchCode === ID.BranchCode
+        //         );
 
-            });
+        //     });
 
-        var SelectedRoom = RoomData.filter((item) => {
+        // var SelectedRoom = RoomData.filter((item) => {
 
-            return item.BedTypeName === ID.BedType &&
-                item.BranchCode === ID.BranchCode;
+        //     return item.BedTypeName === ID.BedType &&
+        //         item.BranchCode === ID.BranchCode;
 
-        });
+        // });
 
         // Generate confirmation PDF
         const pdfBase64 = await this.onGeneratePDF("Confirmed");

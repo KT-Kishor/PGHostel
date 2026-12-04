@@ -58,7 +58,135 @@ sap.ui.define([
                 this.closeBusyDialog();
             }
         },
+     onBookingChartSelect: async function (oEvent) {
+     var oView = this.getView();
+    var oChart = oEvent.getSource();
+    var sChartId = oChart.getId();
 
+    // Get clicked chart data
+    var aSelectedData = oEvent.getParameter("data");
+
+    if (!aSelectedData || !aSelectedData.length) {
+        return;
+    }
+
+    var oSelectedData = aSelectedData[0].data;
+
+    // Get selected month
+    if(sChartId.includes("bookingChart")){
+    var sMonth = oSelectedData.Month;
+    var iYear = new Date().getFullYear();
+
+    // If year is available in chart data, use it
+    if (oSelectedData.Year) {
+        iYear = Number(oSelectedData.Year);
+    }
+
+    // Convert month to number (supports month names)
+    var iMonth = typeof sMonth === "number"
+        ? sMonth
+        : new Date(Date.parse(sMonth + " 1, 2000")).getMonth() + 1;
+
+    if (!iMonth || iMonth > 12) {
+        return;
+    }
+
+    // Calculate start and end dates
+    var sStartDate = [
+        iYear,
+        String(iMonth).padStart(2, "0"),
+        "01"
+    ].join("-");
+
+    var iLastDay = new Date(iYear, iMonth, 0).getDate();
+
+    var sEndDate = [
+        iYear,
+        String(iMonth).padStart(2, "0"),
+        String(iLastDay).padStart(2, "0")
+    ].join("-");
+}else if(sChartId.includes("dailyBookingChart")){
+    var sStartDate = oSelectedData.Day.split("/").reverse().join("-");
+    var sEndDate = oSelectedData.Day.split("/").reverse().join("-");
+}else if(sChartId.includes("statusBookingChart")){
+    const oRange = this.byId("CD_id_BookingDate");
+
+          const dFrom = oRange.getDateValue()
+    ? this.Formatter.formatDate(oRange.getDateValue())
+    : null;
+
+const dTo = oRange.getSecondDateValue()
+    ? this.Formatter.formatDate(oRange.getSecondDateValue())
+    : null;
+
+    var sStartDate=dFrom?.split("/").reverse().join("-");
+    var sEndDate=dTo?.split("/").reverse().join("-");
+}else{
+      const oRange = this.byId("CD_id_BookingDate");
+
+          const dFrom = oRange.getDateValue()
+    ? this.Formatter.formatDate(oRange.getDateValue())
+    : null;
+
+const dTo = oRange.getSecondDateValue()
+    ? this.Formatter.formatDate(oRange.getSecondDateValue())
+    : null;
+
+    var sStartDate=dFrom?.split("/").reverse().join("-");
+    var sEndDate=dTo?.split("/").reverse().join("-");
+}
+
+
+    // Open fragment
+    if (!this.SR_Dialog) {
+        this.SR_Dialog = sap.ui.xmlfragment(
+            oView.getId(),
+            "sap.ui.com.project1.fragment.BookingDashboard",
+            this
+        );
+
+        oView.addDependent(this.SR_Dialog);
+    }
+
+    this.SR_Dialog.open();
+
+    // API filters
+    var filters = {
+        BookingStartDate: sStartDate,
+        BookingEndDate: sEndDate,
+        BranchCode: this.oUserBranch || ""
+    };
+    sChartId.includes("statusBookingChart")? filters.Status = oSelectedData.Status : "";
+    sChartId.includes("paymentTypeChart")? filters.PaymentType = oSelectedData.PaymentType : "";
+
+   this.getBusyDialog();
+    var oCustomerData = await this.ajaxReadWithJQuery(
+        "HM_Customer",
+        filters
+    );
+    
+                    const customerData = Array.isArray(oCustomerData.Customers) ? oCustomerData.Customers : [oCustomerData.Customers];
+
+                    const branchData = this.getView().getModel("sBRModel")?.getData() || [];
+
+                    // Map BranchCode → BranchName
+                    const mappedData = customerData.map(customer => {
+                        const branch = branchData.find(br => br.BranchID === customer.BranchCode);
+                        return {
+                            ...customer,
+                            BranchName: branch ? branch.Name : customer.BranchCode // fallback
+                        };
+                    });
+    this.closeBusyDialog();
+    this.SR_Dialog.setModel(
+        new sap.ui.model.json.JSONModel(mappedData),
+        "HostelModel"
+    );
+},
+onCloseMemberSelectionDialog: function () {
+    this.SR_Dialog.close();
+
+},
         loadDashboardData: async function () {
             // sap.ui.core.BusyIndicator.show(0);
             // this.getBusyDialog();
@@ -71,8 +199,20 @@ sap.ui.define([
                 };
                 const oData = await this.ajaxReadWithJQuery("HM_Booking", oFilter);
                 var aData = Array.isArray(oData.commentData) ? oData.commentData : [oData.commentData];
-                this._aAllBookings = aData;
-                this.dashboardSetDate(aData, this._aUserBranches);
+                
+
+                    const branchData = this.getView().getModel("sBRModel")?.getData() || [];
+
+                    // Map BranchCode → BranchName
+                    const mappedData = aData.map(customer => {
+                        const branch = branchData.find(br => br.BranchID === customer.BranchCode);
+                        return {
+                            ...customer,
+                            BranchName: branch ? branch.Name : customer.BranchCode // fallback
+                        };
+                    });
+                this._aAllBookings = mappedData;
+                this.dashboardSetDate(mappedData, this._aUserBranches);
                 // sap.ui.core.BusyIndicator.hide();
                 this.closeBusyDialog();
             } catch (err) {
@@ -115,7 +255,8 @@ sap.ui.define([
                     StartDate: this.Formatter.formatDate(oBooking.StartDate),
                     EndDate: this.Formatter.formatDate(oBooking.EndDate),
                     MemberID : oBooking.MemberID,
-                    BranchCode: oBooking.BranchCode
+                    BranchCode: oBooking.BranchCode,
+                    BranchName: oBooking.BranchName
                 });
             });
             aCards.sort((a, b) =>
@@ -475,7 +616,7 @@ sap.ui.define([
             if (!oVizFrame) return;
             const oDataset = new FlattenedDataset({
                 dimensions: [{
-                    name: "Payment Type",
+                    name: "PaymentType",
                     value: "{Status}"
                 }],
                 measures: [{
@@ -499,7 +640,7 @@ sap.ui.define([
             oVizFrame.addFeed(new FeedItem({
                 uid: "categoryAxis",
                 type: "Dimension",
-                values: ["Payment Type"]
+                values: ["PaymentType"]
             }));
         },
 

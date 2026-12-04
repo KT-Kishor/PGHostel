@@ -1,0 +1,165 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <Dialog
+        id="abmemberSelectDialog"
+        class=""
+        contentWidth="64rem"
+        contentHeight="32rem"
+        stretchOnPhone="true"
+        draggable="true"
+        resizable="true"
+    >
+        <customHeader>
+            <OverflowToolbar>
+                <Title text="Booking Details" />
+              
+            </OverflowToolbar>
+        </customHeader>
+
+        <content>
+            <VBox class="sapUiSmallMargin">
+           
+                <Table
+                    id="ID_abmemberSelectTable"
+                    noDataText="{i18n>Nosavedmembersavailable}"
+                    growing="true"
+                    growingScrollToLoad="true"
+                      items="{
+        path: 'HostelModel>/',
+        sorter: [
+            { path: 'BranchName', group: true },
+            { path: 'BookingID', descending: true },
+            { path: 'BookingDate', descending: true }
+        ],
+        groupHeaderFactory: '.getGroupHeader'
+    }"
+                >
+                    <columns>
+					<Column demandPopin="true">
+						<Text
+                            text="{i18n>customer}"
+                            tooltip="{i18n>customer}"
+                        />
+					</Column>
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="{i18n>bookingID}"
+                            tooltip="{i18n>bookingID}"
+                        />
+					</Column>
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="{i18n>bookingtype}"
+                            tooltip="{i18n>bookingtype}"
+                        />
+					</Column>
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="{i18n>bookingDate}"
+                            tooltip="{i18n>bookingDate}"
+                        />
+					</Column>
+				
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="{i18n>startEndDate}"
+                            tooltip="{i18n>startEndDate}"
+                        />
+					</Column>
+					<!-- <Column demandPopin="true">
+						<Text
+                            text="{i18n>roomNumber}"
+                            tooltip="{i18n>roomNumber}"
+                        />
+					</Column> -->
+					<Column demandPopin="true">
+						<Text
+                            text="{i18n>bedTyperoomno}"
+                            tooltip="{i18n>bedTyperoomno}"
+                        />
+					</Column>
+                    <Column demandPopin="true">
+						<Text
+                            text="{i18n>CDCouponCode}"
+                            tooltip="{i18n>CDCouponCode}"
+                        />
+					</Column>
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="{i18n>status}"
+                            tooltip="{i18n>status}"
+                        />
+					</Column>
+				</columns>
+                    <items>
+					<ColumnListItem
+                        type="Navigation"
+                        press="AD_onPressEditDetails"
+                    >
+						<cells>
+                        
+							<Text text="{HostelModel>CustomerName}" />
+							<Text text="{HostelModel>BookingID}" />
+							<Text text="{HostelModel>PaymentType}" />
+							<Text
+                                text="{path:'HostelModel>BookingDate',formatter: '.Formatter.formatDate'}"
+                            />
+						
+							<VBox>
+								<Text
+                                    text="{path:'HostelModel>StartDate',formatter: '.Formatter.formatDate'}"
+                                    class="sapUiTinyMarginBottom"
+                                />
+								<Text
+                                    text="{path:'HostelModel>EndDate',formatter: '.Formatter.formatDate'}"
+                                />
+							</VBox>
+						<VBox>
+    <Text text="{HostelModel>BedType}" />
+
+    <HBox visible="{= !!${HostelModel>RoomNo} }">
+        <Text text="Room No:" />
+        <Text text="{HostelModel>RoomNo}" />
+    </HBox>
+</VBox>
+
+							<Text text="{HostelModel>CouponCode}" />
+
+							<ObjectStatus
+                                inverted="false"
+                                text="{HostelModel>Status}"
+                                state="{ path: 'HostelModel>Status', formatter: '.Formatter.formatObjectStatus'}"
+                                class="sapUiTinyMarginBottom"
+                            />
+						</cells>
+					</ColumnListItem>
+				</items>
+                </Table>
+            </VBox>
+        </content>
+ <endButton>
+            <Button
+                text="{i18n>CancelButton}"
+                press="onCloseMemberSelectionDialog"
+                class="myUnifiedBtn"
+            />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

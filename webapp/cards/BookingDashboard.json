@@ -15,6 +15,9 @@
       "groups": [
         {
           "items": [
+             {
+              "value": "Booking Date: {data>/BranchName}"
+            },
             {
               "value": "Booking Date: {data>/BookingDate}"
             },
@@ -25,7 +28,7 @@
               "state": "{data>/StatusState}"
             },
             {
-              "value": "Stay: {data>/StartDate} to {data>/EndDate}"
+              "value": "Duration: {data>/StartDate} to {data>/EndDate}"
             }
           ]
         }
