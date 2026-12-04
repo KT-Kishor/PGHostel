@@ -23,6 +23,7 @@ sap.ui.define([
             this.getBusyDialog();
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
+            this.getView().byId("CD_id_ComplaintType").setSelectedKey("")
             this._setCurrentMonthComplaintDate();
             this.commonLoginFunction();
             this._ViewDatePickersReadOnly(["CD_id_EstimatedDate", "CD_id_ResolutionDate"],this.getView());
@@ -138,7 +139,7 @@ sap.ui.define([
         },
 
         CD_Search:function(){
-            if(!this.byId("PCD_id_RoomNo").getSelectedKey() && !this.byId("CD_id_Status").getSelectedKey()){
+            if(!this.byId("PCD_id_RoomNo").getSelectedKey() && !this.byId("CD_id_Status").getSelectedKey() && !this.byId("CD_id_ComplaintType").getSelectedKey()){
 
             this.CD_read(true)
             }else{
@@ -157,6 +158,9 @@ sap.ui.define([
 
             const sStatus = this.byId("CD_id_Status").getSelectedKey()
                 || this.byId("CD_id_Status").getValue();
+
+            const sComplaintType = this.byId("CD_id_ComplaintType").getSelectedKey()
+                || this.byId("CD_id_ComplaintType").getValue();
 
             let aBranchCodes = "";
 
@@ -203,6 +207,10 @@ sap.ui.define([
                 }
 
                 const aVisibleData = response.filter(item => {
+                    if (sComplaintType && String(item.ComplaintType || "").trim() !== sComplaintType) {
+                        return false;
+                    }
+
                     if (!oDateRange.dStart && !oDateRange.dEnd) {
                         return true;
                     }
@@ -229,6 +237,7 @@ sap.ui.define([
             let uniqueValues = {
                 PCD_id_RoomNo: new Set(),
                 CD_id_Status: new Set(),
+                CD_id_ComplaintType: new Set(),
             };
 
             data.forEach(item => {
@@ -239,11 +248,14 @@ sap.ui.define([
                 if (item.Status && item.Status.trim()) {
                     uniqueValues.CD_id_Status.add(item.Status.trim());
                 }
+                if (item.ComplaintType && item.ComplaintType.trim()) {
+                    uniqueValues.CD_id_ComplaintType.add(item.ComplaintType.trim());
+                }
             });
 
             let oView = this.getView();
 
-            ["PCD_id_RoomNo", "CD_id_Status"].forEach(field => {
+            ["PCD_id_RoomNo", "CD_id_Status", "CD_id_ComplaintType"].forEach(field => {
                 let oComboBox = oView.byId(field);
                 if (!oComboBox) return;
 
@@ -425,6 +437,7 @@ oAssignedTo.setSelectedItem(
         CD_onPressClear: function () {
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
+            this.getView().byId("CD_id_ComplaintType").setSelectedKey("")
 
             // Same toggle as the complaint dashboard: first clear empties the
             // date range, pressing clear again refills the current month.

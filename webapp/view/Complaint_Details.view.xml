@@ -15,8 +15,18 @@
                 <fb:filterGroupItems>
                     <fb:FilterGroupItem name="Room No" label="{i18n>roomNo}" groupName="Group" visibleInFilterBar="true">
                         <fb:control>
-                            <ComboBox id="PCD_id_RoomNo" items="{ComplaintModel>/}" showClearIcon="true" showSecondaryValues="true">
+                            <ComboBox id="PCD_id_RoomNo" items="{ComplaintModel>/}" showClearIcon="true" showSecondaryValues="true" placeholder="{i18n>SelectRoomNo}">
                                 <core:ListItem key="{ComplaintModel>RoomNo}" text="{ComplaintModel>RoomNo}" />
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
+
+                <fb:filterGroupItems>
+                    <fb:FilterGroupItem name="ComplaintType" label="{i18n>ComplaintType}" groupName="Group" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox id="CD_id_ComplaintType" items="{ComplaintModel>/}" showClearIcon="true" showSecondaryValues="true" placeholder="{i18n>SelectComplaintType}">
+                                <core:ListItem key="{ComplaintModel>ComplaintType}" text="{ComplaintModel>ComplaintType}" />
                             </ComboBox>
                         </fb:control>
                     </fb:FilterGroupItem>
@@ -25,7 +35,7 @@
                 <fb:filterGroupItems>
                     <fb:FilterGroupItem name="Status" label="{i18n>status}" groupName="Group" visibleInFilterBar="true">
                         <fb:control>
-                            <ComboBox id="CD_id_Status" items="{ComplaintModel>/}" showClearIcon="true" showSecondaryValues="true">
+                            <ComboBox id="CD_id_Status" items="{ComplaintModel>/}" showClearIcon="true" showSecondaryValues="true" placeholder="{i18n>SelectStatus}">
                                 <core:ListItem key="{ComplaintModel>Status}" text="{ComplaintModel>Status}" />
                             </ComboBox>
                         </fb:control>
@@ -35,12 +45,12 @@
                 <fb:filterGroupItems>
                     <fb:FilterGroupItem name="ComplaintDate" label="{i18n>ComplaintRaisedDate}" groupName="Group" visibleInFilterBar="true">
                         <fb:control>
-                            <DateRangeSelection id="CD_id_ComplaintDate" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" />
+                            <DateRangeSelection id="CD_id_ComplaintDate" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" placeholder="{i18n>selectDates}" />
                         </fb:control>
                     </fb:FilterGroupItem>
                 </fb:filterGroupItems>
             </fb:FilterBar>
-            <Table id="idPOTable1" sticky="ColumnHeaders,HeaderToolbar" mode="SingleSelectLeft" width="auto" busyIndicatorDelay="0" updateFinished="onTableUpdateFinished" selectionChange="CD_onSelectionChange" items="{path: 'ComplaintModel>/',  sorter: [{
+            <Table id="idPOTable1" class="complaintDetailsTable" sticky="ColumnHeaders,HeaderToolbar" mode="SingleSelectLeft" width="auto" busyIndicatorDelay="0" updateFinished="onTableUpdateFinished" selectionChange="CD_onSelectionChange" items="{path: 'ComplaintModel>/',  sorter: [{
                     path: 'BranchName', group: true },
 					    { path: 'ComplaintRaisedDate', descending: true },
 						 { path: 'CustomerID', descending: true }],groupHeaderFactory: '.getGroupHeader'}">
@@ -61,38 +71,38 @@
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
-                    <Column demandPopin="true">
+                    <Column demandPopin="true" width="8rem">
                         <Text text="{i18n>Studentname}" tooltip="{i18n>Studentname}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="6.5rem">
                         <Text text="{i18n>ComplaintType}" tooltip="{i18n>ComplaintType}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="16rem">
                         <Text text="{i18n>Description}" tooltip="{i18n>Description}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="7rem">
                         <Text text="{i18n>ComplaintRaisedDate}" tooltip="{i18n>ComplaintRaisedDate}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="4.5rem">
                         <Text text="{i18n>RoomNo}" tooltip="{i18n>RoomNo}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="5.5rem">
                         <Text text="{i18n>estimatedate}" tooltip="{i18n>estimatedate}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="5.5rem">
                         <Text text="{i18n>Status}" tooltip="{i18n>Status}" />
                     </Column>
 
-                    <Column demandPopin="true" minScreenWidth="Tablet">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="6rem">
                         <Text text="{i18n>AssignedBy}" tooltip="{i18n>AssignedBy}" />
                     </Column>
-                    <Column demandPopin="true">
+                    <Column demandPopin="true" width="6rem">
                         <Text text="{i18n>ResolutionDate}" tooltip="{i18n>ResolutionDate}" />
                     </Column>
-                    <Column demandPopin="true">
+                    <Column demandPopin="true" width="3.5rem">
                         <Text text="{i18n>image}" tooltip="{i18n>image}" />
                     </Column>
-                    <Column demandPopin="true">
+                    <Column demandPopin="true" width="16rem">
                         <Text text="{i18n>comments}" tooltip="{i18n>comments}" />
                     </Column>
                 </columns>
@@ -105,7 +115,7 @@
                                 <Text text="{ComplaintModel>BookingID}" />
                             </VBox>
                             <Text text="{ComplaintModel>ComplaintType}" />
-                            <ExpandableText maxCharacters="20" text="{ComplaintModel>Description}" />
+                            <ExpandableText maxCharacters="80" text="{ComplaintModel>Description}" />
                             <Text text="{path:'ComplaintModel>ComplaintRaisedDate',formatter: '.Formatter.formatDate'}" />
                             <Text text="{ComplaintModel>RoomNo}" />
 
@@ -121,7 +131,7 @@
                                           ? ''
                                      : ${path: 'ComplaintModel>ResolutionDate', formatter: '.Formatter.formatDate'}}" />
                             <Link text="{i18n>view}" press="CD_viewimage" class="tealTextLink"/>
-                            <ExpandableText text="{ComplaintModel>Comment}" />
+                            <ExpandableText  maxCharacters="80" text="{ComplaintModel>Comment}" />
                         </cells>
                     </ColumnListItem>
                 </items>

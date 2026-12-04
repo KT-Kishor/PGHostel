@@ -276,12 +276,12 @@
 
                                             <viz:feeds>
                                                 <viz.feeds:FeedItem
-                                                    uid="valueAxis"
+                                                    uid="size"
                                                     type="Measure"
                                                     values="{= [%{i18n>DamageCount}] }"
                                                 />
                                                 <viz.feeds:FeedItem
-                                                    uid="categoryAxis"
+                                                    uid="color"
                                                     type="Dimension"
                                                     values="{= [%{i18n>date}] }"
                                                 />
@@ -389,12 +389,12 @@
 
                                             <viz:feeds>
                                                 <viz.feeds:FeedItem
-                                                    uid="size"
+                                                    uid="valueAxis"
                                                     type="Measure"
                                                     values="Total Records"
                                                 />
                                                 <viz.feeds:FeedItem
-                                                    uid="color"
+                                                    uid="categoryAxis"
                                                     type="Dimension"
                                                     values="Status"
                                                 />
@@ -508,11 +508,6 @@
                                                 />
                                                 <viz.feeds:FeedItem
                                                     uid="categoryAxis"
-                                                    type="Dimension"
-                                                    values="Type"
-                                                />
-                                                <viz.feeds:FeedItem
-                                                    uid="color"
                                                     type="Dimension"
                                                     values="Type"
                                                 />

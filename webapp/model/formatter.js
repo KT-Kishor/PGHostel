@@ -380,6 +380,9 @@ var sStartingAt = oBundle.getText("StartingAt");
             }
 
             const aParts = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(String(vDate));
+            if (aParts && aParts[1] === "1899") {
+                return "";
+            }
             return aParts ? `${aParts[3]}/${aParts[2]}/${aParts[1]}` : String(vDate);
         },
 

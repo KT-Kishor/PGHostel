@@ -16,30 +16,22 @@
                     <!-- <Title text="{i18n>invoiceFor} {popoverData>/status}" /> -->
    <Title text="{complaintDrilldown>/title}" />
                 </contentMiddle>
-                <contentRight>
-                    <Button
-                        icon="sap-icon://decline"
-                        press=".onCloseComplaintDrilldown"
-                        tooltip="{i18n>close}"
-                    />
-                </contentRight>
             </Bar>
         </customHeader>
 
         <content>
             <Table
-      items="{complaintDrilldown>/rows}"
+      items="{path: 'complaintDrilldown>/rows', sorter: [{path: 'StatusOrder', descending: false, group: true}, {path: 'ComplaintRaisedDate', descending: true}], groupHeaderFactory: '.getComplaintGroupHeader'}"
     itemPress=".onComplaintDrilldownRowPress"
     noDataText="No matching complaints">
     <columns>
-        <Column><Text text="Name" /></Column>
-        <Column><Text text="Complaint Type" /></Column>
-        <Column><Text text="Complaint Date" /></Column>
-        <Column><Text text="Room No" /></Column>
-        <Column><Text text="Estimated Date" /></Column>
-        <Column><Text text="Status" /></Column>
-        <Column><Text text="Assigned To" /></Column>
-        <Column><Text text="Resolution Date" /></Column>
+        <Column width="18%"><Text text="Name" /></Column>
+        <Column width="26%"><Text text="Complaint Type" /></Column>
+        <Column width="12%"><Text text="Complaint Date" /></Column>
+        <Column width="8%"><Text text="Room No" /></Column>
+        <Column width="12%"><Text text="Estimated Date" /></Column>
+        <Column width="16%"><Text text="Assigned To" /></Column>
+        <Column width="12%"><Text text="Resolution Date" /></Column>
     </columns>
     <items>
         <ColumnListItem type="Navigation" >
@@ -53,15 +45,8 @@
                 <Text text="{path: 'complaintDrilldown>ComplaintRaisedDate',
                             formatter: '.Formatter.formatComplaintDisplayDate'}" />
                 <Text text="{complaintDrilldown>RoomNo}" />
-                <Text text="{path: 'complaintDrilldown>EstimatedDate',
+                <Text text="{path: 'complaintDrilldown>EstimatDate',
                 formatter: '.Formatter.formatComplaintDisplayDate'}" />
-                <ObjectStatus
-                    text="{complaintDrilldown>Status}"
-                    state="{= %{complaintDrilldown>Status} === 'Pending' ? 'Warning'
-                        : %{complaintDrilldown>Status} === 'In Progress' ? 'Information'
-                        : %{complaintDrilldown>Status} === 'Resolved' ? 'Success'
-                        : 'None' }"
-                />
                 <Text text="{complaintDrilldown>AssignedBy}" />
                 <!-- Resolution Date -->
                 <Text text="{path: 'complaintDrilldown>ResolutionDate',
@@ -71,15 +56,15 @@
     </items>
 </Table>
         </content>
-        <!-- <footer>
+        <footer>
             <Toolbar>
                 <ToolbarSpacer />
-                <Text text="{i18n>totalAmount} : " />
-                <ObjectNumber
-                    number="{parts: [{ path: 'popoverData>/AllTotalAmount' }], formatter: '.Formatter.fromatNumber'}"
-                    unit="INR"
+                <Button
+                    text="{i18n>close}"
+                    press=".onCloseComplaintDrilldown"
+                    class="myUnifiedBtn"
                 />
             </Toolbar>
-        </footer> -->
+        </footer>
     </Dialog>
 </core:FragmentDefinition>

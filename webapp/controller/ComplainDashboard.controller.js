@@ -43,8 +43,8 @@ sap.ui.define([
 
     const INITIAL_CHART_TYPES = {
         propertyType: "column",
-        monthlyType: "line",
-        DailyType: "pie",
+        monthlyType: "pie",
+        DailyType: "line",
         yearlyType: "bar"
 
     };
@@ -1019,10 +1019,19 @@ _openComplaintDrilldown: async function (sTitle, aRows) {
 
     try {
         const oDialog = await this._pComplaintDialog;
-        const aSortedRows = aRows.slice().sort((a, b) =>
-            (this._getComplaintDate(b)?.getTime() ?? 0) -
-            (this._getComplaintDate(a)?.getTime() ?? 0)
-        );
+        const mStatusOrder = {
+            "Pending": 1,
+            "In Progress": 2,
+            "Resolved": 3
+        };
+        const aSortedRows = aRows.slice()
+            .sort((a, b) =>
+                (this._getComplaintDate(b)?.getTime() ?? 0) -
+                (this._getComplaintDate(a)?.getTime() ?? 0)
+            )
+            .map(oRow => Object.assign({}, oRow, {
+                StatusOrder: mStatusOrder[oRow.Status] || 4
+            }));
 
         const oModel = oDialog.getModel("complaintDrilldown");
         const oData = { title: sTitle, rows: aSortedRows };
@@ -1058,6 +1067,17 @@ onComplaintDrilldownRowPress: async function (oEvent) {
     await this.onCloseComplaintDrilldown();
     this.getRouter().navTo("RouteComplaintDetails", { sPath: "Dashboard" });
 },
+
+        getComplaintGroupHeader: function (oGroup) {
+            const mStatusByOrder = {
+                1: "Pending",
+                2: "In Progress",
+                3: "Resolved"
+            };
+            const sStatus = mStatusByOrder[oGroup?.key] || "Unknown";
+            return this.getStyledGroupHeader({ key: sStatus });
+        },
+
         onCloseDialog: function (oEvent) {
             oEvent.getSource().getParent().getParent().close();
         },

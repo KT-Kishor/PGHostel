@@ -1,7 +1,7 @@
 <core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
     <Dialog
         id="damageChartDetailsDialog"
-        title="{i18n>damagelist}: {damageDrilldown>/selection}"
+        title="{i18n>damagelist}: {damageDrilldown>/selection} ({= ${damageDrilldown>/rows} ? ${damageDrilldown>/rows}.length : 0})"
         contentWidth="76rem"
         contentHeight="32rem"
         stretch="{device>/system/phone}"
@@ -10,33 +10,30 @@
     >
         <content>
             <Table
-                items="{damageDrilldown>/rows}"
+                items="{path: 'damageDrilldown>/rows', sorter: {path: 'Status', descending: false, group: true}, groupHeaderFactory: '.getDamageGroupHeader'}"
                 sticky="ColumnHeaders"
                 growing="true"
                 noDataText="{damageDrilldown>/noDataText}"
             >
                 <columns>
-                    <Column><Text text="{i18n>bookingID}" /></Column>
-                    <Column><Text text="{i18n>customerName}" /></Column>
-                    <Column minScreenWidth="Tablet" demandPopin="true">
+                    <Column width="10rem"><Text text="{i18n>bookingID}" /></Column>
+                    <Column width="14rem"><Text text="{i18n>customerName}" /></Column>
+                    <Column minScreenWidth="Tablet" demandPopin="true" width="12rem">
                         <Text text="{i18n>propertyName}" />
                     </Column>
-                    <Column minScreenWidth="Tablet" demandPopin="true">
+                    <Column minScreenWidth="Tablet" demandPopin="true" width="5rem">
                         <Text text="{i18n>roomNo}" />
                     </Column>
-                    <Column minScreenWidth="Tablet" demandPopin="true">
+                    <Column minScreenWidth="Tablet" demandPopin="true" width="7rem">
                         <Text text="{i18n>Createddate}" />
                     </Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End">
+                    <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem">
                         <Text text="{i18n>totalcost}" />
                     </Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End">
+                    <Column minScreenWidth="Desktop" demandPopin="true" hAlign="End" width="8rem">
                         <Text text="{i18n>recovercost}" />
                     </Column>
-                    <Column minScreenWidth="Tablet" demandPopin="true">
-                        <Text text="{i18n>Status}" />
-                    </Column>
-                    <Column minScreenWidth="Desktop" demandPopin="true">
+                    <Column minScreenWidth="Desktop" demandPopin="true" width="7rem">
                         <Text text="{i18n>RecoverDate}" />
                     </Column>
                 </columns>
@@ -50,10 +47,6 @@
                             <Text text="{path: 'damageDrilldown>InvoiceDate', formatter: '.Formatter.formatDate'}" />
                             <Text text="{parts: ['damageDrilldown>TotalCost', 'damageDrilldown>Currency'], formatter: '.Formatter.formatCurrency'}" />
                             <Text text="{parts: ['damageDrilldown>RecoverCost', 'damageDrilldown>Currency'], formatter: '.Formatter.formatCurrency'}" />
-                            <ObjectStatus
-                                text="{damageDrilldown>Status}"
-                                state="{path: 'damageDrilldown>Status', formatter: '.Formatter.formatObjectStatus'}"
-                            />
                             <Text text="{path: 'damageDrilldown>ReturnDamageDate', formatter: '.Formatter.formatDate'}" />
                         </cells>
                     </ColumnListItem>

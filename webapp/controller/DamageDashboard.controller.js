@@ -47,8 +47,8 @@ sap.ui.define([
             this.getRouter().attachRoutePatternMatched(this._onRouteMatched, this);
             this.getView().setModel(new JSONModel({
                 monthly: "column",
-                daily: "line",
-                status: "pie",
+                daily: "pie",
+                status: "line",
                 payment: "bar"
             }), "chartTypeModel");
             this.getView().setModel(new JSONModel({
@@ -57,9 +57,6 @@ sap.ui.define([
                 propertyPalette: _getDamageChartPalette(0),
                 dailyPalette: _getDamageChartPalette(0)
             }), "chartColorModel");
-            const oChartTypes = this.getView().getModel("chartTypeModel");
-            this._updateDistributionChartFeeds("idStatusChart", oChartTypes.getProperty("/status"), "Total Records", "Status");
-            this._updateDistributionChartFeeds("idTypeDamageChart", oChartTypes.getProperty("/payment"), "Total Records", "Type");
             this._connectDamageTooltip("idPropertyDamageChart");
             this._connectDamageTooltip("idDailyDamageChart");
         },
@@ -246,20 +243,14 @@ sap.ui.define([
                 for (const oDamage of aDamages) {
                     if (!oDamage) continue;
                     const sInvoiceDate = getCalendarDate(oDamage.InvoiceDate);
-                    if (isWithinRange(sInvoiceDate)) {
-                        aInvoiceDamages.push(oDamage);
-                        if (oDamage.BranchCode) {
-                            addDamageTotals(mPropertyTotals, oDamage.BranchCode, oDamage);
-                        }
+                    if (!sInvoiceDate || !isWithinRange(sInvoiceDate)) continue;
+
+                    aInvoiceDamages.push(oDamage);
+                    if (oDamage.BranchCode) {
+                        addDamageTotals(mPropertyTotals, oDamage.BranchCode, oDamage);
                     }
-
-                    const sStatus = oDamage.Status;
-                    if (sStatus !== "Damage Raised" && sStatus !== "Damage Claimed") continue;
-
-                    const sDate = sStatus === "Damage Claimed" ? getCalendarDate(oDamage.ReturnDamageDate) : sInvoiceDate;
-                    if (!sDate || !isWithinRange(sDate)) continue;
-
-                    addDamageTotals(mDailyTotals, sDate, oDamage);
+                    // Daily chart always groups by InvoiceDate, regardless of status.
+                    addDamageTotals(mDailyTotals, sInvoiceDate, oDamage);
                 }
 
                 const formatCosts = (mCosts, sField) => Array.from(mCosts, ([sCurrency, oCosts]) =>
@@ -302,6 +293,13 @@ sap.ui.define([
                     propertyPalette: aPropertyPalette,
                     dailyPalette: aDailyPalette
                 }), "chartColorModel");
+                // Re-apply feeds after the chart data has rendered so categorical
+                // bars/labels stay aligned on first load.
+                const oChartTypes = oView.getModel("chartTypeModel");
+                this._updateDamageChartFeeds("idPropertyDamageChart", oChartTypes.getProperty("/monthly"), "propertyName");
+                this._updateDamageChartFeeds("idDailyDamageChart", oChartTypes.getProperty("/daily"), "date");
+                this._updateDistributionChartFeeds("idStatusChart", oChartTypes.getProperty("/status"), "Total Records", "Status");
+                this._updateDistributionChartFeeds("idTypeDamageChart", oChartTypes.getProperty("/payment"), "Total Records", "Type");
             } catch (err) {
                 sap.m.MessageToast.show(this.i18nModel.getText("Dashboardloadfailed"));
             } finally {
@@ -419,6 +417,21 @@ sap.ui.define([
             return mTypeRows;
         },
 
+        getDamageGroupHeader: function (oGroup) {
+            if (oGroup && oGroup.key) {
+                const oBundle = this.getView().getModel("i18n").getResourceBundle();
+                const mStatusKeys = {
+                    "Damage Raised": "damageRaised",
+                    "Damage Claimed": "damageClaimed_fe51"
+                };
+                const sKey = mStatusKeys[oGroup.key];
+                if (sKey) {
+                    oGroup = { key: oBundle.getText(sKey) };
+                }
+            }
+            return this.getStyledGroupHeader(oGroup);
+        },
+
         onCloseDamageChartDetails: function () {
             this.byId("damageChartDetailsDialog").close();
         },
@@ -457,11 +470,14 @@ sap.ui.define([
                 values: [sMeasure]
             }));
             if (!bPie) {
+                // Cartesian charts use only categoryAxis; bar colors come from the
+                // dataPointStyle rules so bars stay centered under their labels.
                 oChart.addFeed(new FeedItem({
                     uid: "categoryAxis",
                     type: "Dimension",
                     values: [sDimension]
                 }));
+                return;
             }
             oChart.addFeed(new FeedItem({
                 uid: "color",
