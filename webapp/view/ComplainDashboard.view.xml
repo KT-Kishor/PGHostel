@@ -94,12 +94,11 @@
 											<com:content>
 												<viz:VizFrame id="CD_propertyComplaintChart" vizType="{ComplaintChartModel>/propertyType}" width="100%" vizProperties="{= {
     title: { visible: false },
-    legend: { visible: %{ComplaintChartModel>/propertyType} === 'pie' },
+    legend: { visible: false },
     plotArea: {
-        dataLabel: {
-            visible: true,
-            formatString: %{ComplaintChartModel>/propertyType} === 'pie' ? '0.0%' : '#'
-        },
+        dataLabel: %{ComplaintChartModel>/propertyType} === 'pie'
+            ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+            : { visible: true, type: 'value', formatString: '#', hideWhenOverlap: false },
         colorPalette: %{chartColorModel>/propertyPalette},
         dataPointStyle: { rules: %{chartColorModel>/propertyRules} }
     },
@@ -157,13 +156,16 @@
 											<com:content>
 												<viz:VizFrame id="CD_Monthlyid" vizType="{ComplaintChartModel>/monthlyType}" width="100%" vizProperties="{= {
   title: { visible: false },
-  legend: { visible: true },
+  legend: { visible: false },
   plotArea: {
     colorPalette: %{ComplaintChartModel>/monthlyType} === 'pie' ? %{chartColorModel>/dailyPalette} : ['#E76500', '#009EAC', '#30914C'],
     dataPointStyle: { rules: %{ComplaintChartModel>/monthlyType} === 'pie' ? %{chartColorModel>/dailyRules} : [] },
     dataLabel: {
       visible: %{ComplaintChartModel>/monthlyType} === 'pie',
-      formatString: %{ComplaintChartModel>/monthlyType} === 'pie' ? '0.0%' : '#'
+      type: 'value',
+      formatString: '0',
+      position: 'outside',
+      hideWhenOverlap: false
     }
   },
   valueAxis: {
@@ -232,7 +234,7 @@ selectData="onComplaintChartSelect">
 											<com:content>
 												<viz:VizFrame id="DailyChartMonthly" vizType="{ComplaintChartModel>/DailyType}" width="100%" vizProperties="{= {
   title: { visible: false },
-  legend: { visible: %{ComplaintChartModel>/DailyType} === 'pie' },
+  legend: { visible: false },
   plotArea: {
     colorPalette: ['#E76500', '#009EAC', '#30914C'],
     dataPointStyle: {
@@ -254,10 +256,9 @@ selectData="onComplaintChartSelect">
         }
       ]
     },
-    dataLabel: {
-      visible: true,
-      formatString: %{ComplaintChartModel>/DailyType} === 'pie' ? '0.0%' : '#'
-    }
+    dataLabel: %{ComplaintChartModel>/DailyType} === 'pie'
+      ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+      : { visible: true, type: 'value', formatString: '#', hideWhenOverlap: false }
   },
   valueAxis: {
     label: {
@@ -314,14 +315,13 @@ selectData="onComplaintChartSelect">
 											<com:content>
 												<viz:VizFrame id="CD_lineChartYearly" vizType="{ComplaintChartModel>/yearlyType}" width="100%" vizProperties="{= {
     title: { visible: false },
-    legend: { visible: %{ComplaintChartModel>/yearlyType} === 'pie' },
+    legend: { visible: false },
     plotArea: {
         colorPalette: %{chartColorModel>/typePalette},
         dataPointStyle: { rules: %{chartColorModel>/typeRules} },
-        dataLabel: {
-            visible: true,
-            formatString: %{ComplaintChartModel>/yearlyType} === 'pie' ? '0.0%' : '#'
-        }
+        dataLabel: %{ComplaintChartModel>/yearlyType} === 'pie'
+            ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+            : { visible: true, type: 'value', formatString: '#', hideWhenOverlap: false }
     },
     valueAxis: {
         label: {

@@ -7,8 +7,11 @@ sap.ui.define([
     "../model/formatter"
 ], function (BaseController, JSONModel, MessageToast, VizTooltip, FeedItem, Formatter) {
     "use strict";
-    const DAMAGE_PRIMARY_COLOR = "#009EAC";
-    const DAMAGE_MIN_PALETTE_SIZE = 8;
+    const DAMAGE_CHART_COLORS = [
+        "#009EAC", "#F26D21", "#5B5FC7", "#F5BA42", "#B8478A",
+        "#2EA86A", "#2E5283", "#B5CC3D", "#D63A2F", "#6B7F86",
+        "#38B6C4", "#E27396", "#7A689D", "#2F8FE0", "#16794C"
+    ];
 
     const _toHex = nValue => Math.max(0, Math.min(255, Math.round(nValue))).toString(16).padStart(2, "0");
 
@@ -27,12 +30,12 @@ sap.ui.define([
         return `#${aRgb.map(nChannel => _toHex((nChannel + nM) * 255)).join("")}`;
     };
 
-    // Teal stays the primary color; further colors are generated with a golden-angle
-    // hue shift so any number of branches/days gets distinguishable colors.
+    // Use the fixed brand sequence first; only generate extra hues once a chart
+    // needs more colors than the predefined palette provides.
     const _getDamageChartPalette = function (iCount) {
-        const iSize = Math.max(iCount || 0, DAMAGE_MIN_PALETTE_SIZE);
-        const aColors = [DAMAGE_PRIMARY_COLOR];
-        for (let i = 1; i < iSize; i++) {
+        const iSize = Math.max(iCount || 0, DAMAGE_CHART_COLORS.length);
+        const aColors = DAMAGE_CHART_COLORS.slice(0, Math.min(iSize, DAMAGE_CHART_COLORS.length));
+        for (let i = DAMAGE_CHART_COLORS.length; i < iSize; i++) {
             const nHue = (190 + i * 137.508) % 360;
             const nSaturation = i % 2 === 0 ? 68 : 58;
             const nLightness = i % 3 === 0 ? 38 : 46;
@@ -463,6 +466,8 @@ sap.ui.define([
             }
             // Pie charts need size/color; cartesian charts need valueAxis/categoryAxis.
             const bPie = sChartType === "pie";
+            // Keep the legend hidden on first render and after every type switch.
+            oChart.setVizProperties({ legend: { visible: false } });
             oChart.destroyFeeds();
             oChart.addFeed(new FeedItem({
                 uid: bPie ? "size" : "valueAxis",
@@ -494,6 +499,8 @@ sap.ui.define([
             const oBundle = this.getView().getModel("i18n").getResourceBundle();
             // Pie charts need size/color feeds (color also drives the legend).
             const bPie = sChartType === "pie";
+            // Keep the legend hidden on first render and after every type switch.
+            oChart.setVizProperties({ legend: { visible: false } });
             oChart.destroyFeeds();
             oChart.addFeed(new FeedItem({
                 uid: bPie ? "size" : "valueAxis",

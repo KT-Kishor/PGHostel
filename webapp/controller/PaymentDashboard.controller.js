@@ -8,6 +8,43 @@ sap.ui.define([
 ], function (BaseController, JSONModel, MessageToast, Fragment, FeedItem, Formatter) {
     "use strict";
 
+    const PAYMENT_CHART_COLORS = [
+        "#009EAC", "#F26D21", "#5B5FC7", "#F5BA42", "#B8478A",
+        "#2EA86A", "#2E5283", "#B5CC3D", "#D63A2F", "#6B7F86",
+        "#38B6C4", "#E27396", "#7A689D", "#2F8FE0", "#16794C"
+    ];
+
+    const _toHex = nValue => Math.max(0, Math.min(255, Math.round(nValue))).toString(16).padStart(2, "0");
+
+    const _hslToHex = function (nHue, nSaturation, nLightness) {
+        const nS = nSaturation / 100;
+        const nL = nLightness / 100;
+        const nC = (1 - Math.abs(2 * nL - 1)) * nS;
+        const nX = nC * (1 - Math.abs((nHue / 60) % 2 - 1));
+        const nM = nL - nC / 2;
+        const aRgb = nHue < 60 ? [nC, nX, 0]
+            : nHue < 120 ? [nX, nC, 0]
+            : nHue < 180 ? [0, nC, nX]
+            : nHue < 240 ? [0, nX, nC]
+            : nHue < 300 ? [nX, 0, nC]
+            : [nC, 0, nX];
+        return `#${aRgb.map(nChannel => _toHex((nChannel + nM) * 255)).join("")}`;
+    };
+
+    // Use the fixed brand sequence first; only generate extra hues once a chart
+    // needs more colors than the predefined palette provides.
+    const _getPaymentChartPalette = function (iCount) {
+        const iSize = Math.max(iCount || 0, PAYMENT_CHART_COLORS.length);
+        const aColors = PAYMENT_CHART_COLORS.slice(0, Math.min(iSize, PAYMENT_CHART_COLORS.length));
+        for (let i = PAYMENT_CHART_COLORS.length; i < iSize; i++) {
+            const nHue = (190 + i * 137.508) % 360;
+            const nSaturation = i % 2 === 0 ? 68 : 58;
+            const nLightness = i % 3 === 0 ? 38 : 46;
+            aColors.push(_hslToHex(nHue, nSaturation, nLightness));
+        }
+        return aColors;
+    };
+
     // Define the initial default chart types as a constant for clarity and easy maintenance.
     const INITIAL_CHART_TYPES = {
         statusType: "column",
@@ -33,7 +70,7 @@ sap.ui.define([
             property: "monthlyType",
             dimension: "Month",
             measures: ["GST (INR)", "Total Value (INR)"],
-            pieMeasure: "Total Value (INR)",
+            pieMeasure: "Invoice Count",
             // Total and GST stack into a single bar.
             typeMap: { column: "stacked_column", bar: "stacked_bar" }
         },
@@ -50,7 +87,7 @@ sap.ui.define([
             dimension: "Year",
             measures: ["Total Value (INR)"],
             secondaryMeasures: ["Invoice Count"],
-            pieMeasure: "Total Value (INR)"
+            pieMeasure: "Invoice Count"
         }
     };
 
@@ -85,19 +122,17 @@ sap.ui.define([
             this.getView().setModel(new JSONModel(oChartData), "chartData");
             this.getView().setModel(new JSONModel([]), "customers");
             this.getView().setModel(new JSONModel({ filterSuffix: "" }), "headerModel");
-            // Initialize the chart type model with the default values.
-            this.getView().setModel(new JSONModel(INITIAL_CHART_TYPES), "invoiceChartTypeModel");
+            this.getView().setModel(new JSONModel({
+                monthlyPalette: _getPaymentChartPalette(0),
+                dailyPalette: _getPaymentChartPalette(0),
+                yearlyPalette: _getPaymentChartPalette(0)
+            }), "chartColorModel");
+            this.getView().setModel(new JSONModel(), "invoiceChartTypeModel");
             this.byId("barChartCustomer").getDataset().setContext([
                 "Invoice Value (INR)",
                 "GST (INR)"
             ]);
-            // Rebuild feeds so each chart's initial type renders correctly.
-            Object.keys(INVOICE_CHART_CONFIGS).forEach(sChartKey => {
-                this._updateInvoiceChart(
-                    sChartKey,
-                    INITIAL_CHART_TYPES[INVOICE_CHART_CONFIGS[sChartKey].property]
-                );
-            });
+            this._resetInvoiceCharts();
             this.getOwnerComponent().getRouter().getRoute("RouteHostelDashboard").attachPatternMatched(this._onObjectMatched, this);
         },
         _loadBranchCode: async function () {
@@ -170,7 +205,7 @@ sap.ui.define([
 
             var oVizFrame = this.getView().byId("donutChartStatus");
 
-            this.getView().getModel("invoiceChartTypeModel").setData(JSON.parse(JSON.stringify(INITIAL_CHART_TYPES)));
+            this._resetInvoiceCharts();
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
             this.getView().getModel("LoginModel").setProperty("/HeaderName", this.i18nModel.getText("hostelDashboard"));
             this.byId("donutChartStatus").vizSelection([], { clearSelection: true });
@@ -186,6 +221,7 @@ sap.ui.define([
             var legendPosition = sap.ui.Device.system.phone ? "left" : "right";
             oVizFrame.setVizProperties({
                 legend: {
+                    visible: false,
                     position: legendPosition
                 }
             });
@@ -499,8 +535,10 @@ sap.ui.define([
                 const key = `${date.getFullYear()}-${date.getMonth()}`;
 
                 if (!acc[key]) {
-                    acc[key] = { totalAmountInINR: 0, gstAmountInINR: 0 };
+                    acc[key] = { totalAmountInINR: 0, gstAmountInINR: 0, count: 0 };
                 }
+
+                acc[key].count += 1;
 
                 acc[key].totalAmountInINR += item.Currency === "INR"
                     ? Number(item.TotalAmount || 0)
@@ -755,7 +793,8 @@ sap.ui.define([
                 return {
                     month: `${name}-${year}`,
                     totalAmountInINR: totals?.totalAmountInINR ?? 0,
-                    gstAmountInINR: totals?.gstAmountInINR ?? 0
+                    gstAmountInINR: totals?.gstAmountInINR ?? 0,
+                    count: totals?.count ?? 0
                 };
             });
 
@@ -870,6 +909,12 @@ sap.ui.define([
             });
 
             this._formattedPaymentBreakdown = formattedPaymentBreakdown;
+
+            this.getView().getModel("chartColorModel").setData({
+                monthlyPalette: _getPaymentChartPalette(formattedMonthly.length),
+                dailyPalette: _getPaymentChartPalette(dailyInvoiceCounts.length),
+                yearlyPalette: _getPaymentChartPalette(formattedYearlyTrend.length)
+            });
         },
 
         // --- EVENT HANDLERS FOR CHART SELECTIONS ---
@@ -1197,6 +1242,13 @@ sap.ui.define([
         },
 
         // --- CHART TYPE SWITCHERS ---
+        _resetInvoiceCharts: function () {
+            this.getView().getModel("invoiceChartTypeModel").setData({ ...INITIAL_CHART_TYPES });
+            Object.entries(INVOICE_CHART_CONFIGS).forEach(([sChartKey, oConfig]) => {
+                this._updateInvoiceChart(sChartKey, INITIAL_CHART_TYPES[oConfig.property]);
+            });
+        },
+
         // Rebuilds a chart's feeds for the requested type. Pie charts need
         // size/color feeds; column/bar/line charts need valueAxis/categoryAxis.
         _updateInvoiceChart: function (sChartKey, sType) {
@@ -1210,6 +1262,10 @@ sap.ui.define([
             }
             const sVizType = (oConfig.typeMap && oConfig.typeMap[sType]) || sType;
             const bPie = sVizType === "pie";
+            this.getView().getModel("invoiceChartTypeModel").setProperty("/" + oConfig.property, sVizType);
+            // Adding a color/measure feed makes the viz engine restore the legend,
+            // so keep it hidden after every initial load and type switch.
+            oChart.setVizProperties({ legend: { visible: false } });
             oChart.destroyFeeds();
             if (bPie) {
                 oChart.addFeed(new FeedItem({
@@ -1241,7 +1297,6 @@ sap.ui.define([
                     values: [oConfig.dimension]
                 }));
             }
-            this.getView().getModel("invoiceChartTypeModel").setProperty("/" + oConfig.property, sVizType);
         },
 
         // Invoice Payment Status

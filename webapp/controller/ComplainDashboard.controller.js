@@ -7,8 +7,11 @@ sap.ui.define([
     "sap/viz/ui5/controls/common/feeds/FeedItem"
 ], function (BaseController, JSONModel, MessageToast, Fragment, formatter, FeedItem) {
     "use strict";
-    const COMPLAINT_PRIMARY_COLOR = "#009EAC";
-    const COMPLAINT_MIN_PALETTE_SIZE = 8;
+    const COMPLAINT_CHART_COLORS = [
+        "#009EAC", "#F26D21", "#5B5FC7", "#F5BA42", "#B8478A",
+        "#2EA86A", "#2E5283", "#B5CC3D", "#D63A2F", "#6B7F86",
+        "#38B6C4", "#E27396", "#7A689D", "#2F8FE0", "#16794C"
+    ];
 
     const _toHex = nValue => Math.max(0, Math.min(255, Math.round(nValue))).toString(16).padStart(2, "0");
 
@@ -27,12 +30,12 @@ sap.ui.define([
         return `#${aRgb.map(nChannel => _toHex((nChannel + nM) * 255)).join("")}`;
     };
 
-    // Spread colors with a golden-angle hue shift so any number of slices gets
-    // distinguishable colors instead of repeating a short fixed palette.
+    // Use the fixed brand sequence first; only generate extra hues once a chart
+    // needs more colors than the predefined palette provides.
     const _getComplaintChartPalette = function (iCount) {
-        const iSize = Math.max(iCount || 0, COMPLAINT_MIN_PALETTE_SIZE);
-        const aColors = [COMPLAINT_PRIMARY_COLOR];
-        for (let i = 1; i < iSize; i++) {
+        const iSize = Math.max(iCount || 0, COMPLAINT_CHART_COLORS.length);
+        const aColors = COMPLAINT_CHART_COLORS.slice(0, Math.min(iSize, COMPLAINT_CHART_COLORS.length));
+        for (let i = COMPLAINT_CHART_COLORS.length; i < iSize; i++) {
             const nHue = (210 + i * 137.508) % 360;
             const nSaturation = i % 2 === 0 ? 68 : 58;
             const nLightness = i % 3 === 0 ? 38 : 46;
@@ -118,6 +121,7 @@ sap.ui.define([
                 oVizFrame.vizSelection([], { clearSelection: true });
                 oVizFrame.setVizProperties({
                     legend: {
+                        visible: false,
                         position: sap.ui.Device.system.phone ? "left" : "right"
                     }
                 });
@@ -756,6 +760,7 @@ _updateStatusChartFeeds: function (sChartId, sChartType) {
     const sDimension = "Status";
     const bPie = sChartType === "pie";
 
+    oChart.setVizProperties({ legend: { visible: false } });
     oChart.destroyFeeds();
     oChart.addFeed(new FeedItem({
         uid: bPie ? "size" : "valueAxis",
@@ -792,6 +797,7 @@ _updatePropertyChartFeeds: function (sChartId, sChartType) {
     const sMeasure = oBundle.getText("ComplaintCount");
     const bPie = sChartType === "pie";
 
+    oChart.setVizProperties({ legend: { visible: false } });
     oChart.destroyFeeds();
     oChart.addFeed(new FeedItem({
         uid: bPie ? "size" : "valueAxis",
@@ -825,6 +831,7 @@ _updateDailyChartFeeds: function (sChartId, sChartType) {
     const bPie = sChartType === "pie";
     const bStacked = sChartType === "stacked_column" || sChartType === "stacked_bar";
 
+    oChart.setVizProperties({ legend: { visible: false } });
     oChart.destroyFeeds();
 
     if (bPie) {
@@ -874,6 +881,7 @@ _updateTypeChartFeeds: function (sChartId, sChartType) {
     const sDimension = oBundle.getText("ComplaintType");
     const bPie = sChartType === "pie";
 
+    oChart.setVizProperties({ legend: { visible: false } });
     oChart.destroyFeeds();
     oChart.addFeed(new FeedItem({
         uid: bPie ? "size" : "valueAxis",

@@ -125,12 +125,14 @@
                                                 plotArea: {
                                                     colorPalette: %{chartColorModel>/propertyPalette},
                                                     dataPointStyle: { rules: %{chartColorModel>/propertyRules} },
-                                                    dataLabel: { visible: true },
+                                                    dataLabel: %{chartTypeModel>/monthly} === 'pie'
+                                                        ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+                                                        : { visible: true, type: 'value', formatString: '0', hideWhenOverlap: false },
                                                     marker: { visible: true }
                                                 },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: true },
+                                                legend: { visible: false },
                                                 interaction: { selectability: { mode: 'SINGLE' } }
                                             } }"
                                         >
@@ -233,15 +235,14 @@
                                                 plotArea: {
                                                     colorPalette: %{chartColorModel>/dailyPalette},
                                                     dataPointStyle: { rules: %{chartColorModel>/dailyRules} },
-                                                    dataLabel: {
-                                                        visible: true,
-                                                        formatString: %{chartTypeModel>/daily} === 'pie' ? '0.0%' : '0'
-                                                    },
+                                                    dataLabel: %{chartTypeModel>/daily} === 'pie'
+                                                        ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+                                                        : { visible: true, type: 'value', formatString: '0', hideWhenOverlap: false },
                                                     marker: { visible: true }
                                                 },
                                                 valueAxis: { title: { visible: true }, label: { formatString: '0' } },
                                                 categoryAxis: { title: { visible: true } },
-                                                legend: { visible: %{chartTypeModel>/daily} === 'pie' },
+                                                legend: { visible: false },
                                                 interaction: { selectability: { mode: 'SINGLE' } }
                                             } }"
                                         >
@@ -338,7 +339,7 @@
                                             selectData=".onDamageChartSelect($event, 'status')"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{= {
-                                                legend: { visible: true },
+                                                legend: { visible: false },
                                                 title: { visible: false },
                                                 plotArea: {
                                                     dataPointStyle: {
@@ -356,9 +357,11 @@
                                                         ]
                                                     },
                                                     marker: { visible: true },
-                                                    dataLabel: (%{chartTypeModel>/status} === 'stacked_column' || %{chartTypeModel>/status} === 'stacked_bar')
-                                                        ? { visible: false, showTotal: true }
-                                                        : { visible: true, showTotal: false }
+                                                    dataLabel: %{chartTypeModel>/status} === 'pie'
+                                                        ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+                                                        : (%{chartTypeModel>/status} === 'stacked_column' || %{chartTypeModel>/status} === 'stacked_bar')
+                                                            ? { visible: false, showTotal: true }
+                                                            : { visible: true, showTotal: false, type: 'value', formatString: '0', hideWhenOverlap: false }
                                                 },
                                                 valueAxis: {
                                                     title: { text: 'Total records' },
@@ -451,7 +454,7 @@
                                             selectData=".onDamageChartSelect($event, 'type')"
                                             uiConfig="{applicationSet:'fiori'}"
                                             vizProperties="{= {
-                                                legend: { visible: true },
+                                                legend: { visible: false },
                                                 title: { visible: false },
                                                 plotArea: {
                                                     dataPointStyle: {
@@ -464,14 +467,16 @@
                                                             {
                                                                 dataContext: { Type: 'Missing' },
                                                                 displayName: %{i18n>missing},
-                                                                properties: { color: '#aa0808' }
+                                                                properties: { color: '#F26D21' }
                                                             }
                                                         ]
                                                     },
                                                     marker: { visible: true },
-                                                    dataLabel: (%{chartTypeModel>/payment} === 'stacked_column' || %{chartTypeModel>/payment} === 'stacked_bar')
-                                                        ? { visible: false, showTotal: true }
-                                                        : { visible: true, showTotal: false }
+                                                    dataLabel: %{chartTypeModel>/payment} === 'pie'
+                                                        ? { visible: true, type: 'value', formatString: '0', position: 'outside', hideWhenOverlap: false }
+                                                        : (%{chartTypeModel>/payment} === 'stacked_column' || %{chartTypeModel>/payment} === 'stacked_bar')
+                                                            ? { visible: false, showTotal: true }
+                                                            : { visible: true, showTotal: false, type: 'value', formatString: '0', hideWhenOverlap: false }
                                                 },
                                                 valueAxis: {
                                                     title: { text: 'Total records' },
