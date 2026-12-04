@@ -18,12 +18,22 @@ sap.ui.define([
             this.getBusyDialog();
             try {
                 this.commonLoginFunction();
+
+                const oRange = this.byId("CD_id_BookingDate");
+
+                const oToday = new Date();
+            const iYear1 = oToday.getFullYear();
+            const iMonth1 = oToday.getMonth();
+
+            oRange.setDateValue(new Date(iYear1, iMonth1, 1));
+            oRange.setSecondDateValue(new Date(iYear1, iMonth1 + 1, 0));
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
                 this._ViewDatePickersReadOnly(["D_id_year"], this.getView());
                 const oNow = new Date();
                 const iMonth = oNow.getMonth() + 1;
                 const iYear = oNow.getFullYear();
-                this.byId("D_id_month").setSelectedKey(String(iMonth));
+           
+                // this.byId("D_id_month").setSelectedKey(String(iMonth));
                 this.byId("D_id_year").setValue(String(iYear));
                 const oLogin = this.getOwnerComponent().getModel("LoginModel")?.getData();
                 if (!oLogin) {
@@ -104,7 +114,8 @@ sap.ui.define([
                     StatusState: mStatusStates[oBooking.Status] || "None",
                     StartDate: this.Formatter.formatDate(oBooking.StartDate),
                     EndDate: this.Formatter.formatDate(oBooking.EndDate),
-                    MemberID : oBooking.MemberID
+                    MemberID : oBooking.MemberID,
+                    BranchCode: oBooking.BranchCode
                 });
             });
             aCards.sort((a, b) =>
@@ -226,9 +237,11 @@ sap.ui.define([
                 oCard.setModel(new JSONModel(oBooking), "data");
                 oCard.addStyleClass("dynamicCard");
                 oCard.attachAction(this.onCardAction.bind(this));
+                
                 oContainer.addItem(oCard);
             });
         },
+ 
 
         getBranch: async function () {
             const oComponent = this.getOwnerComponent().getModel("sBRModel");
@@ -594,6 +607,26 @@ sap.ui.define([
                 yearEnd: format(yearEnd)
             };
         },
+        onFilterChange:async function (oEvent) {
+    const oDatePicker = oEvent.getSource();
+    const sYear = oDatePicker.getValue();
+
+    if (!sYear || sYear.length !== 4) {
+        return;
+    }
+
+    const StartDate = `${sYear}-01-01`;
+    const EndDate = `${sYear}-12-31`;
+
+    let oMonthPayload = {
+        BranchCode: this.oUserBranch,
+        StartDate: StartDate,
+        EndDate: EndDate
+    };
+    this.getBusyDialog();
+    await this._loadMonthChart(oMonthPayload);
+    this.closeBusyDialog()
+},
 
         D_search: async function () {
             this.getBusyDialog();
@@ -619,52 +652,47 @@ sap.ui.define([
                     return;
                 }
                 const sYear = this.byId("D_id_year").getValue();
-                const sMonth = this.byId("D_id_month").getSelectedKey();
+                // const sMonth = this.byId("D_id_month").getSelectedKey();
+                const oRange = this.byId("CD_id_BookingDate");
+
+
+          const dFrom = oRange.getDateValue()
+    ? this.Formatter.formatDate(oRange.getDateValue())
+    : null;
+
+const dTo = oRange.getSecondDateValue()
+    ? this.Formatter.formatDate(oRange.getSecondDateValue())
+    : null;
+
+    let MonthStartDate=dFrom?.split("/").reverse().join("-");
+    let MonthEndDate=dTo?.split("/").reverse().join("-");
+
+    
+
                 const oUserBranch = aBranchesToUse.includes("ALL") ? "" : aBranchesToUse.join(",");
+                this.oUserBranch = aBranchesToUse.includes("ALL") ? "" : aBranchesToUse.join(",");
+
+
                 let StartDate;
                 let EndDate;
+              
 
                 if (sYear) {
                     const iYear = parseInt(sYear, 10);
-                    if (!sMonth) {
+                    if (sYear) {
                         StartDate = iYear + "-01-01";
                         EndDate = iYear + "-12-31";
                     }
-                    else {
-                        const iMonth = parseInt(sMonth, 10);
-
-                        const mStart = new Date(iYear, iMonth - 1, 1);
-                        const mEnd = new Date(iYear, iMonth, 0);
-                        const format = d =>
-                            d.getFullYear() + "-" +
-                            String(d.getMonth() + 1).padStart(2, "0") + "-" +
-                            String(d.getDate()).padStart(2, "0");
-                        StartDate = format(mStart);
-                        EndDate = format(mEnd);
-                    }
+                 
                 }
 
                 else {
                     StartDate = "2000-01-01";
                     EndDate = "2099-12-31";
                 }
-                // let aFilteredBookings;
-                // if (aBranchesToUse.includes("ALL")) {
-                //     aFilteredBookings = this._aAllBookings || [];
-                // } else {
-                //     aFilteredBookings = (this._aAllBookings || []).filter(b =>
-                //         aBranchesToUse.includes(b.BranchCode)
-                //     );
-                // }
-                // aFilteredBookings = aFilteredBookings.filter(b => {
-                //     const d = new Date(b.BookingDate);
-                //     const formatted =
-                //         d.getFullYear() + "-" +
-                //         String(d.getMonth() + 1).padStart(2, "0") + "-" +
-                //         String(d.getDate()).padStart(2, "0");
-                //     return formatted >= StartDate && formatted <= EndDate;
-                // });
-                // this.dashboardSetDate(aFilteredBookings, aBranchesToUse);
+
+             
+           
                 let oMonthPayload = {
                     BranchCode: oUserBranch,
                     StartDate: StartDate,
@@ -672,18 +700,18 @@ sap.ui.define([
                 };
                 let oStatusPayload = {
                     BranchCode: oUserBranch,
-                    StartDate: StartDate,
-                    EndDate: EndDate
+                    StartDate: MonthStartDate,
+                    EndDate: MonthEndDate
                 };
                 let oDailyPayload = {
                     BranchCode: oUserBranch,
-                    StartDate: StartDate,
-                    EndDate: EndDate
+                    StartDate: MonthStartDate,
+                    EndDate: MonthEndDate
                 };
                 let oPaymentPayload = {
                     BranchCode: oUserBranch,
-                    StartDate: StartDate,
-                    EndDate: EndDate
+                    StartDate: MonthStartDate,
+                    EndDate: MonthEndDate
                 };
                 await Promise.all([
                     this._loadMonthChart(oMonthPayload),
@@ -770,13 +798,13 @@ sap.ui.define([
             const oParams = oEvent.getParameter("parameters");
             const sBookingID = oParams.BookingID;
             const sEncodedID = btoa(String(sBookingID));
-            const sMemberID = oParams.MemberID;
 
 
-            this.getOwnerComponent().getRouter().navTo("RouteAdminDetails", {
+            const sBranchCode = oParams.BranchCode;
+               this.getOwnerComponent().getRouter().navTo("RouteAdminDetails", {
                 sPath: encodeURIComponent(sEncodedID),
-                xPath : sMemberID,
-                from: "Dashboard"
+                from: "Dashboard",
+                BranchCode:sBranchCode
             });
 
         },

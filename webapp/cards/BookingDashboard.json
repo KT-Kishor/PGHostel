@@ -41,7 +41,7 @@
               "type": "Custom",
               "parameters": {
                 "BookingID": "{data>/BookingID}",
-                "MemberID" : "{data>/MemberID}"
+                "BranchCode" : "{data>/BranchCode}"
               }
             }
           ]

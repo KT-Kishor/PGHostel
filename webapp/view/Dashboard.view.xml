@@ -101,7 +101,7 @@
                             </fb:control>
                         </fb:FilterGroupItem>
                     </fb:filterGroupItems>
-                    <fb:filterGroupItems>
+                    <!-- <fb:filterGroupItems>
                         <fb:FilterGroupItem
                             name="year"
                             label="{i18n>dashYear}"
@@ -117,9 +117,17 @@
                                 />
                             </fb:control>
                         </fb:FilterGroupItem>
-                    </fb:filterGroupItems>
+                    </fb:filterGroupItems> -->
 
-                    <fb:filterGroupItems>
+                       <fb:filterGroupItems>
+                    <fb:FilterGroupItem name="BookingDate" label="{i18n>BookingDate}" groupName="Group" visibleInFilterBar="true">
+                        <fb:control>
+                            <DateRangeSelection id="CD_id_BookingDate" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" />
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
+
+                    <!-- <fb:filterGroupItems>
                         <fb:FilterGroupItem
                             name="month"
                             label="{i18n>dashMonth}"
@@ -131,6 +139,7 @@
                                     id="D_id_month"
                                     selectedKey="{filterModel>/month}"
                                     change="onFilterChange"
+                                    visible="false"
                                 >
                                     <items>
                                         <core:Item
@@ -185,7 +194,7 @@
                                 </Select>
                             </fb:control>
                         </fb:FilterGroupItem>
-                    </fb:filterGroupItems>
+                    </fb:filterGroupItems> -->
                 </fb:FilterBar>
                 <!-- <VBox>
                                     <Title
@@ -226,63 +235,109 @@
                     class="sapUiResponsiveMargin sapUiMediumMarginTop"
                 >
                     <!-- 1. Monthly Booking Trend -->
-                    <f:Card class="sapUiTinyMargin">
-                        <f:header>
-                            <Toolbar class="customdashboard">
-                                <Title
-                                    text="{i18n>dashMonthlyBooking}"
-                                    level="H5"
-                                    wrapping="true"
-                                    class="Dashboardtitle"
-                                />
-                                <ToolbarSpacer />
-                                <Button
-                                    icon="sap-icon://vertical-bar-chart"
-                                    press="onColumnChart"
-                                />
-                                <Button
-                                    icon="sap-icon://bar-chart"
-                                    press="onBarChart"
-                                />
-                                <Button
-                                    icon="sap-icon://line-chart"
-                                    press="onLineChart"
-                                />
-                                <Button
-                                    icon="sap-icon://pie-chart"
-                                    press="onPieChart"
-                                />
-                            </Toolbar>
-                        </f:header>
+              <f:Card class="sapUiTinyMargin">
+    <f:header>
+        <Toolbar class="customdashboard">
+            <Title
+                text="{i18n>dashMonthlyBooking}"
+                level="H5"
+                wrapping="true"
+                class="Dashboardtitle"
+            />
+            <ToolbarSpacer />
 
-                        <f:content>
-                            <com:ChartContainer
-                                showFullScreen="true"
-                                showPersonalization="false"
-                            >
-                                <com:content>
-                                    <com:ChartContainerContent>
-                                        <com:content>
-                                            <viz:VizFrame
-                                                id="bookingChart"
-                                                height="400px"
-                                                width="100%"
-                                                vizType="{chartTypeModel>/monthly}"
-                                                uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                plotArea: { dataLabel: { visible: true } },
-                                valueAxis: { title: { text: 'Number of Bookings' } },
-                                categoryAxis: { title: { text: 'Month' } },
-                                legend: { visible: true }
-                            }"
-                                            />
-                                        </com:content>
-                                    </com:ChartContainerContent>
-                                </com:content>
-                            </com:ChartContainer>
-                        </f:content>
-                    </f:Card>
+            <Button
+                icon="sap-icon://vertical-bar-chart"
+                press="onColumnChart"
+            />
+            <Button
+                icon="sap-icon://bar-chart"
+                press="onBarChart"
+            />
+            <Button
+                icon="sap-icon://line-chart"
+                press="onLineChart"
+            />
+            <Button
+                icon="sap-icon://pie-chart"
+                press="onPieChart"
+            />
+        </Toolbar>
+    </f:header>
+
+<f:content>
+    <VBox width="100%" class="sapUiSmallMarginTop">
+        <!-- Single row: Year Date on left, chart/action buttons on right -->
+        <OverflowToolbar design="Transparent" class="sapUiSmallMarginBegin sapUiSmallMarginEnd">
+            <Label
+                text="{i18n>dashYear}"
+                labelFor="D_id_year"
+                class="sapUiTinyMarginEnd"
+            />
+            <DatePicker
+                id="D_id_year"
+                width="120px"
+                valueFormat="yyyy"
+                displayFormat="yyyy"
+                change="onFilterChange"
+            />
+            <ToolbarSpacer />
+            <Button
+                icon="sap-icon://legend"
+                tooltip="Toggle Legend"
+                press="onToggleLegend"
+            />
+            <Button
+                icon="sap-icon://zoom-in"
+                tooltip="Zoom In"
+                press="onZoomIn"
+            />
+            <Button
+                icon="sap-icon://zoom-out"
+                tooltip="Zoom Out"
+                press="onZoomOut"
+            />
+            <Button
+                icon="sap-icon://full-screen"
+                tooltip="Full Screen"
+                press="onFullScreen"
+            />
+        </OverflowToolbar>
+
+        <!-- VizFrame chart -->
+        <viz:VizFrame
+            id="bookingChart"
+            height="400px"
+            width="100%"
+            vizType="{chartTypeModel>/monthly}"
+            uiConfig="{applicationSet:'fiori'}"
+            vizProperties="{
+                title: {
+                    visible: false
+                },
+                plotArea: {
+                    dataLabel: {
+                        visible: true
+                    }
+                },
+                valueAxis: {
+                    title: {
+                        text: 'Number of Bookings'
+                    }
+                },
+                categoryAxis: {
+                    title: {
+                        text: 'Month'
+                    }
+                },
+                legend: {
+                    visible: true
+                }
+            }"
+        />
+    </VBox>
+</f:content>
+</f:Card>
 
                     <!-- 2. Daily Booking Trend -->
                     <f:Card class="sapUiTinyMargin">
