@@ -13,21 +13,15 @@
         <customHeader>
             <Bar class="barheader">
                 <contentMiddle>
-<Title text="{i18n>monthlyinvoicefor} {dialogData>/month} {headerModel>/filterSuffix}"/>
+<Title text="{i18n>monthlyinvoicefor} {dialogData>/month} ({dialogData>/count}) {headerModel>/filterSuffix}"/>
                 </contentMiddle>
-                <contentRight>
-                    <Button
-                        icon="sap-icon://decline"
-                        press="onCloseDialog"
-                        tooltip="{i18n>close}"
-                    />
-                </contentRight>
             </Bar>
         </customHeader>
         <content>
             <Table
+                id="monthlyInvoiceTable"
                 sticky="ColumnHeaders"
-                items="{dialogData>/invoices}"
+                items="{path: 'dialogData>/invoices', sorter: {path: 'statusRank', descending: false, group: true}, groupHeaderFactory: '.getInvoiceStatusGroupHeader'}"
                 noDataText="{i18n>nomonthlydata}"
             >
                 <columns>
@@ -59,7 +53,7 @@
                     </Column>
                     <Column
                         demandPopin="true"
-                        hAlign="Left"
+                        hAlign="End"
                         minScreenWidth="Desktop"
                     >
                         <Text text="{i18n>transactionAmount}" />
@@ -87,12 +81,6 @@
                     <Column demandPopin="true" hAlign="End" minScreenWidth="Desktop">
                         <Text text="{i18n>gstAmount}" />
                     </Column>
-                    <Column
-                        demandPopin="true"
-                        hAlign="Left"
-                    >
-                    <Text text="{i18n>status}" />
-                    </Column>
                 </columns>
                 <items>
                     <ColumnListItem
@@ -109,6 +97,7 @@
                             <ObjectNumber
                                 number="{parts: [{ path: 'dialogData>TotalAmount' }], formatter: '.Formatter.fromatNumber'}"
                                 unit="{dialogData>Currency}"
+                                textAlign="End"
                             />
                             <ObjectNumber
                             number="{parts: [{ path: 'dialogData>gstAmountInINR' }], formatter: '.Formatter.fromatNumber'}"
@@ -135,10 +124,6 @@
                                 number="{parts: [{ path: 'dialogData>Currency' },{ path: 'dialogData>TotalAmount' },{ path: 'dialogData>AmountInINR' }], formatter: '.Formatter.fromatNumber'}"
                                 unit="INR"
                             /> -->
-                            <ObjectStatus text="{dialogData>Status}" inverted="false"
-                            state="{= ${dialogData>Status} === 'Submitted' ? 'Information' : ${dialogData>Status} === 'Payment Partially' ? 'Warning' : ${dialogData>Status} === 'Payment Received' ? 'Success' : 'None' }"
-                            />
-                            <!-- <Text text="{dialogData>Status}" /> -->
                         </cells>
                     </ColumnListItem>
                 </items>
@@ -157,6 +142,12 @@
                 <ObjectNumber
                     number="{parts: [{ path: 'dialogData>/gstAmountInINR' }], formatter: '.Formatter.fromatNumber'}"
                     unit="INR" />
+                <ToolbarSeparator />
+                <Button
+                    text="{i18n>close}"
+                    class="myUnifiedBtn"
+                    press="onCloseDialog"
+                />
             </Toolbar>
         </footer>
     </Dialog>

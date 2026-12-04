@@ -14,16 +14,9 @@
             <Bar class="barheader">
                 <contentMiddle>
                     <Title
-                        text="{i18n>yearlyinvoicefor} {dialogData>/year} {headerModel>/filterSuffix}"
+                        text="{i18n>yearlyinvoicefor} {dialogData>/year} ({dialogData>/count}) {headerModel>/filterSuffix}"
                     />
                 </contentMiddle>
-                <contentRight>
-                    <Button
-                        icon="sap-icon://decline"
-                        press="onCloseDialog"
-                        tooltip="{i18n>close}"
-                    />
-                </contentRight>
             </Bar>
         </customHeader>
 
@@ -62,7 +55,7 @@
                     </Column>
                     <Column
                         demandPopin="true"
-                        hAlign="Left"
+                        hAlign="End"
                         minScreenWidth="Desktop"
                     >
                         <Text text="{i18n>transactionAmount}" />
@@ -103,6 +96,7 @@
                             <ObjectNumber
                                 number="{parts: [{ path: 'dialogData>TotalAmount' }], formatter: '.Formatter.fromatNumber'}"
                                 unit="{dialogData>Currency}"
+                                textAlign="End"
                             />
                             <!-- <layout:VerticalLayout>
 								<Link wrapping="true" class="creditLinkStyle" press="onInvoiceCreditNotesPress" text="{parts: [{ path: 'dialogData>CreditNotesTotal' },{ path: 'dialogData>Currency' }], formatter: '.Formatter.formatAmountWithCurrency'}" />
@@ -128,6 +122,12 @@
                 <ObjectNumber
                     number="{parts: [{ path: 'dialogData>/AllTotalAmount' }], formatter: '.Formatter.fromatNumber'}"
                     unit="INR"
+                />
+                <ToolbarSeparator />
+                <Button
+                    text="{i18n>close}"
+                    class="myUnifiedBtn"
+                    press="onCloseDialog"
                 />
             </Toolbar>
         </footer>

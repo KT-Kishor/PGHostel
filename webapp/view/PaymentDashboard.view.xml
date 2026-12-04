@@ -58,9 +58,10 @@
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>invoiceStatus_Pay} {headerModel>/filterSuffix}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis"/>
 									<ToolbarSpacer />
-									<Button icon="sap-icon://pie-chart" press="IN_onPressStatusPie" tooltip="{i18n>pieChart}" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressStatusColumn" tooltip="{i18n>columnChart}" />
 									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressStatusBar" tooltip="{i18n>barChart}" />
-									<Button icon="sap-icon://donut-chart" press="IN_onPressStatusDonut" tooltip="{i18n>donutChart}" />
+									<Button icon="sap-icon://line-chart" press="IN_onPressStatusLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressStatusPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -70,16 +71,16 @@
 											<com:content>
 												<viz:VizFrame id="donutChartStatus" vizType="{invoiceChartTypeModel>/statusType}" 
 												width="100%" 
-												vizProperties="{                                                          
+												vizProperties="{= {                                                          
 												title: { visible: false },                                                          
 												legend: { label: { color: '#ffffff' } },                                                          
-												plotArea: { dataLabel: { visible: false },
+												plotArea: { dataLabel: { visible: %{invoiceChartTypeModel>/statusType} === 'pie', formatString: %{invoiceChartTypeModel>/statusType} === 'pie' ? '0.0%' : '#' },
 												dataPointStyle: {
 													rules: [
 														{
 															dataContext: { Status: 'Submitted' },
 															displayName: 'Submitted',
-															properties: { color: '#0070F2' }
+															properties: { color: '#009EAC' }
 														},
 														{
 															dataContext: { Status: 'Payment Partially' },
@@ -92,7 +93,7 @@
 															properties: { color: '#30914C' }
 														}
 													]
-												} } }" selectData="onStatusChartSelect">
+												} } } }" selectData="onStatusChartSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/statusDistribution}">
 															<vizData:dimensions>
@@ -104,8 +105,8 @@
 														</vizData:FlattenedDataset>
 													</viz:dataset>
 													<viz:feeds>
-														<vizFeeds:FeedItem uid="size" type="Measure" values="Transaction Count" />
-														<vizFeeds:FeedItem uid="color" type="Dimension" values="Status" />
+														<vizFeeds:FeedItem uid="valueAxis" type="Measure" values="Transaction Count" />
+														<vizFeeds:FeedItem uid="categoryAxis" type="Dimension" values="Status" />
 													</viz:feeds>
 												</viz:VizFrame>
 											</com:content>
@@ -120,9 +121,10 @@
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>monthlyInvoiceTrend} {headerModel>/filterSuffix}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
 									<ToolbarSpacer />
-									<Button icon="sap-icon://vertical-stacked-chart" press="IN_onPressMonthlyPie" tooltip="{i18n>stackedHorizontal}" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressMonthlyColumn" tooltip="{i18n>columnChart}" />
 									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressMonthlyBar" tooltip="{i18n>barChart}" />
 									<Button icon="sap-icon://line-chart" press="IN_onPressMonthlyLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressMonthlyPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -130,7 +132,7 @@
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="lineChartMonthly" vizType="{invoiceChartTypeModel>/monthlyType}" width="100%" vizProperties="{                                                                                                               title: { visible: false },                                                                                                               plotArea: {                                                                                                                  colorPalette: ['#E76500', '#007984'],                                                                                                                   dataLabel: {                                                                                                                       visible: false,                                                                                                                        formatString: '#'                                                                                                                    }                                                                                                                },                                                                                                                interaction: {                                                                                                                    selectability: { mode: 'SINGLE' }                                                                                                               }                                                                                                            }" selectData="onMonthlyInvoiceSelect">
+												<viz:VizFrame id="lineChartMonthly" vizType="{invoiceChartTypeModel>/monthlyType}" width="100%" vizProperties="{= {                                                                                                               title: { visible: false },                                                                                                               plotArea: {                                                                                                                  colorPalette: %{invoiceChartTypeModel>/monthlyType} === 'pie' ? ['#009EAC', '#E76500', '#30914C', '#0070F2', '#7B61FF', '#D02090', '#FFB300', '#00B8D9', '#8D6E63', '#4CAF50', '#9C27B0', '#F44336'] : ['#E76500', '#009EAC'],                                                                                                                   dataLabel: {                                                                                                                       visible: %{invoiceChartTypeModel>/monthlyType} === 'pie', position: %{invoiceChartTypeModel>/monthlyType} === 'pie' ? 'outside' : 'inside', hideWhenOverlap: true,                                                                                                                        formatString: %{invoiceChartTypeModel>/monthlyType} === 'pie' ? '0.0%' : '#'                                                                                                                    }                                                                                                                },                                                                                                                interaction: {                                                                                                                    selectability: { mode: 'SINGLE' }                                                                                                               }                                                                                                            } }" selectData="onMonthlyInvoiceSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/monthlyValue}">
 															<vizData:dimensions>
@@ -169,8 +171,10 @@
 									<Title text="{i18n>dailyNumberOfInvoices} ({i18n>currentMonth}{headerModel>/dailyInvoiceMonth}){headerModel>/filterSuffix}" level="H5"
 									wrapping="false" class="Dashboardtitle automatedEllipsis" />
 									<ToolbarSpacer />
-									<Button icon="sap-icon://line-chart" press="IN_onPressCustomerPie" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressCustomerColumn" tooltip="{i18n>columnChart}" />
 									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressCustomerBar" tooltip="{i18n>barChart}" />
+									<Button icon="sap-icon://line-chart" press="IN_onPressCustomerLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressCustomerPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -178,7 +182,7 @@
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="barChartCustomer" selectData="onDailyInvoiceSelect"  vizType="{invoiceChartTypeModel>/customerType}" width="100%" vizProperties="{                                                            title: { visible: false },                                                            plotArea: {                                                                colorPalette: ['#007984'],                                                                dataLabel: {                                                                    visible: false,                                                                    formatString: '#'                                                               }                                                           },                                                            interaction: {                                                                selectability: { mode: 'SINGLE' }                                                            }                                                        }" >
+												<viz:VizFrame id="barChartCustomer" selectData="onDailyInvoiceSelect"  vizType="{invoiceChartTypeModel>/customerType}" width="100%" vizProperties="{= {                                                            title: { visible: false },                                                            plotArea: {                                                                colorPalette: %{invoiceChartTypeModel>/customerType} === 'pie' ? ['#009EAC', '#E76500', '#30914C', '#0070F2', '#7B61FF', '#D02090', '#FFB300', '#00B8D9', '#8D6E63', '#4CAF50', '#9C27B0', '#F44336', '#FF6F00', '#00897B', '#3949AB', '#C2185B', '#FDD835', '#00ACC1', '#6D4C41', '#43A047', '#8E24AA', '#E53935', '#FB8C00', '#1E88E5', '#00C853', '#AD1457', '#5E35B1', '#F4511E', '#0288D1', '#2E7D32', '#C62828'] : ['#009EAC'],                                                                dataLabel: {                                                                    visible: %{invoiceChartTypeModel>/customerType} === 'pie', position: %{invoiceChartTypeModel>/customerType} === 'pie' ? 'outside' : 'inside', hideWhenOverlap: true,                                                                    formatString: %{invoiceChartTypeModel>/customerType} === 'pie' ? '0.0%' : '#'                                                               }                                                           },                                                            interaction: {                                                                selectability: { mode: 'SINGLE' }                                                            }                                                        } }" >
 													<!-- <viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/customerTotals}">
 															<vizData:dimensions>
@@ -236,8 +240,10 @@
 									<Title text="{i18n>yearlyInvoiceTrend} {headerModel>/filterSuffix}" 
 									level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
 									<ToolbarSpacer />
+									<Button icon="sap-icon://vertical-bar-chart" press="IN_onPressYearlyColumn" tooltip="{i18n>columnChart}" />
 									<Button icon="sap-icon://horizontal-bar-chart-2" press="IN_onPressYearlyBar" tooltip="{i18n>barChart}" />
 									<Button icon="sap-icon://line-chart" press="IN_onPressYearlyLine" tooltip="{i18n>lineChart}" />
+									<Button icon="sap-icon://pie-chart" press="IN_onPressYearlyPie" tooltip="{i18n>pieChart}" />
 								</Toolbar>
 							</f:header>
 							<f:content>
@@ -245,7 +251,7 @@
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="lineChartYearly" vizType="{invoiceChartTypeModel>/yearlyType}" width="100%" vizProperties="{                                                                title: { visible: false },                                                                plotArea: {                                                                    colorPalette: ['#007984'],                                                                    dataLabel: {                                                                        visible: false,                                                                        formatString: '#'                                                                    }                                                                },                                                                interaction: {                                                                   selectability: { mode: 'SINGLE' }                                                                }                                                                                                                    }" selectData="onYearlyInvoiceSelect">
+												<viz:VizFrame id="lineChartYearly" vizType="{invoiceChartTypeModel>/yearlyType}" width="100%" vizProperties="{= {                                                                title: { visible: false },                                                                plotArea: {                                                                    colorPalette: %{invoiceChartTypeModel>/yearlyType} === 'pie' ? ['#009EAC', '#E76500', '#30914C', '#0070F2', '#7B61FF', '#D02090', '#FFB300', '#00B8D9', '#8D6E63', '#4CAF50', '#9C27B0', '#F44336'] : ['#009EAC'],                                                                    dataLabel: {                                                                        visible: %{invoiceChartTypeModel>/yearlyType} === 'pie', position: %{invoiceChartTypeModel>/yearlyType} === 'pie' ? 'outside' : 'inside', hideWhenOverlap: true,                                                                        formatString: %{invoiceChartTypeModel>/yearlyType} === 'pie' ? '0.0%' : '#'                                                                    }                                                                },                                                                interaction: {                                                                   selectability: { mode: 'SINGLE' }                                                                }                                                                                                                    } }" selectData="onYearlyInvoiceSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/yearlyTrend}">
 															<vizData:dimensions>

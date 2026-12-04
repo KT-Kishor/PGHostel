@@ -3,19 +3,66 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/m/MessageToast",
     "sap/ui/core/Fragment",
+    "sap/viz/ui5/controls/common/feeds/FeedItem",
     "../model/formatter"
-], function (BaseController, JSONModel, MessageToast, Fragment, Formatter) {
+], function (BaseController, JSONModel, MessageToast, Fragment, FeedItem, Formatter) {
     "use strict";
 
     // Define the initial default chart types as a constant for clarity and easy maintenance.
     const INITIAL_CHART_TYPES = {
-        statusType: "donut",
-        monthlyType: "line",
-        customerType: "bar",
-        yearlyType: "line",
+        statusType: "column",
+        monthlyType: "pie",
+        customerType: "line",
+        yearlyType: "bar",
         paymentBreakdownType: "bar",
         pendingByCustomerType: "column"
     };
+
+    // Feed configuration per chart so pie uses size/color while cartesian
+    // charts (column/bar/line) use valueAxis/categoryAxis.
+    const INVOICE_CHART_CONFIGS = {
+        status: {
+            vizId: "donutChartStatus",
+            property: "statusType",
+            dimension: "Status",
+            measures: ["Transaction Count"],
+            pieMeasure: "Transaction Count"
+        },
+        monthly: {
+            vizId: "lineChartMonthly",
+            property: "monthlyType",
+            dimension: "Month",
+            measures: ["GST (INR)", "Total Value (INR)"],
+            pieMeasure: "Total Value (INR)",
+            // Total and GST stack into a single bar.
+            typeMap: { column: "stacked_column", bar: "stacked_bar" }
+        },
+        daily: {
+            vizId: "barChartCustomer",
+            property: "customerType",
+            dimension: "Day",
+            measures: ["Invoice Count"],
+            pieMeasure: "Invoice Count"
+        },
+        yearly: {
+            vizId: "lineChartYearly",
+            property: "yearlyType",
+            dimension: "Year",
+            measures: ["Total Value (INR)"],
+            secondaryMeasures: ["Invoice Count"],
+            pieMeasure: "Total Value (INR)"
+        }
+    };
+
+    // Invoice statuses shown in the drill-down tables, in this fixed order.
+    const INVOICE_STATUS_ORDER = ["Submitted", "Payment Partially", "Payment Received"];
+    const INVOICE_STATUS_RANK = { "Submitted": 0, "Payment Partially": 1, "Payment Received": 2 };
+    const INVOICE_STATUS_ALIASES = {
+        "Invoice Sent": "Submitted",
+        "Partially Paid": "Payment Partially",
+        "Partial Payment": "Payment Partially"
+    };
+    const DEFAULT_STATUS_RANK = INVOICE_STATUS_ORDER.length;
 
     return BaseController.extend("sap.ui.com.project1.controller.PaymentDashboard", {
         Formatter: Formatter,
@@ -44,6 +91,13 @@ sap.ui.define([
                 "Invoice Value (INR)",
                 "GST (INR)"
             ]);
+            // Rebuild feeds so each chart's initial type renders correctly.
+            Object.keys(INVOICE_CHART_CONFIGS).forEach(sChartKey => {
+                this._updateInvoiceChart(
+                    sChartKey,
+                    INITIAL_CHART_TYPES[INVOICE_CHART_CONFIGS[sChartKey].property]
+                );
+            });
             this.getOwnerComponent().getRouter().getRoute("RouteHostelDashboard").attachPatternMatched(this._onObjectMatched, this);
         },
         _loadBranchCode: async function () {
@@ -819,6 +873,37 @@ sap.ui.define([
         },
 
         // --- EVENT HANDLERS FOR CHART SELECTIONS ---
+        _normalizeInvoiceStatus: function (sStatus) {
+            const s = String(sStatus || "").trim();
+            return Object.prototype.hasOwnProperty.call(INVOICE_STATUS_ALIASES, s)
+                ? INVOICE_STATUS_ALIASES[s]
+                : s;
+        },
+
+        _getInvoiceStatusRank: function (sStatus) {
+            return Object.prototype.hasOwnProperty.call(INVOICE_STATUS_RANK, sStatus)
+                ? INVOICE_STATUS_RANK[sStatus]
+                : DEFAULT_STATUS_RANK;
+        },
+
+        getInvoiceStatusGroupHeader: function (oGroup) {
+            const vKey = (oGroup && oGroup.key !== undefined && oGroup.key !== null) ? String(oGroup.key) : "";
+            const iRank = parseInt(vKey, 10);
+            const sLabel = (!isNaN(iRank) && INVOICE_STATUS_ORDER[iRank]) || vKey;
+            return this.getStyledGroupHeader({ key: sLabel });
+        },
+
+        _clearChartSelection: function (oEvent) {
+            const oVizFrame = oEvent.getSource();
+            if (oVizFrame && typeof oVizFrame.vizSelection === "function") {
+                try {
+                    oVizFrame.vizSelection([], { clearSelection: true });
+                } catch (e) {
+                    // VizFrame may not be ready; selection will clear on next render
+                }
+            }
+        },
+
         onStatusChartSelect: function (oEvent) {
             const oSelectedData = oEvent.getParameter("data")[0].data;
             if (!oSelectedData || !oSelectedData.Status) return;
@@ -846,6 +931,7 @@ sap.ui.define([
             this._pPopover.then(oPopover => {
                 oPopover.setModel(new JSONModel({
                     status: sStatus,
+                    count: aInvoicesForStatus.length,
                     invoices: aInvoicesForStatus,
                     AllTotalAmount: aInvoicesForStatus.reduce((sum, inv) => {
                         let amount = 0;
@@ -858,14 +944,9 @@ sap.ui.define([
                     }, 0)
                 }), "popoverData");
 
-                // Set dynamic title combining i18n text and status
-                const sTitlePrefix = this.i18nModel.getText("invoiceFor");
-                oPopover.setTitle(
-                    `${sTitlePrefix} ${sStatus} (${aInvoicesForStatus.length} transactions)`
-                );
-
                 // Open popover near the clicked element
                 oPopover.open(oEvent.getParameter("data")[0].target);
+                this._clearChartSelection(oEvent);
             });
         },
 
@@ -961,6 +1042,7 @@ sap.ui.define([
             this.pPaymentDetailsDialog.then(oDialog => {
                 oDialog.setModel(new JSONModel({
                     customerName: sCustomerName,
+                    count: aInvoices.length,
                     invoices: aInvoices,
                     AllTotalAmount: aInvoices.reduce((sum, inv) => {
                         return sum + parseFloat(inv.totalAmountInINR || 0);
@@ -969,6 +1051,7 @@ sap.ui.define([
 
                 this.getView().addDependent(oDialog);
                 oDialog.open();
+                this._clearChartSelection(oEvent);
             });
         },
 
@@ -1023,6 +1106,7 @@ sap.ui.define([
             this.pPendingInvoicesDialog.then(oDialog => {
                 oDialog.setModel(new JSONModel({
                     customerName: sCustomerName,
+                    count: aInvoices.length,
                     invoices: aInvoices,
                     AllTotalAmount: aInvoices.reduce((sum, inv) => {
                         let amount = 0;
@@ -1037,6 +1121,7 @@ sap.ui.define([
 
                 this.getView().addDependent(oDialog);
                 oDialog.open();
+                this._clearChartSelection(oEvent);
             });
         },
 
@@ -1112,16 +1197,77 @@ sap.ui.define([
         },
 
         // --- CHART TYPE SWITCHERS ---
-        IN_onPressStatusPie: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/statusType", "pie"); },
-        IN_onPressStatusBar: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/statusType", "bar"); },
-        IN_onPressStatusDonut: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/statusType", "donut"); },
-        IN_onPressMonthlyPie: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/monthlyType", "stacked_column"); },
-        IN_onPressMonthlyBar: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/monthlyType", "bar"); },
-        IN_onPressMonthlyLine: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/monthlyType", "line"); },
-        IN_onPressCustomerPie: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/customerType", "line"); },
-        IN_onPressCustomerBar: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/customerType", "bar"); },
-        IN_onPressYearlyBar: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/yearlyType", "bar"); },
-        IN_onPressYearlyLine: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/yearlyType", "line"); },
+        // Rebuilds a chart's feeds for the requested type. Pie charts need
+        // size/color feeds; column/bar/line charts need valueAxis/categoryAxis.
+        _updateInvoiceChart: function (sChartKey, sType) {
+            const oConfig = INVOICE_CHART_CONFIGS[sChartKey];
+            if (!oConfig) {
+                return;
+            }
+            const oChart = this.byId(oConfig.vizId);
+            if (!oChart) {
+                return;
+            }
+            const sVizType = (oConfig.typeMap && oConfig.typeMap[sType]) || sType;
+            const bPie = sVizType === "pie";
+            oChart.destroyFeeds();
+            if (bPie) {
+                oChart.addFeed(new FeedItem({
+                    uid: "size",
+                    type: "Measure",
+                    values: [oConfig.pieMeasure]
+                }));
+                oChart.addFeed(new FeedItem({
+                    uid: "color",
+                    type: "Dimension",
+                    values: [oConfig.dimension]
+                }));
+            } else {
+                oChart.addFeed(new FeedItem({
+                    uid: "valueAxis",
+                    type: "Measure",
+                    values: oConfig.measures
+                }));
+                if (oConfig.secondaryMeasures) {
+                    oChart.addFeed(new FeedItem({
+                        uid: "valueAxis2",
+                        type: "Measure",
+                        values: oConfig.secondaryMeasures
+                    }));
+                }
+                oChart.addFeed(new FeedItem({
+                    uid: "categoryAxis",
+                    type: "Dimension",
+                    values: [oConfig.dimension]
+                }));
+            }
+            this.getView().getModel("invoiceChartTypeModel").setProperty("/" + oConfig.property, sVizType);
+        },
+
+        // Invoice Payment Status
+        IN_onPressStatusColumn: function () { this._updateInvoiceChart("status", "column"); },
+        IN_onPressStatusBar: function () { this._updateInvoiceChart("status", "bar"); },
+        IN_onPressStatusLine: function () { this._updateInvoiceChart("status", "line"); },
+        IN_onPressStatusPie: function () { this._updateInvoiceChart("status", "pie"); },
+
+        // Monthly Invoice Trend
+        IN_onPressMonthlyColumn: function () { this._updateInvoiceChart("monthly", "column"); },
+        IN_onPressMonthlyBar: function () { this._updateInvoiceChart("monthly", "bar"); },
+        IN_onPressMonthlyLine: function () { this._updateInvoiceChart("monthly", "line"); },
+        IN_onPressMonthlyPie: function () { this._updateInvoiceChart("monthly", "pie"); },
+
+        // Daily Number of Invoices
+        IN_onPressCustomerColumn: function () { this._updateInvoiceChart("daily", "column"); },
+        IN_onPressCustomerBar: function () { this._updateInvoiceChart("daily", "bar"); },
+        IN_onPressCustomerLine: function () { this._updateInvoiceChart("daily", "line"); },
+        IN_onPressCustomerPie: function () { this._updateInvoiceChart("daily", "pie"); },
+
+        // Yearly Invoice Trend
+        IN_onPressYearlyColumn: function () { this._updateInvoiceChart("yearly", "column"); },
+        IN_onPressYearlyBar: function () { this._updateInvoiceChart("yearly", "bar"); },
+        IN_onPressYearlyLine: function () { this._updateInvoiceChart("yearly", "line"); },
+        IN_onPressYearlyPie: function () { this._updateInvoiceChart("yearly", "pie"); },
+
         onPressPaymentStackedColumn: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/paymentBreakdownType", "stacked_bar"); },
         onPressPaymentStackedBar: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/paymentBreakdownType", "column"); },
         onPressPaymentGroupedBar: function () { this.getView().getModel("invoiceChartTypeModel").setProperty("/paymentBreakdownType", "bar"); },
@@ -1203,11 +1349,12 @@ sap.ui.define([
             this.pTotalInvoicesDialog.then(oDialog => {
                 // Compose dynamic title — localized prefix + customer name
                 const sTitlePrefix = this.i18nModel.getText("totalInvoiceValue");
-                const sTitle = `${sTitlePrefix} - ${sCustomerName}`;
+                const sTitle = `${sTitlePrefix} - ${sCustomerName} (${aInvoices.length})`;
 
                 // Set model with data for dialog
                 oDialog.setModel(new JSONModel({
                     customerName: sCustomerName,
+                    count: aInvoices.length,
                     invoices: aInvoices,
                     totalValue: totalValue,
                     AllTotalAmount: AllTotalAmount
@@ -1218,6 +1365,7 @@ sap.ui.define([
 
                 this.getView().addDependent(oDialog);
                 oDialog.open();
+                this._clearChartSelection(oEvent);
             });
         },
 
@@ -1292,10 +1440,17 @@ sap.ui.define([
             }
 
             this.pMonthlyInvoicesDialog.then(oDialog => {
-                const sTitle = `${this.i18nModel.getText("monthlyinvoicefor")} ${sMonth}-${iYear}`;
+                const sTitle = `${this.i18nModel.getText("monthlyinvoicefor")} ${sMonth}-${iYear} (${aInvoices.length})`;
+
+                // Only three statuses are shown, in this fixed order.
+                aInvoices.forEach(inv => {
+                    inv.Status = this._normalizeInvoiceStatus(inv.Status);
+                    inv.statusRank = this._getInvoiceStatusRank(inv.Status);
+                });
 
                 oDialog.setModel(new JSONModel({
                     month: `${sMonth}-${iYear}`,
+                    count: aInvoices.length,
                     invoices: aInvoices,
                     totalValue: totalValue,
                     AllTotalAmount: AllTotalAmount,
@@ -1305,8 +1460,10 @@ sap.ui.define([
                 oDialog.setTitle(sTitle);
                 this.getView().addDependent(oDialog);
                 oDialog.open();
+                this._clearChartSelection(oEvent);
             });
         },
+
         onDailyInvoiceSelect: async function (oEvent) {
             const sDay = oEvent.getParameter("data")?.[0]?.data?.Day;
             if (!sDay) return;
@@ -1335,13 +1492,24 @@ sap.ui.define([
             try {
                 const oDialog = await this.pDailyInvoicesDialog;
 
+                // Only three statuses are shown, in this fixed order.
+                const aDailyInvoices = (oDay.invoices || []).map(inv => {
+                    const sNormalized = this._normalizeInvoiceStatus(inv.Status);
+                    return Object.assign({}, inv, {
+                        Status: sNormalized,
+                        statusRank: this._getInvoiceStatusRank(sNormalized)
+                    });
+                });
+
                 oDialog.setModel(new JSONModel({
                     title: `Invoices for ${sDay}`,
-                    invoices: oDay.invoices,
+                    count: aDailyInvoices.length,
+                    invoices: aDailyInvoices,
                     AllTotalAmount: oDay.totalAmountInINR
                 }), "dialogData");
 
                 oDialog.open();
+                this._clearChartSelection(oEvent);
             } catch (error) {
                 MessageToast.show(this.i18nModel.getText("commonErrorMessage"));
             }
@@ -1495,6 +1663,7 @@ sap.ui.define([
             this.pYearlyInvoicesDialog.then(oDialog => {
                 oDialog.setModel(new JSONModel({
                     year: fyLabel,
+                    count: aInvoices.length,
                     invoices: aInvoices,
                     totalValue: totalValue,
                     AllTotalAmount: AllTotalAmount
@@ -1502,6 +1671,7 @@ sap.ui.define([
 
                 this.getView().addDependent(oDialog);
                 oDialog.open();
+                this._clearChartSelection(oEvent);
             });
         }
 
