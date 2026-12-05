@@ -4,7 +4,7 @@
 >
     <Dialog
         id="abmemberSelectDialog"
-        class=""
+        class="bookingDashboardDialog sapUiNoContentPadding"
         contentWidth="64rem"
         contentHeight="32rem"
         stretchOnPhone="true"
@@ -19,10 +19,11 @@
         </customHeader>
 
         <content>
-            <VBox class="sapUiSmallMargin">
-           
+            <VBox class="bookingDashboardTableWrap">
+
                 <Table
                     id="ID_abmemberSelectTable"
+                    class="bookingDashboardTable"
                     noDataText="{i18n>Nosavedmembersavailable}"
                     growing="true"
                     growingScrollToLoad="true"

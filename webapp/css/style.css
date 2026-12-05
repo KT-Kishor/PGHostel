@@ -4967,6 +4967,41 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   font-weight: 600 !important;
 }
 
+/* Booking details dialog: strip every outer margin, padding and gap so the
+   table sits flush against the dialog edges. */
+.bookingDashboardDialog > section > .sapMDialogScroll > .sapMDialogScrollCont,
+.bookingDashboardDialog .sapMDialogScrollCont {
+  padding: 0 !important;
+}
+
+.bookingDashboardDialog .bookingDashboardTableWrap {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+.bookingDashboardDialog .bookingDashboardTable,
+.bookingDashboardDialog .bookingDashboardTable .sapMListTbl,
+.bookingDashboardDialog .bookingDashboardTable .sapMListTblHeader {
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Group-by rows (branch grouping) use the dashboard teal instead of the
+   default light theme background. */
+.bookingDashboardDialog .sapMListTbl .sapMGHLI,
+.bookingDashboardDialog .sapMListTbl .sapMGHLI.sapMLIB:not(.sapMLIBActive):not(.sapMLIBSelected):not(:hover),
+.bookingDashboardDialog .sapMGHLI {
+  background: #00b6c6 !important;
+  color: #ffffff !important;
+  border-bottom: 1px solid #008b96 !important;
+}
+
+.bookingDashboardDialog .sapMGHLI .sapMGHLITitle,
+.bookingDashboardDialog .sapMGHLI .sapMGHLICounter {
+  color: #ffffff !important;
+}
+
 .Dashboardtitle {
   /* font-size: 12px !important; */
   margin: 0;
