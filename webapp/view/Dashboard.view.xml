@@ -407,7 +407,13 @@
                                                         marker: { visible: %{chartTypeModel>/status} === 'line' },
                                                         dataLabel: { visible: true }
                                                     },
-                                                    valueAxis: { title: { text: 'Number of Bookings' } },
+                                                    valueAxis: {
+                                                        title: { text: 'Number of Bookings' },
+                                                        label: {
+                                                            allowDecimals: %{chartTypeModel>/status} !== 'bar',
+                                                            formatString: %{chartTypeModel>/status} === 'bar' ? '0' : null
+                                                        }
+                                                    },
                                                     categoryAxis: { title: { text: 'Status' } }
                                                 } }"
                                                 selectData="onBookingChartSelect"

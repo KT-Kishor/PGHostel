@@ -104,7 +104,8 @@
     },
     valueAxis: {
         label: {
-            formatString: '#',
+            allowDecimals: %{ComplaintChartModel>/propertyType} !== 'bar',
+            formatString: %{ComplaintChartModel>/propertyType} === 'bar' ? '0' : '#',
             unitFormatType: 'NoUnits'
         }
     },
@@ -263,7 +264,8 @@ selectData="onComplaintChartSelect">
   },
   valueAxis: {
     label: {
-      formatString: '#',
+      allowDecimals: %{ComplaintChartModel>/DailyType} !== 'bar',
+      formatString: %{ComplaintChartModel>/DailyType} === 'bar' ? '0' : '#',
       unitFormatType: 'NoUnits'
     }
   },
@@ -326,7 +328,8 @@ selectData="onComplaintChartSelect">
     },
     valueAxis: {
         label: {
-            formatString: '#',
+            allowDecimals: %{ComplaintChartModel>/yearlyType} !== 'bar',
+            formatString: %{ComplaintChartModel>/yearlyType} === 'bar' ? '0' : '#',
             unitFormatType: 'NoUnits'
         }
     },
