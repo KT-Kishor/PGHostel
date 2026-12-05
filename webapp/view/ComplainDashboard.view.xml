@@ -15,7 +15,7 @@
 		</headerContent>
 		<content>
 			<!-- <VBox class="sapUiSmallMargin"> -->
-			<VBox class="sapUiSmallMargin paymentDashboardTheme">
+			<VBox class="paymentDashboardTheme">
 				<!-- Filter Bar -->
 				<fb:FilterBar id="CD_FilterBar" useToolbar="false" clear="onClearFilters" showClearOnFB="true" search="onFilterChange"   showFilterConfiguration="false" class="filterBarTheme">
 					<fb:filterGroupItems>
@@ -73,10 +73,10 @@
 					</fb:filterGroupItems>
 				</fb:FilterBar>
 				<!-- Grid for Charts -->
-				<layout:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiResponsiveMargin">
+				<layout:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginTop">
 					<layout:content>
 						<!-- 1. Property Wise Complaint Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
                                 <Title text="{i18n>PropertyWiseComplaints}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis"/>
@@ -137,7 +137,7 @@
 							</f:content>
 						</f:Card>
 						<!-- 2.Daily Complaints Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>DailyComplaints} ({= %{chartData>/dailyTotalCount} || 0 })" level="H5"
@@ -216,7 +216,7 @@ selectData="onComplaintChartSelect">
 							</f:content>
 						</f:Card>
 						<!-- 3. Complaint Status Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>ComplaintStatus}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
@@ -296,7 +296,7 @@ selectData="onComplaintChartSelect">
 							</f:content>
 						</f:Card>
 						<!-- 4. Complaints by Category Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>ComplaintsByCategory}" 
@@ -371,7 +371,7 @@ selectData="onComplaintChartSelect">
 				<!-- <layout:Grid defaultSpan="XL12 L12 M12 S12" class="sapUiResponsiveMargin">
 					<layout:content>
 						
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 

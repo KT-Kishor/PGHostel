@@ -24,8 +24,8 @@
             <VBox class=" todaySection">
                 <Title
                     text="{i18n>dashTodayNewBookings}"
-                    class="sapUiSmallMarginBottom"
-                    level="H3"
+                    class="todaySectionTitle"
+                    level="H2"
                 />
                 <!-- <VBox class="sapUiSmallMarginTop" />
                 <Carousel
@@ -37,6 +37,7 @@
                 <ScrollContainer
                     horizontal="true"
                     vertical="false"
+                    class="todaySectionCarousel"
                 >
                     <FlexBox
                         id="todayCarousel"
@@ -48,28 +49,10 @@
                     />
                 </ScrollContainer>
 
-                <HBox
-                    justifyContent="SpaceBetween"
-                    alignItems="Center"
-                    class="sapUiSmallMarginTop"
-                >
-                    <Title
-                        text="{i18n>bookingDashboard}"
-                        level="H3"
-                    />
-
-                    <!-- <Button
-                        text="{i18n>Filters}"
-                        class="myUnifiedBtn"
-                        icon="sap-icon://filter"
-                        press="onClickFilterBar"
-                    /> -->
-                </HBox>
-
                 <fb:FilterBar
                     id="D_id_FilterbarEmployee"
                     useToolbar="false"
-                    class="filterBarTheme sapUiSmallMarginTop"
+                    class="filterBarTheme bookingDashboardFilterBar"
                     clear="D_onPressClear"
                     showClearOnFB="true"
                     search="D_search"
@@ -195,6 +178,18 @@
                             </fb:control>
                         </fb:FilterGroupItem>
                     </fb:filterGroupItems> -->
+
+                    <fb:content>
+                        <HBox
+                            alignItems="Center"
+                            class="bookingDashboardFilterTitle"
+                        >
+                            <Title
+                                text="{i18n>bookingDashboard}"
+                                level="H3"
+                            />
+                        </HBox>
+                    </fb:content>
                 </fb:FilterBar>
                 <!-- <VBox>
                                     <Title
@@ -232,10 +227,10 @@
 
                 <layout:Grid
                     defaultSpan="XL6 L6 M12 S12"
-                    class="sapUiResponsiveMargin sapUiMediumMarginTop"
+                    class="sapUiSmallMarginTop"
                 >
                     <!-- 1. Monthly Booking Trend -->
-                      <f:Card class="sapUiTinyMargin">
+                      <f:Card>
                         <f:header>
                             <Toolbar class="customdashboard">
                                 <Title
@@ -274,7 +269,7 @@
                                         <com:content>
                                             <viz:VizFrame
                                                 id="paymentTypeChart"
-                                                height="400px"
+                                                width="100%"
                                                 vizType="{chartTypeModel>/payment}"
                                                 uiConfig="{applicationSet:'fiori'}"
                                                 vizProperties="{= {
@@ -299,7 +294,7 @@
              
 
                     <!-- 2. Daily Booking Trend -->
-                    <f:Card class="sapUiTinyMargin">
+                    <f:Card>
                         <f:header>
                             <Toolbar class="customdashboard">
                                 <Title
@@ -338,7 +333,7 @@
                                         <com:content>
                                             <viz:VizFrame
                                                 id="dailyBookingChart"
-                                                height="400px"
+                                                width="100%"
                                                 vizType="{chartTypeModel>/daily}"
                                                 uiConfig="{applicationSet:'fiori'}"
                                                 vizProperties="{= {
@@ -362,7 +357,7 @@
                     </f:Card>
 
                     <!-- 3. Status Wise Booking Trend -->
-                    <f:Card class="sapUiTinyMargin">
+                    <f:Card>
                         <f:header>
                             <Toolbar class="customdashboard">
                                 <Title
@@ -401,7 +396,7 @@
                                         <com:content>
                                             <viz:VizFrame
                                                 id="statusBookingChart"
-                                                height="400px"
+                                                width="100%"
                                                 vizType="{chartTypeModel>/status}"
                                                 uiConfig="{applicationSet:'fiori'}"
                                                 vizProperties="{= {
@@ -427,7 +422,7 @@
                     <!-- 4. Payment Type Booking Trend -->
 
                     
-                   <f:Card class="sapUiTinyMargin">
+                   <f:Card>
     <f:header>
         <Toolbar class="customdashboard">
             <Title
@@ -467,7 +462,7 @@
                 showPersonalization="false"
                 showZoom="true"
                 showLegendButton="true"
-                autoAdjustHeight="true">
+                autoAdjustHeight="false">
 
                 <!-- Date picker on left side of built-in toolbar -->
                 <com:dimensionSelectors>
@@ -499,7 +494,6 @@
                         <com:content>
                             <viz:VizFrame
                                 id="bookingChart"
-                                height="400px"
                                 width="100%"
                                 vizType="{chartTypeModel>/monthly}"
                                 uiConfig="{applicationSet:'fiori'}"
@@ -507,10 +501,16 @@
                                     title: {
                                         visible: false
                                     },
-                                    plotArea: {
-                                        colorPalette: %{chartColorModel>/monthly/palette},
-                                        dataPointStyle: { rules: %{chartColorModel>/monthly/rules} },
-                                        marker: { visible: %{chartTypeModel>/monthly} === 'line' },
+                                     plotArea: {
+                                         colorPalette: %{chartColorModel>/monthly/palette},
+                                         dataPointStyle: { rules: %{chartColorModel>/monthly/rules} },
+                                         dataPointSize: { min: 6, max: 20 },
+                                         window: {
+                                             start: 'firstDataPoint',
+                                             end: (%{chartTypeModel>/monthly} === 'column' || %{chartTypeModel>/monthly} === 'bar')
+                                                 ? 'lastDataPoint' : null
+                                         },
+                                         marker: { visible: %{chartTypeModel>/monthly} === 'line' },
                                         dataLabel: {
                                             visible: true
                                         }

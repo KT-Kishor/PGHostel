@@ -4920,12 +4920,51 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
 .todaySection {
   /* background: linear-gradient(135deg, #f7fbff, #eef5ff); */
   border-radius: 16px;
-  padding: 1.5rem;
+  padding: 0rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 .todaySection .sapMGTContent {
   background: transparent !important;
+}
+
+/* Dashboard: todaySection now has no padding, so the heading and today's
+   bookings carousel above the filter bar carry their own 1rem insets. */
+.todaySectionTitle {
+  margin: 1rem 1rem 0.5rem 1rem !important;
+}
+
+.todaySectionCarousel {
+  margin-left: 1rem !important;
+  margin-right: 1rem !important;
+}
+
+/* Dashboard: 'Booking Dashboard' is rendered inside the filter bar (via
+   fb:content) and pinned to the top of the teal band, directly above the
+   filter fields with a small gap. The reserved top padding keeps the fields
+   clear of the absolutely positioned heading, independent of DOM order. */
+.bookingDashboardFilterBar {
+  position: relative !important;
+  display: block !important;
+  padding-top: 2.5rem !important;
+}
+
+.bookingDashboardFilterBar .sapUiCompFilterBarContent {
+  position: absolute !important;
+  top: 0.75rem !important;
+  left: 1rem !important;
+  right: 1rem !important;
+  margin: 0 !important;
+}
+
+.bookingDashboardFilterBar .bookingDashboardFilterTitle {
+  margin: 0 !important;
+}
+
+.bookingDashboardFilterBar .bookingDashboardFilterTitle .sapMTitle {
+  color: #ffffff !important;
+  font-size: 1.5rem !important;
+  font-weight: 600 !important;
 }
 
 .Dashboardtitle {

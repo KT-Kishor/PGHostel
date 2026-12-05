@@ -15,7 +15,7 @@
 		</headerContent>
 		<content>
 			<!-- <VBox class="sapUiSmallMargin"> -->
-			<VBox class="sapUiSmallMargin paymentDashboardTheme">
+			<VBox class="paymentDashboardTheme">
 				<!-- Filter Bar -->
 				<fb:FilterBar id="dashboardFilterBar" useToolbar="false" clear="onClearFilters" showClearOnFB="true" search="onFilterChange" class="filterBarTheme" >
 					<fb:filterGroupItems>
@@ -50,10 +50,10 @@
 					</fb:filterGroupItems>
 				</fb:FilterBar>
 				<!-- Grid for Charts -->
-				<layout:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiResponsiveMargin">
+				<layout:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginTop">
 					<layout:content>
 						<!-- 1. Status Distribution Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>invoiceStatus_Pay} {headerModel>/filterSuffix}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis"/>
@@ -116,7 +116,7 @@
 							</f:content>
 						</f:Card>
 						<!-- 2. Monthly Trend Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>monthlyInvoiceTrend} {headerModel>/filterSuffix}" level="H5" wrapping="false" class="Dashboardtitle automatedEllipsis" />
@@ -132,7 +132,21 @@
 									<com:content>
 										<com:ChartContainerContent>
 											<com:content>
-												<viz:VizFrame id="lineChartMonthly" vizType="{invoiceChartTypeModel>/monthlyType}" width="100%" vizProperties="{= {                                                                                                               title: { visible: false },                                                                                                               legend: { visible: false },                                                                                                               plotArea: {                                                                                                                  colorPalette: %{chartColorModel>/monthlyPalette},                                                                                                                   dataLabel: {                                                                                                                       visible: true, position: %{invoiceChartTypeModel>/monthlyType} === 'pie' ? 'outside' : 'inside', hideWhenOverlap: false,                                                                                                                        type: 'value',                                                                                                                        formatString: '#'                                                                                                                    }                                                                                                                },                                                                                                                interaction: {                                                                                                                    selectability: { mode: 'SINGLE' }                                                                                                               }                                                                                                            } }" selectData="onMonthlyInvoiceSelect">
+												<viz:VizFrame id="lineChartMonthly" vizType="{invoiceChartTypeModel>/monthlyType}" width="100%" selectData="onMonthlyInvoiceSelect"
+													vizProperties="{= {
+														title: { visible: false },
+														legend: { visible: false },
+														plotArea: {
+															colorPalette: %{chartColorModel>/monthlyPalette},
+															dataLabel: {
+																visible: %{invoiceChartTypeModel>/monthlyType} === 'line' || %{invoiceChartTypeModel>/monthlyType} === 'pie',
+																showTotal: false,
+																position: %{invoiceChartTypeModel>/monthlyType} === 'pie' ? 'outside' : 'inside',
+																hideWhenOverlap: false, type: 'value', formatString: '#'
+															}
+														},
+														interaction: { selectability: { mode: 'SINGLE' } }
+													} }">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/monthlyValue}">
 															<vizData:dimensions>
@@ -168,7 +182,7 @@
 							</f:content>
 						</f:Card>
 						<!-- 3. Value by Customer Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>dailyNumberOfInvoices} ({i18n>currentMonth}{headerModel>/dailyInvoiceMonth}){headerModel>/filterSuffix}" level="H5"
@@ -251,7 +265,7 @@
 							</f:content>
 						</f:Card>
 						<!-- 4. Yearly Trend Chart -->
-						<f:Card class="sapUiTinyMargin">
+						<f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title text="{i18n>yearlyInvoiceTrend} {headerModel>/filterSuffix}" 
@@ -277,7 +291,8 @@
 															dataPointStyle: { rules: %{chartColorModel>/yearlyRules} },
 															marker: { visible: %{invoiceChartTypeModel>/yearlyType} === 'line' },
 															dataLabel: {
-																visible: true, position: %{invoiceChartTypeModel>/yearlyType} === 'pie' ? 'outside' : 'top',
+																visible: %{invoiceChartTypeModel>/yearlyType} === 'line' || %{invoiceChartTypeModel>/yearlyType} === 'pie',
+																position: %{invoiceChartTypeModel>/yearlyType} === 'pie' ? 'outside' : 'top',
 																hideWhenOverlap: false, type: 'value', formatString: '#'
 															}
 														},
@@ -312,7 +327,7 @@
 				<!-- <layout:Grid defaultSpan="XL12 L12 M12 S12" class="sapUiResponsiveMargin">
 					<layout:content> -->
 						<!-- 5. Payment Breakdown (Stacked Bar Chart) -->
-						<!-- <f:Card class="sapUiTinyMargin">
+						<!-- <f:Card>
 							<f:header>
 								<Toolbar class="customdashboard">
 									<Title 
@@ -353,7 +368,7 @@
 							</f:content>
 						</f:Card> -->
 						<!-- 6. Pending Payments by Customer -->
-						<!-- <f:Card class="sapUiTinyMargin"><f:header><Toolbar class="customdashboard"><Title text="Pending Payments by Customer" level="H5" wrapping="true" class="Dashboardtitle" /><ToolbarSpacer /><Button icon="sap-icon://vertical-bar-chart" press="onPressPendingColumn" tooltip="Column Chart" /><Button icon="sap-icon://horizontal-bar-chart" press="onPressPendingBar" tooltip="Bar Chart" /></Toolbar></f:header><f:content><com:ChartContainer showFullScreen="true" showPersonalization="false" autoAdjustHeight="false"><com:content><com:ChartContainerContent><com:content><viz:VizFrame id="barChartPending" vizType="{invoiceChartTypeModel>/pendingByCustomerType}" width="100%" vizProperties="{
+						<!-- <f:Card><f:header><Toolbar class="customdashboard"><Title text="Pending Payments by Customer" level="H5" wrapping="true" class="Dashboardtitle" /><ToolbarSpacer /><Button icon="sap-icon://vertical-bar-chart" press="onPressPendingColumn" tooltip="Column Chart" /><Button icon="sap-icon://horizontal-bar-chart" press="onPressPendingBar" tooltip="Bar Chart" /></Toolbar></f:header><f:content><com:ChartContainer showFullScreen="true" showPersonalization="false" autoAdjustHeight="false"><com:content><com:ChartContainerContent><com:content><viz:VizFrame id="barChartPending" vizType="{invoiceChartTypeModel>/pendingByCustomerType}" width="100%" vizProperties="{
                                                         title: { visible: false },
                                                         plotArea: { dataLabel: { visible: false, formatString: '#' } },
                                                         interaction: { selectability: { mode: 'SINGLE' } }

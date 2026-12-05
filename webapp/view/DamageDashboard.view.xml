@@ -73,9 +73,9 @@
 
             <layout:Grid
                 defaultSpan="XL6 L6 M12 S12"
-                class="sapUiResponsiveMargin sapUiMediumMarginTop"
+                class="sapUiSmallMarginTop"
             >
-                <f:Card class="sapUiTinyMargin">
+                <f:Card>
                     <f:header>
                         <Toolbar class="customdashboard">
                             <Title
@@ -115,7 +115,6 @@
                                     <com:content>
                                         <viz:VizFrame
                                             id="idPropertyDamageChart"
-                                            height="400px"
                                             width="100%"
                                             vizType="{chartTypeModel>/monthly}"
                                             selectData=".onDamageChartSelect($event, 'property')"
@@ -186,7 +185,7 @@
                     </f:content>
                 </f:Card>
 
-                <f:Card class="sapUiTinyMargin">
+                <f:Card>
                     <f:header>
                         <Toolbar class="customdashboard">
                             <Title
@@ -226,7 +225,7 @@
                                     <com:content>
                                         <viz:VizFrame
                                             id="idDailyDamageChart"
-                                            height="400px"
+                                            width="100%"
                                             vizType="{chartTypeModel>/daily}"
                                             selectData=".onDamageChartSelect($event, 'daily')"
                                             uiConfig="{applicationSet:'fiori'}"
@@ -295,7 +294,7 @@
                     </f:content>
                 </f:Card>
 
-                <f:Card class="sapUiTinyMargin">
+                <f:Card>
                     <f:header>
                         <Toolbar class="customdashboard">
                             <Title
@@ -334,7 +333,7 @@
                                     <com:content>
                                         <viz:VizFrame
                                             id="idStatusChart"
-                                            height="400px"
+                                            width="100%"
                                             vizType="{chartTypeModel>/status}"
                                             selectData=".onDamageChartSelect($event, 'status')"
                                             uiConfig="{applicationSet:'fiori'}"
@@ -410,7 +409,7 @@
                     </f:content>
                 </f:Card>
 
-                <f:Card class="sapUiTinyMargin">
+                <f:Card>
                     <f:header>
                         <Toolbar class="customdashboard">
                             <Title
@@ -449,7 +448,7 @@
                                     <com:content>
                                         <viz:VizFrame
                                             id="idTypeDamageChart"
-                                            height="400px"
+                                            width="100%"
                                             vizType="{chartTypeModel>/payment}"
                                             selectData=".onDamageChartSelect($event, 'type')"
                                             uiConfig="{applicationSet:'fiori'}"
