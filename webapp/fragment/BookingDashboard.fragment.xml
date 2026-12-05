@@ -92,12 +92,6 @@
                             tooltip="{i18n>bedTyperoomno}"
                         />
 					</Column>
-                    <Column demandPopin="true">
-						<Text
-                            text="{i18n>CDCouponCode}"
-                            tooltip="{i18n>CDCouponCode}"
-                        />
-					</Column>
 					<Column
                         demandPopin="true"
                         minScreenWidth="Tablet"
@@ -140,7 +134,6 @@
     </HBox>
 </VBox>
 
-							<Text text="{HostelModel>CouponCode}" />
 
 							<ObjectStatus
                                 inverted="false"

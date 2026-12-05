@@ -304,6 +304,14 @@
                                     class="Dashboardtitle"
                                 />
                                 <ToolbarSpacer />
+                                  <Button
+                                    icon="sap-icon://line-chart"
+                                    press="ondayLineChart"
+                                />
+                                   <Button
+                                    icon="sap-icon://pie-chart"
+                                    press="ondayPieChart"
+                                />
                                 <Button
                                     icon="sap-icon://vertical-bar-chart"
                                     press="ondayColumnChart"
@@ -312,14 +320,8 @@
                                     icon="sap-icon://bar-chart"
                                     press="ondayBarChart"
                                 />
-                                <Button
-                                    icon="sap-icon://line-chart"
-                                    press="ondayLineChart"
-                                />
-                                <Button
-                                    icon="sap-icon://pie-chart"
-                                    press="ondayPieChart"
-                                />
+                              
+                             
                             </Toolbar>
                         </f:header>
 
@@ -399,7 +401,8 @@
                                                     plotArea: { dataLabel: { visible: true } },
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'Status' } }
-                                                }" selectData="onBookingChartSelect"
+                                                }"
+                                                 selectData="onBookingChartSelect"
                                             />
                                         </com:content>
                                     </com:ChartContainerContent>
@@ -409,6 +412,8 @@
                     </f:Card>
 
                     <!-- 4. Payment Type Booking Trend -->
+
+                    
                    <f:Card class="sapUiTinyMargin">
     <f:header>
         <Toolbar class="customdashboard">
@@ -418,7 +423,7 @@
                 wrapping="true"
                 class="Dashboardtitle"
             />
-            <ToolbarSpacer />
+               <ToolbarSpacer />
 
             <Button
                 icon="sap-icon://vertical-bar-chart"
@@ -437,81 +442,85 @@
                 press="onPieChart"
             />
         </Toolbar>
+        
     </f:header>
 
-<f:content>
-    <VBox width="100%" class="sapUiSmallMarginTop">
-        <!-- Single row: Year Date on left, chart/action buttons on right -->
-        <OverflowToolbar design="Transparent" class="sapUiSmallMarginBegin sapUiSmallMarginEnd">
-            <Label
-                text="{i18n>dashYear}"
-                labelFor="D_id_year"
-                class="sapUiTinyMarginEnd"
-            />
-            <DatePicker
-                id="D_id_year"
-                width="120px"
-                valueFormat="yyyy"
-                displayFormat="yyyy"
-                change="onFilterChange"
-            />
-            <ToolbarSpacer />
-            <Button
-                icon="sap-icon://legend"
-                tooltip="Toggle Legend"
-                press="onToggleLegend"
-            />
-            <Button
-                icon="sap-icon://zoom-in"
-                tooltip="Zoom In"
-                press="onZoomIn"
-            />
-            <Button
-                icon="sap-icon://zoom-out"
-                tooltip="Zoom Out"
-                press="onZoomOut"
-            />
-            <Button
-                icon="sap-icon://full-screen"
-                tooltip="Full Screen"
-                press="onFullScreen"
-            />
-        </OverflowToolbar>
+    <f:content>
+        <VBox width="100%">
 
-        <!-- VizFrame chart -->
-        <viz:VizFrame
-            id="bookingChart"
-            height="400px"
-            width="100%"
-            vizType="{chartTypeModel>/monthly}"
-            uiConfig="{applicationSet:'fiori'}"
-            vizProperties="{
-                title: {
-                    visible: false
-                },
-                plotArea: {
-                    dataLabel: {
-                        visible: true
-                    }
-                },
-                valueAxis: {
-                    title: {
-                        text: 'Number of Bookings'
-                    }
-                },
-                categoryAxis: {
-                    title: {
-                        text: 'Month'
-                    }
-                },
-                legend: {
-                    visible: false
-                }
-            }"
-            selectData="onBookingChartSelect"
-        />
-    </VBox>
-</f:content>
+            <com:ChartContainer
+                id="monthlyChartContainer"
+                showFullScreen="true"
+                showPersonalization="false"
+                showZoom="true"
+                showLegendButton="true"
+                autoAdjustHeight="true">
+
+                <!-- Date picker on left side of built-in toolbar -->
+                <com:dimensionSelectors>
+                    <HBox
+                        alignItems="Center"
+                        class="sapUiTinyMarginBegin">
+
+                        <Label
+                            text="{i18n>dashYear}"
+                            labelFor="D_id_year"
+                            class="sapUiTinyMarginEnd"
+                        />
+
+                        <DatePicker
+                            id="D_id_year"
+                            width="120px"
+                            valueFormat="yyyy"
+                            displayFormat="yyyy"
+                            change="onFilterChange"
+                        />
+                    </HBox>
+                </com:dimensionSelectors>
+
+                <com:content>
+                    <com:ChartContainerContent
+                        title="Monthly Bookings"
+                        icon="sap-icon://bar-chart">
+
+                        <com:content>
+                            <viz:VizFrame
+                                id="bookingChart"
+                                height="400px"
+                                width="100%"
+                                vizType="{chartTypeModel>/monthly}"
+                                uiConfig="{applicationSet:'fiori'}"
+                                vizProperties="{
+                                    title: {
+                                        visible: false
+                                    },
+                                    plotArea: {
+                                        dataLabel: {
+                                            visible: true
+                                        }
+                                    },
+                                    valueAxis: {
+                                        title: {
+                                            text: 'Number of Bookings'
+                                        }
+                                    },
+                                    categoryAxis: {
+                                        title: {
+                                            text: 'Month'
+                                        }
+                                    }
+                                }"
+                                selectData="onBookingChartSelect"
+                            />
+                        </com:content>
+
+                    </com:ChartContainerContent>
+                </com:content>
+
+            </com:ChartContainer>
+
+        </VBox>
+    </f:content>
 </f:Card>
                 </layout:Grid>
             </VBox>

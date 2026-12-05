@@ -11,7 +11,6 @@ sap.ui.define([
         Formatter: Formatter,
         onInit: function () {
             this.getOwnerComponent().getRouter().getRoute("RouteDashboard").attachMatched(this._onRouteMatched, this);
-            this.getView().setModel(new JSONModel({ monthly: "column", daily: "column", status: "column", payment: "column" }), "chartTypeModel");
         },
 
         _onRouteMatched: async function () {
@@ -27,6 +26,9 @@ sap.ui.define([
 
             oRange.setDateValue(new Date(iYear1, iMonth1, 1));
             oRange.setSecondDateValue(new Date(iYear1, iMonth1 + 1, 0));
+            this.getView().setModel(new JSONModel({ monthly: "column", daily: "bar", status: "line", payment: "column" }), "chartTypeModel");
+
+
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
                 this._ViewDatePickersReadOnly(["D_id_year"], this.getView());
                 const oNow = new Date();
@@ -35,6 +37,16 @@ sap.ui.define([
            
                 // this.byId("D_id_month").setSelectedKey(String(iMonth));
                 this.byId("D_id_year").setValue(String(iYear));
+                   this.getView().findAggregatedObjects(true, function (oControl) {
+                     return oControl.isA("sap.viz.ui5.controls.VizFrame");
+                    }).forEach(function (oVizFrame) {
+
+                        oVizFrame.setVizProperties({
+                                 legend: {
+                                    visible: false
+                                     }
+                             });
+                             });
                 const oLogin = this.getOwnerComponent().getModel("LoginModel")?.getData();
                 if (!oLogin) {
                     return MessageToast.show(this.i18nModel.getText("Logindatanotfound"));
@@ -52,6 +64,7 @@ sap.ui.define([
                 await this._loadUserBranches();
                 await this.loadDashboardData();
                 await this.D_search();
+
             } catch (err) {
                 MessageToast.show("Something went wrong");
             } finally {
@@ -477,6 +490,7 @@ onCloseMemberSelectionDialog: function () {
                 MessageToast.show("Failed to load monthly chart");
             }
         },
+        
 
         _loadDayChart: async function (oPayload) {
             try {
@@ -934,6 +948,29 @@ const dTo = oRange.getSecondDateValue()
             this.byId("D_id_year").setValue(iYear);
             this.byId("D_id_month").setSelectedKey(iMonth);
         },
+        AD_onPressEditDetails: function (oEvent) {
+
+    // Get selected row binding context
+    var oContext = oEvent.getSource().getBindingContext("HostelModel");
+
+    if (!oContext) {
+        return;
+    }
+
+    // Get selected row data
+    var oSelectedData = oContext.getObject();
+
+    // Get values
+    var sEncodedID = oSelectedData.BookingID ? btoa(String(oSelectedData.BookingID)) : "";
+    var sBranchCode = oSelectedData.BranchCode;
+
+    // Navigate to Admin Details
+    this.getOwnerComponent().getRouter().navTo("RouteAdminDetails", {
+        sPath: encodeURIComponent(sEncodedID),
+        from: "Dashboard",
+        BranchCode: sBranchCode
+    });
+},
 
         onCardAction: function (oEvent) {
             const oParams = oEvent.getParameter("parameters");
@@ -954,6 +991,8 @@ const dTo = oRange.getSecondDateValue()
             const oFilterBar = this.byId("D_id_FilterbarEmployee");
             const bVisible = oFilterBar.getVisible();
             oFilterBar.setVisible(!bVisible);
-        }
+        },
+
+
     })
 })
