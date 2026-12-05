@@ -13,6 +13,16 @@
             <fb:FilterBar id="CD_id_Filterbar" persistencyKey="myPersKey" useToolbar="false" clear="CD_onPressClear" showClearOnFB="true" search="CD_Search" filterChange="IA_.onFilterChange" afterVariantLoad="IA_.onAfterVariantLoad" showFilterConfiguration="false" filterContainerWidth="auto" class="filterBarTheme">
 
                 <fb:filterGroupItems>
+                    <fb:FilterGroupItem name="BranchCode" label="{i18n>propertyName}" groupName="Group" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox id="CD_id_PropertyName" placeholder="{i18n>placeSelectBranchCode}" items="{BranchModel>/}" showClearIcon="true" showSecondaryValues="true">
+                                <core:ListItem key="{BranchModel>BranchID}" text="{BranchModel>BranchID} - {BranchModel>Name}" additionalText="{BranchModel>City}" />
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
+
+                <fb:filterGroupItems>
                     <fb:FilterGroupItem name="Room No" label="{i18n>roomNo}" groupName="Group" visibleInFilterBar="true">
                         <fb:control>
                             <ComboBox id="PCD_id_RoomNo" items="{ComplaintModel>/}" showClearIcon="true" showSecondaryValues="true" placeholder="{i18n>SelectRoomNo}">

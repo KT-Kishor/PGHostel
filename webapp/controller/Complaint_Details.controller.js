@@ -21,13 +21,17 @@ sap.ui.define([
 
             this.sPath = oArguments.sPath;
             this.getBusyDialog();
+            this.getView().byId("CD_id_PropertyName").setSelectedKey("")
+            this.getView().byId("CD_id_PropertyName").setValue("")
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
             this.getView().byId("CD_id_ComplaintType").setSelectedKey("")
             this._setCurrentMonthComplaintDate();
-            this.commonLoginFunction();
+            const bLoginOk = await this.commonLoginFunction();
+            if (!bLoginOk) return;
             this._ViewDatePickersReadOnly(["CD_id_EstimatedDate", "CD_id_ResolutionDate"],this.getView());
 
+            await this._loadBranchCode()
             await this.CD_read(true)
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
 
@@ -37,6 +41,35 @@ sap.ui.define([
          getGroupHeader: function (oGroup) {
                     return this.getStyledGroupHeader(oGroup);
                 },
+        _loadBranchCode: async function () {
+            const oExistingModel = this.getOwnerComponent().getModel("LoginModel").getData();
+            const omainModel = this.getOwnerComponent().getModel("mainModel")?.getData() || [];
+
+            let aBranchCodes = "";
+
+            if (Array.isArray(omainModel) && omainModel.length) {
+                aBranchCodes = omainModel.map(item => item.BranchID).flat().filter(Boolean).join(",");
+            } else if (oExistingModel.BranchCode) {
+                aBranchCodes = oExistingModel.BranchCode;
+            }
+
+            let filters = {};
+            if (oExistingModel.Role === "Admin" && aBranchCodes) {
+                filters.BranchID = aBranchCodes;
+            } else if (oExistingModel.Role === "SuperAdmin") {
+                filters.BranchID = "";
+            } else {
+                filters.BranchID = oExistingModel.BranchCode;
+            }
+            try {
+                const oResponse = await this.ajaxReadWithJQuery("HM_BranchData", filters);
+                const aBranches = Array.isArray(oResponse?.data) ? oResponse.data : (oResponse?.data ? [oResponse.data] : []);
+                const oBranchModel = new JSONModel(aBranches);
+                this.getView().setModel(oBranchModel, "BranchModel");
+            } catch (err) {
+                sap.m.MessageToast.show(err.message || err.responseText);
+            }
+        },
         CD_Staff: function () {
             const oExistingModel = this.getOwnerComponent().getModel("LoginModel").getData();
             const omainModel = this.getOwnerComponent().getModel("mainModel")?.getData() || [];
@@ -139,7 +172,7 @@ sap.ui.define([
         },
 
         CD_Search:function(){
-            if(!this.byId("PCD_id_RoomNo").getSelectedKey() && !this.byId("CD_id_Status").getSelectedKey() && !this.byId("CD_id_ComplaintType").getSelectedKey()){
+            if(!this.byId("CD_id_PropertyName").getSelectedKey() && !this.byId("PCD_id_RoomNo").getSelectedKey() && !this.byId("CD_id_Status").getSelectedKey() && !this.byId("CD_id_ComplaintType").getSelectedKey()){
 
             this.CD_read(true)
             }else{
@@ -151,6 +184,8 @@ sap.ui.define([
             const omainModel = this.getOwnerComponent().getModel("mainModel")?.getData() || [];
 
 
+
+            const sBranchCode = this.byId("CD_id_PropertyName").getSelectedKey();
 
             const sRoomNo = this.byId("PCD_id_RoomNo").getSelectedKey()
                 || this.byId("PCD_id_RoomNo").getValue();
@@ -179,6 +214,7 @@ sap.ui.define([
             } else {
                 filters.BranchCode = oExistingModel.BranchCode;
             }
+            if (sBranchCode) filters.BranchCode = sBranchCode;
             if (sRoomNo) filters.RoomNo = sRoomNo;
             if (sStatus) filters.Status = sStatus;
 
@@ -186,7 +222,8 @@ sap.ui.define([
             await this.ajaxReadWithJQuery("HM_Complaint", filters).then((oData) => {
                 var oFCIAerData = Array.isArray(oData.commentData) ? oData.commentData : [oData.commentData];
 
-                const branchData = this.getView().getModel("sBRModel")?.getData() || [];
+                const branchData = this.getView().getModel("BranchModel")?.getData()
+                    || this.getView().getModel("sBRModel")?.getData() || [];
 
                 // Map BranchCode to BranchName directly in response
                 var response = oFCIAerData.map(complain => {
@@ -435,6 +472,8 @@ oAssignedTo.setSelectedItem(
             }
         },
         CD_onPressClear: function () {
+            this.getView().byId("CD_id_PropertyName").setSelectedKey("")
+            this.getView().byId("CD_id_PropertyName").setValue("")
             this.getView().byId("PCD_id_RoomNo").setSelectedKey("")
             this.getView().byId("CD_id_Status").setSelectedKey("")
             this.getView().byId("CD_id_ComplaintType").setSelectedKey("")
