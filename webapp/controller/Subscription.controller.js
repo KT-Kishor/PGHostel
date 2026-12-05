@@ -955,7 +955,8 @@ _activateSubscription: async function (
                 PaymentStatus: bIsFreeTrial ? "Success" : "Pending",
                 PackageName: oPackage.PackageName || "",
                 EmailID: this.LoginModel.getProperty("/EmailID") || "",
-                Update: false
+                Update: false,
+                LoginRole: this.selectedPackage.PreferredPackage || "",
             }
         };
 
@@ -1056,7 +1057,7 @@ _activateSubscription: async function (
                                     PaymentStatus: "Success",
                                     PaymentDate: new Date().toISOString().split("T")[0],
                                     GatewayResponse: JSON.stringify(response),
-                                    LoginRole: (that.LoginModel.getProperty("/Subscription_Role") || "") + "," + (that.selectedPackage.RoleName || ""),
+                                    LoginRole: that.selectedPackage.PreferredPackage || "",
                                     UserID: that.LoginModel.getProperty("/UserID") || "",
                                     UserName: that.LoginModel.getProperty("/UserName") || "",
                                     StartDate: that.oSubResult.data.StartDate,
@@ -2338,6 +2339,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
                     UserID: this.LoginModel.getProperty("/UserID") || "",
                     UserName: this.LoginModel.getProperty("/UserName") || "",
                     EmailID: this.LoginModel.getProperty("/EmailID") || "",
+                    LoginRole: this.selectedPackage.PreferredPackage || "",
                     Update: true
                 },
                   filters: {
@@ -2358,7 +2360,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
                         PaymentStatus: "Success",
                         PaymentDate: new Date().toISOString().split("T")[0],
                         GatewayResponse: JSON.stringify(oPaymentResponse),
-                        LoginRole: (this.LoginModel.getProperty("/Subscription_Role") || "") + "," + (this.selectedPackage.RoleName || ""),
+                        LoginRole: this.selectedPackage.PreferredPackage || "",
                         UserID: this.LoginModel.getProperty("/UserID") || "",
                         UserName: this.LoginModel.getProperty("/UserName") || "",
                         StartDate:  oPayload.StartDate,
