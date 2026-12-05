@@ -58,12 +58,12 @@
                         level="H3"
                     />
 
-                    <Button
+                    <!-- <Button
                         text="{i18n>Filters}"
                         class="myUnifiedBtn"
                         icon="sap-icon://filter"
                         press="onClickFilterBar"
-                    />
+                    /> -->
                 </HBox>
 
                 <fb:FilterBar
@@ -73,7 +73,7 @@
                     clear="D_onPressClear"
                     showClearOnFB="true"
                     search="D_search"
-                    visible="false"
+                    visible="true"
                     filterChange="onFilterChange"
                     showFilterConfiguration="false"
                 >
@@ -120,7 +120,7 @@
                     </fb:filterGroupItems> -->
 
                        <fb:filterGroupItems>
-                    <fb:FilterGroupItem name="BookingDate" label="{i18n>BookingDate}" groupName="Group" visibleInFilterBar="true">
+                    <fb:FilterGroupItem name="Booking Date" label="Booking Date" groupName="Group" visibleInFilterBar="true">
                         <fb:control>
                             <DateRangeSelection id="CD_id_BookingDate" valueFormat="dd/MM/yyyy" displayFormat="dd/MM/yyyy" />
                         </fb:control>

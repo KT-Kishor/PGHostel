@@ -16,7 +16,7 @@
         {
           "items": [
              {
-              "value": "Booking Date: {data>/BranchName}"
+              "value": "Property Name: {data>/BranchName}"
             },
             {
               "value": "Booking Date: {data>/BookingDate}"
