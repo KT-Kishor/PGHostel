@@ -13,7 +13,9 @@
     >
         <customHeader>
             <OverflowToolbar>
-                <Title text="Booking Details" />
+                <Title
+                    text="{parts: [{path: 'i18n>bookingDetailsTitle'}, {path: 'HostelModel>/length'}], formatter: '.Formatter.formatBookingDetailsTitle'}"
+                />
               
             </OverflowToolbar>
         </customHeader>

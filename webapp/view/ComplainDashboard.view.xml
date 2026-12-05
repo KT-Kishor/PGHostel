@@ -170,7 +170,8 @@
   },
   valueAxis: {
     label: {
-      formatString: '#',
+      allowDecimals: false,
+      formatString: '0',
       unitFormatType: 'NoUnits'
     }
   },

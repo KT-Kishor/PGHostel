@@ -93,7 +93,12 @@
 															properties: { color: '#30914C' }
 														}
 													]
-												} } } }" selectData="onStatusChartSelect">
+													}
+												},
+												valueAxis: {
+													label: { allowDecimals: false, formatString: '0', unitFormatType: 'NoUnits' }
+												}
+												} }" selectData="onStatusChartSelect">
 													<viz:dataset>
 														<vizData:FlattenedDataset data="{chartData>/statusDistribution}">
 															<vizData:dimensions>
@@ -209,8 +214,11 @@
 															marker: { visible: %{invoiceChartTypeModel>/customerType} === 'line' },
 															dataLabel: {
 																visible: true, position: %{invoiceChartTypeModel>/customerType} === 'pie' ? 'outside' : 'top',
-																hideWhenOverlap: false, type: 'value', formatString: '#'
+																hideWhenOverlap: false, type: 'value', formatString: '0'
 															}
+														},
+														valueAxis: {
+															label: { allowDecimals: false, formatString: '0', unitFormatType: 'NoUnits' }
 														},
 														interaction: { selectability: { mode: 'SINGLE' } }
 													} }">

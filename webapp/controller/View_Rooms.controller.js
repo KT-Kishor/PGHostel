@@ -23,6 +23,7 @@ sap.ui.define([
                 BedTypes: [],
                 ACRooms: [],
                 NonACRooms: [],
+                BookNowvisible: false,
                 NoData: false,
                 ShowGlobalNoData: false,
                 ShowViewMore: false
@@ -269,6 +270,7 @@ sap.ui.define([
                 BedTypes: [],
                 ACRooms: [],
                 NonACRooms: [],
+                BookNowvisible: false,
                 NoData: false,
                 ShowGlobalNoData: false,
                 ShowViewMore: false
@@ -413,6 +415,7 @@ sap.ui.define([
         // false when it does not exist (deleted / bad deep link) or cannot be read.
         _loadBranchData: async function () {
             const oView = this.getView();
+            const oVisibilityModel = oView.getModel("VisibilityModel");
             const sBranchID = this.sPath;
             var filter = {
                 flag: "true",
@@ -444,10 +447,21 @@ sap.ui.define([
                 const oBranchModel = new JSONModel(oBranch);
                 oView.setModel(oBranchModel, "BranchModel");
 
-                const oVisibilityModel = oView.getModel("VisibilityModel");
                 if (oVisibilityModel) {
                     oVisibilityModel.setProperty("/AverageRating", oBranch.AverageRating || 0);
                     oVisibilityModel.setProperty("/TotalFeedbacks", oBranch.TotalFeedbacks || 0);
+
+                    const sEmailID = String(oBranch.EmailID ?? "").trim();
+                    if (sEmailID) {
+                        this.ajaxReadWithJQuery("HM_SubscriptionBookNow", { EmailID: sEmailID })
+                            .then(oResult => {
+                                const vData = oResult?.data ?? oResult;
+                                const oSubscription = Array.isArray(vData) ? vData[0] : vData;
+                                const vVisible = oResult?.BookNowvisible ?? oSubscription?.BookNowvisible;
+                                oVisibilityModel.setProperty("/BookNowvisible", vVisible === true || vVisible === "true");
+                            })
+                            .catch(error => console.warn("Error loading Book Now visibility:", error));
+                    }
                 }
                 return true;
             } catch (error) {

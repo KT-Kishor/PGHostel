@@ -44,6 +44,12 @@ sap.ui.define([
             return sDate;
         },
 
+        formatBookingDetailsTitle: function (sTitle, iCount) {
+            var sText = sTitle ? sTitle.trim() : "";
+            var iRows = Number(iCount) || 0;
+            return sText + " (" + iRows + ")";
+        },
+
         /**
          * Formats a resolved date, treating the backend placeholder date
          * (1899-11-30) and empty values as "not resolved yet".
