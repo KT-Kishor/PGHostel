@@ -250,7 +250,7 @@
                                     press="onPayColumnChart"
                                 />
                                 <Button
-                                    icon="sap-icon://bar-chart"
+                                    icon="sap-icon://horizontal-bar-chart-2"
                                     press="onPayBarChart"
                                 />
                                 <Button
@@ -304,24 +304,22 @@
                                     class="Dashboardtitle"
                                 />
                                 <ToolbarSpacer />
-                                  <Button
-                                    icon="sap-icon://line-chart"
-                                    press="ondayLineChart"
-                                />
-                                   <Button
-                                    icon="sap-icon://pie-chart"
-                                    press="ondayPieChart"
-                                />
                                 <Button
                                     icon="sap-icon://vertical-bar-chart"
                                     press="ondayColumnChart"
                                 />
                                 <Button
-                                    icon="sap-icon://bar-chart"
+                                    icon="sap-icon://horizontal-bar-chart-2"
                                     press="ondayBarChart"
                                 />
-                              
-                             
+                                <Button
+                                    icon="sap-icon://line-chart"
+                                    press="ondayLineChart"
+                                />
+                                <Button
+                                    icon="sap-icon://pie-chart"
+                                    press="ondayPieChart"
+                                />
                             </Toolbar>
                         </f:header>
 
@@ -369,7 +367,7 @@
                                     press="onStatusColumnChart"
                                 />
                                 <Button
-                                    icon="sap-icon://bar-chart"
+                                    icon="sap-icon://horizontal-bar-chart-2"
                                     press="onStatusBarChart"
                                 />
                                 <Button
@@ -430,7 +428,7 @@
                 press="onColumnChart"
             />
             <Button
-                icon="sap-icon://bar-chart"
+                icon="sap-icon://horizontal-bar-chart-2"
                 press="onBarChart"
             />
             <Button
