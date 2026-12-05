@@ -4,12 +4,75 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "../model/formatter",
     "sap/viz/ui5/controls/common/feeds/FeedItem",
-    "sap/viz/ui5/data/FlattenedDataset"
-], function (BaseController, MessageToast, JSONModel, Formatter, FeedItem, FlattenedDataset) {
+    "sap/viz/ui5/data/FlattenedDataset",
+    "sap/ui/core/theming/Parameters"
+], function (BaseController, MessageToast, JSONModel, Formatter, FeedItem, FlattenedDataset, Parameters) {
     "use strict";
+
+    const BOOKING_CHART_COLORS = [
+        "#009EAC", "#F26D21", "#5B5FC7", "#F5BA42", "#B8478A",
+        "#2EA86A", "#2E5283", "#B5CC3D", "#D63A2F", "#6B7F86",
+        "#38B6C4", "#E27396", "#7A689D", "#2F8FE0", "#16794C"
+    ];
+
+    const BOOKING_CHARTS = {
+        monthly: { chartId: "bookingChart", modelName: "monthlyChartModel", dimension: "Month", categoryField: "month", countField: "count" },
+        daily: { chartId: "dailyBookingChart", modelName: "dailyChartModel", dimension: "Day", categoryField: "Date", countField: "Count" },
+        status: { chartId: "statusBookingChart", modelName: "statusChartModel", dimension: "Status", categoryField: "Status", countField: "Count" },
+        payment: { chartId: "paymentTypeChart", modelName: "paymentTypeChartModel", dimension: "PaymentType", categoryField: "Status", countField: "Count" }
+    };
+
+    // Non-inverted ObjectStatus text colors, with SAP Horizon fallbacks before theme parameters load.
+    const BOOKING_STATUS_TEXT_COLORS = {
+        None: ["sapNeutralTextColor", "#131e29"],
+        Success: ["sapPositiveTextColor", "#256f3a"],
+        Error: ["sapNegativeTextColor", "#aa0808"],
+        Warning: ["sapCriticalTextColor", "#b44f00"],
+        Information: ["sapInformativeTextColor", "#0064d9"],
+        Indication01: ["sapIndicationColor_1", "#840606"],
+        Indication03: ["sapIndicationColor_3", "#b95100"],
+        Indication04: ["sapIndicationColor_4", "#256f3a"],
+        Indication05: ["sapIndicationColor_5", "#0070f2"],
+        Indication06: ["sapIndicationColor_6", "#046c7a"]
+    };
+
+    const _toHex = nValue => Math.max(0, Math.min(255, Math.round(nValue))).toString(16).padStart(2, "0");
+
+    const _hslToHex = function (nHue, nSaturation, nLightness) {
+        const nS = nSaturation / 100;
+        const nL = nLightness / 100;
+        const nC = (1 - Math.abs(2 * nL - 1)) * nS;
+        const nX = nC * (1 - Math.abs((nHue / 60) % 2 - 1));
+        const nM = nL - nC / 2;
+        const aRgb = nHue < 60 ? [nC, nX, 0]
+            : nHue < 120 ? [nX, nC, 0]
+            : nHue < 180 ? [0, nC, nX]
+            : nHue < 240 ? [0, nX, nC]
+            : nHue < 300 ? [nX, 0, nC]
+            : [nC, 0, nX];
+        return `#${aRgb.map(nChannel => _toHex((nChannel + nM) * 255)).join("")}`;
+    };
+
+    const _getBookingChartPalette = function (iCount) {
+        const aColors = BOOKING_CHART_COLORS.slice();
+        for (let i = aColors.length; i < iCount; i++) {
+            const nHue = (190 + i * 137.508) % 360;
+            const nSaturation = i % 2 === 0 ? 68 : 58;
+            const nLightness = i % 3 === 0 ? 38 : 46;
+            aColors.push(_hslToHex(nHue, nSaturation, nLightness));
+        }
+        return aColors;
+    };
+
     return BaseController.extend("sap.ui.com.project1.controller.Dashboard", {
         Formatter: Formatter,
         onInit: function () {
+            this.getView().setModel(new JSONModel(Object.fromEntries(
+                Object.keys(BOOKING_CHARTS).map(sChart => [sChart, {
+                    palette: sChart === "status" ? [] : BOOKING_CHART_COLORS.slice(),
+                    rules: []
+                }])
+            )), "chartColorModel");
             this.getOwnerComponent().getRouter().getRoute("RouteDashboard").attachMatched(this._onRouteMatched, this);
         },
 
@@ -311,7 +374,7 @@ onCloseMemberSelectionDialog: function () {
             //     };
             // });
             // this.getView().setModel(new JSONModel({ data: oChartData }), "chartModel");
-            this._bindMonthlyChart();
+            this._bindBookingChart("monthly");
         },
 
         // _renderIntegrationCards: function (aPages) {
@@ -422,51 +485,67 @@ onCloseMemberSelectionDialog: function () {
             oRouter.navTo("TilePage", {}, true);
         },
 
-        _bindMonthlyChart: function () {
-            const oVizFrame = this.byId("bookingChart");
+        _bindBookingChart: function (sChart) {
+            const { chartId, modelName, dimension, categoryField, countField } = BOOKING_CHARTS[sChart];
+            const oVizFrame = this.byId(chartId);
             if (!oVizFrame) return;
 
-            const sChartType = this.getView().getModel("chartTypeModel").getProperty("/monthlyType");
-            const oDataset = new FlattenedDataset({
-                dimensions: [{
-                    name: "Month",
-                    value: "{month}"
-                }],
-                measures: [{
-                    name: "Count",
-                    value: "{count}"
-                }],
-                data: {
-                    path: "/data"
-                }
+            const oView = this.getView();
+            const oModel = oView.getModel(modelName);
+            const aRows = oModel?.getProperty("/data");
+            const aCategories = Array.isArray(aRows)
+                ? [...new Set(aRows.map(oRow => oRow?.[categoryField]).filter(vCategory => vCategory != null))]
+                : [];
+            const aPalette = sChart === "status"
+                ? aCategories.map(vStatus => {
+                    if (vStatus === "Confirmed") {
+                        return "#009EAC";
+                    }
+                    const sState = this.Formatter.formatObjectStatus(vStatus);
+                    const [sParameter, sFallback] = BOOKING_STATUS_TEXT_COLORS[sState] || BOOKING_STATUS_TEXT_COLORS.None;
+                    return Parameters.get({ name: sParameter }) || sFallback;
+                })
+                : _getBookingChartPalette(aCategories.length);
+            oView.getModel("chartColorModel").setProperty("/" + sChart, {
+                palette: aPalette,
+                rules: aCategories.map((vCategory, iIndex) => ({
+                    dataContext: { [dimension]: vCategory },
+                    displayName: String(vCategory),
+                    properties: { color: aPalette[iIndex], lineColor: aPalette[iIndex] }
+                }))
             });
-            oVizFrame.setModel(this.getView().getModel("monthlyChartModel"));
-            oVizFrame.setDataset(oDataset);
-            oVizFrame.removeAllFeeds();
 
-            if (sChartType === "pie") {
-                oVizFrame.addFeed(new FeedItem({
-                    uid: "size",
-                    type: "Measure",
-                    values: ["Count"]
-                }));
-                oVizFrame.addFeed(new FeedItem({
-                    uid: "color",
-                    type: "Dimension",
-                    values: ["Month"]
-                }));
-            } else {
-                oVizFrame.addFeed(new FeedItem({
-                    uid: "valueAxis",
-                    type: "Measure",
-                    values: ["Count"]
-                }));
-                oVizFrame.addFeed(new FeedItem({
-                    uid: "categoryAxis",
-                    type: "Dimension",
-                    values: ["Month"]
-                }));
+            oVizFrame.setModel(oModel);
+            oVizFrame.setDataset(new FlattenedDataset({
+                dimensions: [{ name: dimension, value: `{${categoryField}}` }],
+                measures: [{ name: "Count", value: `{${countField}}` }],
+                data: { path: "/data" }
+            }));
+            this._updateBookingChartType(sChart);
+        },
+
+        _updateBookingChartType: function (sChart, sType) {
+            const { chartId, dimension } = BOOKING_CHARTS[sChart];
+            const oVizFrame = this.byId(chartId);
+            if (!oVizFrame) return;
+
+            const oChartTypes = this.getView().getModel("chartTypeModel");
+            const sPath = "/" + sChart;
+            if (sType) {
+                oChartTypes.setProperty(sPath, sType);
             }
+            const bPie = oChartTypes.getProperty(sPath) === "pie";
+            oVizFrame.destroyFeeds();
+            oVizFrame.addFeed(new FeedItem({
+                uid: bPie ? "size" : "valueAxis",
+                type: "Measure",
+                values: ["Count"]
+            }));
+            oVizFrame.addFeed(new FeedItem({
+                uid: bPie ? "color" : "categoryAxis",
+                type: "Dimension",
+                values: [dimension]
+            }));
         },
 
         _loadMonthChart: async function (oPayload) {
@@ -480,7 +559,7 @@ onCloseMemberSelectionDialog: function () {
                     aData = this.switchForAllGraph("MONTH");
                 }
                 this.getView().setModel(new JSONModel({ data: aData }), "monthlyChartModel");
-                this._bindMonthlyChart();
+                this._bindBookingChart("monthly");
                 // sap.ui.core.BusyIndicator.hide();
                 // this.closeBusyDialog()
 
@@ -503,7 +582,7 @@ onCloseMemberSelectionDialog: function () {
                     aData = this.switchForAllGraph("DAY");
                 }
                 this.getView().setModel(new JSONModel({ data: aData }), "dailyChartModel");
-                this._bindDailyChart();
+                this._bindBookingChart("daily");
                 // sap.ui.core.BusyIndicator.hide();
                 // this.closeBusyDialog();
             } catch (err) {
@@ -513,40 +592,6 @@ onCloseMemberSelectionDialog: function () {
             };
         },
 
-        _bindDailyChart: function () {
-            const oVizFrame = this.byId("dailyBookingChart");
-            if (!oVizFrame) return;
-
-            const oDataset = new FlattenedDataset({
-                dimensions: [{
-                    name: "Day",
-                    value: "{Date}"
-                }],
-                measures: [{
-                    name: "Count",
-                    value: "{Count}"
-                }],
-                data: {
-                    path: "/data"
-                }
-            });
-            oVizFrame.setModel(this.getView().getModel("dailyChartModel"));
-            oVizFrame.setDataset(oDataset);
-            oVizFrame.removeAllFeeds();
-
-            oVizFrame.addFeed(new FeedItem({
-                uid: "valueAxis",
-                type: "Measure",
-                values: ["Count"]
-            }));
-
-            oVizFrame.addFeed(new FeedItem({
-                uid: "categoryAxis",
-                type: "Dimension",
-                values: ["Day"]
-            }));
-        },
-
         _loadStatusChart: async function (oPayload) {
             try {
                 // sap.ui.core.BusyIndicator.show(0);
@@ -554,11 +599,10 @@ onCloseMemberSelectionDialog: function () {
                 const oData = await this.ajaxReadWithJQuery("HM_GetCurrentYearStatusBarChart", oPayload);
                 console.log("status wise response:", oData);
                 const aData = Array.isArray(oData) ? oData : (oData.results || oData.data || []);
-                if (aData.length === 0) {
-                    aData = this.switchForAllGraph("STATUS");
-                }
-                this.getView().setModel(new JSONModel({ data: aData }), "statusChartModel");
-                this._bindStatusChart();
+                this.getView().setModel(new JSONModel({
+                    data: aData.length ? aData : this.switchForAllGraph("STATUS")
+                }), "statusChartModel");
+                this._bindBookingChart("status");
                 // sap.ui.core.BusyIndicator.hide();
                 // this.closeBusyDialog()
             } catch (err) {
@@ -566,42 +610,6 @@ onCloseMemberSelectionDialog: function () {
                 // this.closeBusyDialog()
                 MessageToast.show("Failed to load status chart");
             }
-        },
-
-        _bindStatusChart: function () {
-            const oVizFrame = this.byId("statusBookingChart");
-            if (!oVizFrame) return;
-            const sChartType =
-                this.getView().getModel("chartTypeModel").getProperty("/monthlyType");
-            const oDataset = new FlattenedDataset({
-                dimensions: [{
-                    name: "Status",
-                    value: "{Status}"
-                }],
-                measures: [{
-                    name: "Count",
-                    value: "{Count}"
-                }],
-                data: {
-                    path: "/data"
-                }
-            });
-
-            oVizFrame.setModel(this.getView().getModel("statusChartModel"));
-            oVizFrame.setDataset(oDataset);
-            oVizFrame.removeAllFeeds();
-
-            oVizFrame.addFeed(new FeedItem({
-                uid: "valueAxis",
-                type: "Measure",
-                values: ["Count"]
-            }));
-
-            oVizFrame.addFeed(new FeedItem({
-                uid: "categoryAxis",
-                type: "Dimension",
-                values: ["Status"]
-            }));
         },
 
         _loadPaymentTypeChart: async function (oPayload) {
@@ -615,7 +623,7 @@ onCloseMemberSelectionDialog: function () {
                 //     aData = this.switchForAllGraph("PAYMENT");
                 // }
                 this.getView().setModel(new JSONModel({ data: aData }), "paymentTypeChartModel");
-                this._bindPaymentTypeChart();
+                this._bindBookingChart("payment");
                 // sap.ui.core.BusyIndicator.hide();
                 // this.closeBusyDialog()
             } catch (err) {
@@ -625,101 +633,68 @@ onCloseMemberSelectionDialog: function () {
             };
         },
 
-        _bindPaymentTypeChart: function () {
-            const oVizFrame = this.byId("paymentTypeChart");
-            if (!oVizFrame) return;
-            const oDataset = new FlattenedDataset({
-                dimensions: [{
-                    name: "PaymentType",
-                    value: "{Status}"
-                }],
-                measures: [{
-                    name: "Count",
-                    value: "{Count}"
-                }],
-                data: {
-                    path: "/data"
-                }
-            });
-            oVizFrame.setModel(this.getView().getModel("paymentTypeChartModel"));
-            oVizFrame.setDataset(oDataset);
-            oVizFrame.removeAllFeeds();
-
-            oVizFrame.addFeed(new FeedItem({
-                uid: "valueAxis",
-                type: "Measure",
-                values: ["Count"]
-            }));
-
-            oVizFrame.addFeed(new FeedItem({
-                uid: "categoryAxis",
-                type: "Dimension",
-                values: ["PaymentType"]
-            }));
-        },
-
         onColumnChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/monthly", "column");
+            this._updateBookingChartType("monthly", "column");
         },
 
         onBarChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/monthly", "bar");
+            this._updateBookingChartType("monthly", "bar");
         },
 
         onLineChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/monthly", "line");
+            this._updateBookingChartType("monthly", "line");
         },
 
         onPieChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/monthly", "pie");
+            this._updateBookingChartType("monthly", "pie");
         },
 
         ondayColumnChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/daily", "column");
+            this._updateBookingChartType("daily", "column");
         },
 
         ondayBarChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/daily", "bar");
+            this._updateBookingChartType("daily", "bar");
         },
 
         ondayLineChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/daily", "line");
+            this._updateBookingChartType("daily", "line");
         },
 
         ondayPieChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/daily", "pie");
+            this._updateBookingChartType("daily", "pie");
         },
 
         onStatusColumnChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/status", "column");
+            this._updateBookingChartType("status", "column");
         },
 
         onStatusBarChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/status", "bar");
+            this._updateBookingChartType("status", "bar");
         },
 
         onStatusLineChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/status", "line");
+            this._updateBookingChartType("status", "line");
         },
 
         onStatusPieChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/status", "pie");
+            this._updateBookingChartType("status", "pie");
         },
 
         onPayColumnChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/payment", "column");
+            this._updateBookingChartType("payment", "column");
         },
 
         onPayBarChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/payment", "bar");
+            this._updateBookingChartType("payment", "bar");
         },
 
         onPayLineChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/payment", "line");
+            this._updateBookingChartType("payment", "line");
         },
 
         onPayPieChart: function () {
-            this.getView().getModel("chartTypeModel").setProperty("/payment", "pie");
+            this._updateBookingChartType("payment", "pie");
         },
 
         _loadCustomers: function () {

@@ -277,13 +277,18 @@
                                                 height="400px"
                                                 vizType="{chartTypeModel>/payment}"
                                                 uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { dataLabel: { visible: true } },
+                                                vizProperties="{= {
+                                                    title: { visible: false },
+                                                    plotArea: {
+                                                        colorPalette: %{chartColorModel>/payment/palette},
+                                                        dataPointStyle: { rules: %{chartColorModel>/payment/rules} },
+                                                        marker: { visible: %{chartTypeModel>/payment} === 'line' },
+                                                        dataLabel: { visible: true }
+                                                    },
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'PaymentType' } }
-                                                }" selectData="onBookingChartSelect"
-                                                
+                                                } }"
+                                                selectData="onBookingChartSelect"
                                             />
                                         </com:content>
                                     </com:ChartContainerContent>
@@ -336,13 +341,18 @@
                                                 height="400px"
                                                 vizType="{chartTypeModel>/daily}"
                                                 uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { dataLabel: { visible: true } },
+                                                vizProperties="{= {
+                                                    title: { visible: false },
+                                                    plotArea: {
+                                                        colorPalette: %{chartColorModel>/daily/palette},
+                                                        dataPointStyle: { rules: %{chartColorModel>/daily/rules} },
+                                                        marker: { visible: %{chartTypeModel>/daily} === 'line' },
+                                                        dataLabel: { visible: true }
+                                                    },
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'Day' } }
-                                                }" selectData="onBookingChartSelect"
-                                                
+                                                } }"
+                                                selectData="onBookingChartSelect"
                                             />
                                         </com:content>
                                     </com:ChartContainerContent>
@@ -394,13 +404,18 @@
                                                 height="400px"
                                                 vizType="{chartTypeModel>/status}"
                                                 uiConfig="{applicationSet:'fiori'}"
-                                                vizProperties="{
-                                                title: {visible: false},
-                                                    plotArea: { dataLabel: { visible: true } },
+                                                vizProperties="{= {
+                                                    title: { visible: false },
+                                                    plotArea: {
+                                                        colorPalette: %{chartColorModel>/status/palette},
+                                                        dataPointStyle: { rules: %{chartColorModel>/status/rules} },
+                                                        marker: { visible: %{chartTypeModel>/status} === 'line' },
+                                                        dataLabel: { visible: true }
+                                                    },
                                                     valueAxis: { title: { text: 'Number of Bookings' } },
                                                     categoryAxis: { title: { text: 'Status' } }
-                                                }"
-                                                 selectData="onBookingChartSelect"
+                                                } }"
+                                                selectData="onBookingChartSelect"
                                             />
                                         </com:content>
                                     </com:ChartContainerContent>
@@ -488,11 +503,14 @@
                                 width="100%"
                                 vizType="{chartTypeModel>/monthly}"
                                 uiConfig="{applicationSet:'fiori'}"
-                                vizProperties="{
+                                vizProperties="{= {
                                     title: {
                                         visible: false
                                     },
                                     plotArea: {
+                                        colorPalette: %{chartColorModel>/monthly/palette},
+                                        dataPointStyle: { rules: %{chartColorModel>/monthly/rules} },
+                                        marker: { visible: %{chartTypeModel>/monthly} === 'line' },
                                         dataLabel: {
                                             visible: true
                                         }
@@ -507,7 +525,7 @@
                                             text: 'Month'
                                         }
                                     }
-                                }"
+                                } }"
                                 selectData="onBookingChartSelect"
                             />
                         </com:content>
