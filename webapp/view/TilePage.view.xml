@@ -241,7 +241,7 @@
 					</GenericTile>
 					<GenericTile
                     id="id3roomTile"
-                    visible="{= ${TileVisibility>/ManageCustomer}!== 0?true:false }"
+                    visible="{= ${TileVisibility>/RoomBooking}!== 0?true:false }"
                     class="sapUiTinyMargin glassTile"
                     header="{i18n>manageCustomerDetails}"
                     press="TileV_onpressInbox"

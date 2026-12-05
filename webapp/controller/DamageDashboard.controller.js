@@ -89,6 +89,10 @@ sap.ui.define([
 
         _onRouteMatched: async function (oEvent) {
             const sRoute = oEvent.getParameter("name");
+
+            this._fromRoute = oEvent.getParameter("arguments").from;
+
+
             const bReturningFromDetails = this._bDashboardDetailsActive;
             this._bDashboardDetailsActive = sRoute === "RouteDamageDetails" && this._bDashboardActive;
             this._bDashboardActive = sRoute === "RouteDamageDashboard";
@@ -599,8 +603,15 @@ sap.ui.define([
         },
 
         onNavBack: function () {
+            if(this._fromRoute==="Damage"){
+            var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.navTo("RouteDamage",{
+                sPath:"TilePage"
+            });
+            }else{
             var oRouter = this.getOwnerComponent().getRouter();
             oRouter.navTo("TilePage");
+            }
         },
     })
 })

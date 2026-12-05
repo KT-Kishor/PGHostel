@@ -1948,7 +1948,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
         var oCompanyData = this.getView().getModel("CompanyDetailsModel").getData();
 
         var fBasePrice = Number(oPackage.FinalPrice) || 0;
-        var fGSTAmount = Number((fBasePrice * oCompanyData.GSTPercentage / 100).toFixed(2));
+        var fGSTAmount = Number((fBasePrice * oCompanyData[0].GSTPercentage / 100).toFixed(2));
         var fNewPrice = Number((fBasePrice + fGSTAmount).toFixed(2));
         this.UnusedValue = Number(oUpgrade.UnusedValue) || 0;
 
@@ -2105,7 +2105,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             contentRight: [
                 new sap.m.ObjectStatus({
                     text: bIsFreeTrial ? "Trial Available" : "Paid Upgrade",
-                    state: bIsFreeTrial ? sap.ui.core.ValueState.Success : sap.ui.core.ValueState.Information
+                    state: bIsFreeTrial ? sap.ui.core.ValueState.Success : sap.ui.core.ValueState.Success
                 }).addStyleClass("trialBadgeGreen")
             ]
         }).addStyleClass("subTealHeader");
@@ -2699,31 +2699,47 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
         /* ===================== COMPARE FEATURE ===================== */
 
         /* TOGGLE ADD/REMOVE PACKAGE TO COMPARE LIST */
-        onAddToCompare: function (oEvent) {
-            let oContext = oEvent.getSource().getBindingContext("packageModel");
-            let oPackage = oContext.getObject();
-            let sTier = this._normalizePackageTier(oPackage.PackageName);
+      onAddToCompare: function (oEvent) {
 
-            let oCompareModel = this.getView().getModel("compareModel");
-            let aItems = oCompareModel.getProperty("/items");
+    let oContext = oEvent.getSource().getBindingContext("packageModel");
+    let oPackage = oContext.getObject();
 
-            let iIndex = aItems.findIndex(function (o) { return o.PackageID === oPackage.PackageID; });
+    let sTier = this._normalizePackageTier(oPackage.PreferredPackage);
 
-            if (iIndex > -1) {
-                aItems.splice(iIndex, 1);
-                oCompareModel.setProperty("/selectedTiers/" + sTier, false);
-            } else {
-                if (aItems.length >= 4) {
-                    MessageToast.show("You can compare up to 4 packages only.");
-                    return;
-                }
-                aItems.push({ PackageID: oPackage.PackageID, PackageName: oPackage.PackageName, Tier: sTier });
-                oCompareModel.setProperty("/selectedTiers/" + sTier, true);
-            }
+    let oCompareModel = this.getView().getModel("compareModel");
 
-            oCompareModel.setProperty("/items", aItems);
-            oCompareModel.setProperty("/count", aItems.length);
-        },
+    let aItems = oCompareModel.getProperty("/items") || [];
+
+    let iIndex = aItems.findIndex(function (o) {
+        return String(o.PackageID) === String(oPackage.PackageID);
+    });
+
+    if (iIndex > -1) {
+
+        // Remove package
+        aItems.splice(iIndex, 1);
+
+        oCompareModel.setProperty("/selectedTiers/" + sTier, false);
+
+    } else {
+
+        // Add package dynamically
+        aItems.push({
+            PackageID: oPackage.PackageID,
+            PackageName: oPackage.PackageName,
+            Tier: sTier
+        });
+
+        oCompareModel.setProperty("/selectedTiers/" + sTier, true);
+    }
+
+    // Update model
+    oCompareModel.setProperty("/items", aItems);
+    oCompareModel.setProperty("/count", aItems.length);
+
+    // Refresh button text
+    oCompareModel.refresh(true);
+},
 
         /* FORMATTER: button label reflects whether this package is already in the compare list */
         getCompareButtonText: function (sPackageID, aItems) {
@@ -2736,107 +2752,373 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
             this.oCompareDialog.close();
         },
 
-        onOpenCompareDialog: async function () {
-            try {
-                this._showBusy();
+    
 
-                let oCompareModel = this.getView().getModel("compareModel");
-                let aSelectedItems = oCompareModel.getProperty("/items");
+       
 
-                let oPackageModel = this.getView().getModel("packageModel");
-                let aAllPackages = oPackageModel.getData() || [];
+getCompareButtonText: function (sPackageID, aItems) {
+    aItems = aItems || [];
 
-                if (!aSelectedItems.length) {
-                    MessageToast.show("Please select at least one package to compare.");
-                    return;
-                }
+    let bFound = aItems.some(function (o) {
+        return o.PackageID === sPackageID;
+    });
 
-                const oData = await this.ajaxReadWithJQuery("Package_Feature_Comparison");
-                let aFeatures = oData?.data || [];
+    return bFound ? "Remove Compare" : "Add to Compare";
+},
 
-                let aRows = aFeatures.map(function (oFeature) {
-                    return {
-                        Application: oFeature.Application,
-                        Basic: oFeature.Basic,
-                        Silver: oFeature.Silver,
-                        Gold: oFeature.Gold,
-                        Platinum: oFeature.Platinum
-                    };
-                });
+onCloseCompareDialog: function () {
+    if (this.oCompareDialog) {
+        this.oCompareDialog.close();
+    }
+},
 
-                // BUILD FULL LIST WITH Checked FLAG DERIVED FROM compareModel/items
-                let aAllForDialog = aAllPackages.map(function (oPkg) {
-                    let bChecked = aSelectedItems.some(function (o) { return o.PackageID === oPkg.PackageID; });
-                    return {
-                        PackageID: oPkg.PackageID,
-                        PackageName: oPkg.PackageName,
-                        Tier: this._normalizePackageTier(oPkg.PackageName),
-                        Checked: bChecked
-                    };
-                }.bind(this));
+onOpenCompareDialog: async function () {
+    try {
 
-                this.getView().setModel(new JSONModel({
-                    rows: aRows,
-                    allPackages: aAllForDialog,
-                    selectedTiers: oCompareModel.getProperty("/selectedTiers")
-                }), "comparisonModel");
+        let oCompareModel = this.getView().getModel("compareModel");
+        let aSelectedItems = oCompareModel.getProperty("/items") || [];
 
-                if (!this.oCompareDialog) {
-                    this.oCompareDialog = await Fragment.load({
-                        id: this.getView().getId(),
-                        name: "sap.ui.com.project1.fragment.CompareDialog",
-                        controller: this
-                    });
-                    this.getView().addDependent(this.oCompareDialog);
-                }
-                this.oCompareDialog.open();
+        let oPackageModel = this.getView().getModel("packageModel");
+        let aAllPackages = oPackageModel.getData() || [];
 
-            } catch (err) {
-                MessageToast.show(err.message || err.responseText || "Failed to load comparison");
-            } finally {
-                this._hideBusy();
-            }
-        },
-
-        /* CHECKBOX TOGGLE — keeps compareModel, comparisonModel, and the floating button count in sync */
-        onToggleComparePackage: function (oEvent) {
-            let bChecked = oEvent.getParameter("selected");
-            let oContext = oEvent.getSource().getBindingContext("comparisonModel");
-            let oPkg = oContext.getObject();
-
-            let oComparisonModel = this.getView().getModel("comparisonModel");
-            oComparisonModel.setProperty(oContext.getPath() + "/Checked", bChecked);
-
-            let oCompareModel = this.getView().getModel("compareModel");
-            let aItems = oCompareModel.getProperty("/items");
-            let iIndex = aItems.findIndex(function (o) { return o.PackageID === oPkg.PackageID; });
-
-            if (bChecked) {
-                if (iIndex === -1) {
-                    if (aItems.length >= 4) {
-                        MessageToast.show("You can compare up to 4 packages only.");
-                        oComparisonModel.setProperty(oContext.getPath() + "/Checked", false);
-                        return;
-                    }
-                    aItems.push({ PackageID: oPkg.PackageID, PackageName: oPkg.PackageName, Tier: oPkg.Tier });
-                    oCompareModel.setProperty("/selectedTiers/" + oPkg.Tier, true);
-                }
-            } else {
-                if (iIndex > -1) {
-                    aItems.splice(iIndex, 1);
-                    oCompareModel.setProperty("/selectedTiers/" + oPkg.Tier, false);
-                }
-            }
-
-            oCompareModel.setProperty("/items", aItems);
-            oCompareModel.setProperty("/count", aItems.length);
-
-            oComparisonModel.setProperty("/selectedTiers", oCompareModel.getProperty("/selectedTiers"));
-
-            if (!aItems.length) {
-                this.oCompareDialog.close();
-            }
+        if (!aSelectedItems.length) {
+            MessageToast.show("Please select at least one package to compare.");
+            return;
         }
+
+        // Fetch comparison features only once
+        if (!this._aComparisonFeatures) {
+        this._showBusy();
+
+            const oData = await this.ajaxReadWithJQuery(
+                "Package_Feature_Comparison"
+            );
+
+            this._aComparisonFeatures = oData?.data || [];
+                    this._hideBusy();
+
+        }
+
+        this._aAllPackages = aAllPackages;
+
+        // Prepare selected package details
+        let aSelectedPackages = aSelectedItems.map(function (oSelected) {
+
+            let oPkg = aAllPackages.find(function (o) {
+                return o.PackageID === oSelected.PackageID;
+            });
+
+            return {
+                PackageID: oSelected.PackageID,
+                PackageName: oPkg?.PackageName || oSelected.PackageName,
+                Tier: this._normalizePackageTier(
+                    oPkg?.PreferredPackage || oSelected.PreferredPackage
+                )
+            };
+
+        }.bind(this));
+
+        // Prepare dynamic columns
+        let aColumns = [
+            {
+                key: "Application",
+                label: "Feature"
+            }
+        ];
+
+        aSelectedPackages.forEach(function (oPkg, index) {
+            aColumns.push({
+                key: "Package" + (index + 1),
+                label: oPkg.PackageName
+            });
+        });
+
+        // Prepare dynamic rows
+        let aRows = this._aComparisonFeatures.map(function (oFeature) {
+
+            let oRow = {
+                Application: oFeature.Application
+            };
+
+            aSelectedPackages.forEach(function (oPkg, index) {
+
+                let bEnabled = Number(oFeature[oPkg.Tier]) === 1;
+
+                oRow["Package" + (index + 1)] = {
+                    src: bEnabled
+                        ? "sap-icon://accept"
+                        : "sap-icon://decline",
+
+                    color: bEnabled ? "Positive" : "Negative"
+                };
+
+            });
+
+            return oRow;
+        });
+
+        // Prepare all packages with checkbox status
+        let aAllForDialog = aAllPackages.map(function (oPkg) {
+
+            let bChecked = aSelectedItems.some(function (o) {
+                return o.PackageID === oPkg.PackageID;
+            });
+
+            return {
+                PackageID: oPkg.PackageID,
+                PackageName: oPkg.PackageName,
+                Tier: this._normalizePackageTier(oPkg.PreferredPackage),
+                Checked: bChecked
+            };
+
+        }.bind(this));
+
+        // Set model
+        let oComparisonModel = new JSONModel({
+            rows: aRows,
+            columns: aColumns,
+            allPackages: aAllForDialog
+        });
+
+        this.getView().setModel(
+            oComparisonModel,
+            "comparisonModel"
+        );
+
+        // Load fragment
+        if (!this.oCompareDialog) {
+
+            this.oCompareDialog = await Fragment.load({
+                id: this.getView().getId(),
+                name: "sap.ui.com.project1.fragment.CompareDialog",
+                controller: this
+            });
+
+            this.getView().addDependent(this.oCompareDialog);
+        }
+
+        // Rebuild dynamic table
+        this._buildComparisonTable();
+
+        this.oCompareDialog.open();
+
+    } catch (err) {
+
+        MessageToast.show(
+            err.message ||
+            err.responseText ||
+            "Failed to load comparison"
+        );
+
+    } finally {
+        this._hideBusy();
+    }
+},
+
+// Build dynamic columns and cells
+_buildComparisonTable: function () {
+
+    let oTable = this.byId("comparisonTable");
+
+    if (!oTable) {
+        return;
+    }
+
+    let oModel = this.getView().getModel("comparisonModel");
+
+    let aColumns = oModel.getProperty("/columns") || [];
+    let aRows = oModel.getProperty("/rows") || [];
+
+    // Remove old columns
+    oTable.removeAllColumns();
+
+    // Create columns dynamically
+    aColumns.forEach(function (oColumn) {
+
+        oTable.addColumn(
+            new sap.m.Column({
+                width: oColumn.key === "Application" ? "15rem" : "12rem",
+                header: new sap.m.Text({
+                    text: oColumn.label
+                })
+            })
+        );
+
+    });
+
+    // Remove old items
+    oTable.removeAllItems();
+
+    // Create rows dynamically
+    aRows.forEach(function (oRow) {
+
+        let aCells = [];
+
+        // Application name
+        aCells.push(
+            new sap.m.Text({
+                text: oRow.Application
+            })
+        );
+
+        // Package icons
+        aColumns.slice(1).forEach(function (oColumn) {
+
+            let oIconData = oRow[oColumn.key];
+
+            aCells.push(
+                new sap.ui.core.Icon({
+                    src: oIconData?.src || "sap-icon://decline",
+                    color: oIconData?.color || "Negative",
+                    size: "1.2rem",
+                    decorative: false,
+                    tooltip: oIconData?.src === "sap-icon://accept"
+                        ? "Available"
+                        : "Not Available"
+                })
+            );
+
+        });
+
+        oTable.addItem(
+            new sap.m.ColumnListItem({
+                cells: aCells
+            })
+        );
+
+    });
+},
+
+// Checkbox selection
+onToggleComparePackage: function (oEvent) {
+
+    let oCheckBox = oEvent.getSource();
+    let oContext = oCheckBox.getBindingContext("comparisonModel");
+
+    let oPackage = oContext.getObject();
+
+    let oCompareModel = this.getView().getModel("compareModel");
+
+    let aSelectedItems = oCompareModel.getProperty("/items") || [];
+
+    if (oCheckBox.getSelected()) {
+
+        let bAlreadyExists = aSelectedItems.some(function (o) {
+            return o.PackageID === oPackage.PackageID;
+        });
+
+        if (!bAlreadyExists) {
+
+            let oOriginalPackage = this._aAllPackages.find(function (o) {
+                return o.PackageID === oPackage.PackageID;
+            });
+
+            aSelectedItems.push(oOriginalPackage);
+        }
+
+    } else {
+
+        aSelectedItems = aSelectedItems.filter(function (o) {
+            return o.PackageID !== oPackage.PackageID;
+        });
+    }
+
+    // Update compare model
+    oCompareModel.setProperty("/items", aSelectedItems);
+
+    // Update checkbox status
+    let aAllPackages = this.getView()
+        .getModel("comparisonModel")
+        .getProperty("/allPackages");
+
+    aAllPackages.forEach(function (o) {
+        o.Checked = aSelectedItems.some(function (s) {
+            return s.PackageID === o.PackageID;
+        });
+    });
+
+    let oComparisonModel = this.getView().getModel("comparisonModel");
+
+    oComparisonModel.setProperty("/allPackages", aAllPackages);
+
+    // Rebuild comparison
+    this._refreshComparison();
+},
+
+_refreshComparison: function () {
+
+    let oCompareModel = this.getView().getModel("compareModel");
+
+    let aSelectedItems = oCompareModel.getProperty("/items") || [];
+
+    if (!aSelectedItems.length) {
+        MessageToast.show("Please select at least one package.");
+        this.oCompareDialog.close();
+        return;
+    }
+
+    let aSelectedPackages = aSelectedItems.map(function (oSelected) {
+
+        let oPkg = this._aAllPackages.find(function (o) {
+            return o.PackageID === oSelected.PackageID;
+        });
+
+        return {
+            PackageID: oSelected.PackageID,
+            PackageName: oPkg?.PackageName || oSelected.PackageName,
+            Tier: this._normalizePackageTier(
+                oPkg?.PreferredPackage || oSelected.PreferredPackage
+            )
+        };
+
+    }.bind(this));
+
+    let aColumns = [{
+        key: "Application",
+        label: "Feature"
+    }];
+
+    aSelectedPackages.forEach(function (oPkg, index) {
+
+        aColumns.push({
+            key: "Package" + (index + 1),
+            label: oPkg.PackageName
+        });
+
+    });
+
+    let aRows = this._aComparisonFeatures.map(function (oFeature) {
+
+        let oRow = {
+            Application: oFeature.Application
+        };
+
+        aSelectedPackages.forEach(function (oPkg, index) {
+
+            let bEnabled = Number(oFeature[oPkg.Tier]) === 1;
+
+            oRow["Package" + (index + 1)] = {
+                src: bEnabled
+                    ? "sap-icon://accept"
+                    : "sap-icon://decline",
+
+                color: bEnabled ? "Positive" : "Negative"
+            };
+
+        });
+
+        return oRow;
+
+    });
+
+    let oComparisonModel = this.getView().getModel("comparisonModel");
+
+    oComparisonModel.setProperty("/columns", aColumns);
+    oComparisonModel.setProperty("/rows", aRows);
+
+    this._buildComparisonTable();
+},
+
 
     });
 });

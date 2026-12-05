@@ -197,7 +197,7 @@ sap.ui.define([
                 this._branchMap[b.BranchID] = b.Name;
             });
         },
-        _onObjectMatched: async function () {
+        _onObjectMatched: async function (oEvent) {
             this.getBusyDialog();
             var LoginFunction = await this.commonLoginFunction("PaymentDashboard");
             if (!LoginFunction) return;
@@ -209,6 +209,7 @@ sap.ui.define([
             } else {
                 this._oLoggedInUser = {};
             }
+            this._fromRoute = oEvent.getParameter("arguments").from;
 
             await this._loadBranchCode();
             this._buildBranchMap();
@@ -328,15 +329,15 @@ sap.ui.define([
         },
 
         onNavBack: function () {
-            // var oHistory = sap.ui.core.routing.History.getInstance();
-            // var sPreviousHash = oHistory.getPreviousHash();
-            // if (sPreviousHash !== undefined) {
-            //     window.history.go(-1);
-            // } else {
+            if(this._fromRoute==="TilePage"){
                 var oRouter = this.getOwnerComponent().getRouter();
-                oRouter.navTo("TilePage", {}, true);
-            // },
-            // this.getView().getModel("CouponModel").setData({});
+                     oRouter.navTo("TilePage", {}, true);
+            }else{
+               var oRouter = this.getOwnerComponent().getRouter();
+               oRouter.navTo("RouteManageInvoice",{
+                sPath:"TilePage"
+                      });
+                 }
         },
         onHome: function () {
             this.CommonLogoutFunction();

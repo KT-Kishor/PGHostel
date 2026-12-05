@@ -76,7 +76,7 @@ sap.ui.define([
             this.getOwnerComponent().getRouter().getRoute("RouteDashboard").attachMatched(this._onRouteMatched, this);
         },
 
-        _onRouteMatched: async function () {
+        _onRouteMatched: async function (oEvent) {
             this.getBusyDialog();
             try {
                 this.commonLoginFunction();
@@ -86,6 +86,8 @@ sap.ui.define([
                 const oToday = new Date();
             const iYear1 = oToday.getFullYear();
             const iMonth1 = oToday.getMonth();
+            this._fromRoute = oEvent.getParameter("arguments").from;
+
 
             oRange.setDateValue(new Date(iYear1, iMonth1, 1));
             oRange.setSecondDateValue(new Date(iYear1, iMonth1 + 1, 0));
@@ -481,8 +483,15 @@ onCloseMemberSelectionDialog: function () {
         },
 
         onNavBack: function () {
+            if(this._fromRoute==="Bookings"){
+             var oRouter = this.getOwnerComponent().getRouter();
+             oRouter.navTo("RouteAdmin",{
+                sPath:"TilePage"
+            });
+            }else{
             var oRouter = this.getOwnerComponent().getRouter();
             oRouter.navTo("TilePage", {}, true);
+            }
         },
 
         _bindBookingChart: function (sChart) {

@@ -196,7 +196,12 @@ sap.ui.define(
                     console.error("Error while loading branch data:", err);
                 }
             },
-
+CI_onPressDashboard: function () {
+            var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.navTo("RouteHostelDashboard",{
+                from: "ManageInvoice"
+            });
+},
             ManageInvoice_onSearch: async function () {
                 var oView = this.getView();
                 const oExistingModel = this.getOwnerComponent().getModel("LoginModel").getData();

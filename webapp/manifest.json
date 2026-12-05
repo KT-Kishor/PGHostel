@@ -406,14 +406,14 @@
         },
         {
           "name": "RouteDashboard",
-          "pattern": "Dashboard",
+          "pattern": "Dashboard/{from}",
           "target": [
             "TargetDashboard"
           ]
         },
         {
           "name": "RouteHostelDashboard",
-          "pattern": "PaymentDashboard",
+          "pattern": "PaymentDashboard/{from}",
           "target": [
             "TargetHostelDashboard"
           ]
@@ -474,7 +474,7 @@
         },
         {
           "name": "RouteDamageDashboard",
-          "pattern": "DamageDashboard",
+          "pattern": "DamageDashboard/{from}",
           "target": [
             "targetDamageDashboard"
           ]

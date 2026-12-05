@@ -87,7 +87,8 @@ sap.ui.define([
             "Booking Dashboard": "ManageBookingDashboard",
             "Payment Dashboard": "ManagePaymentDashboard",
             "Complain Dashboard": "ManageComplaintDashboard",
-            "Damage Dashboard": "DamageDashboard"
+            "Damage Dashboard": "DamageDashboard",
+            "RoomBooking":"RoomBooking"
         },
 
         // Converts "Basic Package" -> "Basic", "Silver Package" -> "Silver", etc.
@@ -310,12 +311,16 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
 
         TileV_onpressdashboard: function () {
             var oRouter = this.getOwnerComponent().getRouter();
-            oRouter.navTo("RouteDashboard");
+            oRouter.navTo("RouteDashboard",{
+                from:"Tilepage"
+            });
         },
 
         TileV_onpresshosteldashboard: function () {
             var oRouter = this.getOwnerComponent().getRouter();
-            oRouter.navTo("RouteHostelDashboard");
+            oRouter.navTo("RouteHostelDashboard",{
+                from: "TilePage"
+            });
         },
 
         TileV_onpresscustomerreview: function () {
@@ -355,7 +360,9 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
 
         TileV_onpressdamagedashboard: function () {
             var oRouter = this.getOwnerComponent().getRouter();
-            oRouter.navTo("RouteDamageDashboard");
+            oRouter.navTo("RouteDamageDashboard",{
+                from:"TilePage"
+            });
         },
           TileV_onpressSupportVendor: function () {
             var oRouter = this.getOwnerComponent().getRouter();

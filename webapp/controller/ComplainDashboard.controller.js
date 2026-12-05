@@ -80,7 +80,7 @@ sap.ui.define([
         onNavBack: function () {
             if (this.sPath === "Complaindetails") {
                 var oRouter = this.getOwnerComponent().getRouter();
-                oRouter.navTo("RouteComplaintDetails");
+                oRouter.navTo("RouteComplaintDetails",{sPath:"TilePage"});
             } else {
                 var oRouter = this.getOwnerComponent().getRouter();
                 oRouter.navTo("TilePage", {}, true);

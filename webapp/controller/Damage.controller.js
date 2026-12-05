@@ -544,6 +544,10 @@ sap.ui.define([
                 this.closeBusyDialog()
             });
         },
+        CD_Dashboard:function(){
+         var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.navTo("RouteDamageDashboard", { from:"Damage"});
+        },
         DM_onPressEditDetails: function (oEvent) {
             var oSelected = oEvent.getSource().getBindingContext("Damage").getObject();
             var oRouter = this.getOwnerComponent().getRouter();

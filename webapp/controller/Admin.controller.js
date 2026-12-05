@@ -379,6 +379,12 @@ this.getView().getModel("BedModel").setData(uniqueData);
                 this.closeBusyDialog()
             }
         },
+        CD_Dashboard:function(){
+        var oRouter = this.getOwnerComponent().getRouter();
+            oRouter.navTo("RouteDashboard",{
+                from:"Bookings"
+            });
+        },
 
         _addNoDataToComboBoxes: function () {
             const comboBoxes = [
