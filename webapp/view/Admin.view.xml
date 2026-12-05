@@ -163,7 +163,7 @@
 
                 <fb:filterGroupItems>
 					<fb:FilterGroupItem
-                        name="Date"
+                        name="Booking Date"
                         label="{i18n>bookingDate}"
                         groupName="Group"
                         visibleInFilterBar="true"

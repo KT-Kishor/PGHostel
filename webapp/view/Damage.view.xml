@@ -127,7 +127,7 @@
                 mode="SingleSelectLeft"
                 width="auto"
                 busyIndicatorDelay="0"
-				items="{path:'Damage>/', sorter: {path:'BranchName',descending: false,group: true},groupHeaderFactory: '.getGroupHeader'}">
+				items="{path:'Damage>/', sorter: [{path:'BranchName', descending: false, group: true}, {path:'InvoiceDate', descending: true}], groupHeaderFactory: '.getGroupHeader'}">
 				<headerToolbar>
 					<OverflowToolbar>
 						<Title text="{i18n>damagelist} ({= ${Damage>/}.length})"/>
