@@ -73,9 +73,13 @@ sap.ui.define([
         _onRouteMatched: async function() {
             try {
                 this.getBusyDialog()
+              
                 var LoginFUnction = await this.commonLoginFunction("ManageBranch");
                 if (!LoginFUnction) return;
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
+                 var oModel = this.getOwnerComponent().getModel("LoginModel");
+
+                 this.getView().setModel(oModel, "LoginModel");
                 this.getView().setModel(new sap.ui.model.json.JSONModel({
                     Attachment: "",
                     AttachmentType: "",
@@ -84,9 +88,27 @@ sap.ui.define([
                 this.getView().setModel(new sap.ui.model.json.JSONModel({
                     imageTokens: []
                 }), "tokenImageModel");
+                this.oSelectedData = null;
                 this.onClearAndSearch("MD_id_Filterbar");
                 await this.Customerdata()
                 await this.Onsearch();
+                     var filters={
+                    	Status:"Active",
+                        Type:"Vendor"
+                         }
+                     
+        var LoginData = await this.ajaxReadWithJQuery("HM_LoginReadCall", filters);
+
+var aUniqueData = [
+    ...new Map(
+        LoginData.data.map(item => [item.UserName, item])
+    ).values()
+];
+
+this.getView().setModel(
+    new sap.ui.model.json.JSONModel(aUniqueData),
+    "vendorBranchs"
+);
             } catch (err) {
                 sap.m.MessageToast.show(err.message || err.responseText);
             } finally {
@@ -637,6 +659,22 @@ _setDefaultCountryIndiaBranch: function() {
         oMDModel.setProperty("/TopBranch", "");
     }
 },
+onusernameChange: function (oEvent) {
+    utils._LCstrictValidationComboBox(oEvent.getSource(), "ID");
+
+    var oComboBox = oEvent.getSource();
+
+    var oSelectedItem = oComboBox.getSelectedItem();
+
+    if (oSelectedItem) {
+        this.oSelectedData = oSelectedItem
+            .getBindingContext("vendorBranchs")
+            .getObject();
+            }
+            this.getView().getModel("MDmodel").setProperty("/stdCode", this.oSelectedData?.STDCode || "");
+            this.getView().getModel("MDmodel").setProperty("/Contact", this.oSelectedData?.MobileNo || "");
+
+},
 
         MD_onSaveButtonPress: async function() {
             var oView = this.getView();
@@ -645,22 +683,31 @@ _setDefaultCountryIndiaBranch: function() {
             var oFacilitiesModel = oView.getModel("MDmodel");
             var Payload = oFacilitiesModel.getData();
 
-            var isMandatoryValid = (
-                utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_idBName")), "ID") &&
-                utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("BD_id_Type")), "ID") &&
-                utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_idAddress")), "ID") &&
-                utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_idLandmark")), "ID") &&
-                this._LCvalidateGeoLocation(sap.ui.getCore().byId(oView.createId("BD_idGeoLocation")), "ID") &&
-                utils._LCvalidatePinCode(sap.ui.getCore().byId(oView.createId("BD_idPin")), "ID") &&
-                utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("MC_id_Country")), "ID") &&
-                utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("MC_id_State")), "ID") &&
-                utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("MC_id_City")), "ID") &&
-                utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("MC_id_codeModel")), "ID") &&
-                utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_id_CheckInTime")), "ID") &&
-                utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_id_CheckOutTime")), "ID") &&
-                utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("Bd_id_DepositCurrency")), "ID") &&
-                this._validateTopBranch(sap.ui.getCore().byId(oView.createId("Bd_id_TopBranches")))
-            );
+        var isSuperAdmin =
+    this.getOwnerComponent().getModel("LoginModel").getData().Role === "SuperAdmin";
+
+var isMandatoryValid = (
+    (!isSuperAdmin ||
+        utils._LCstrictValidationComboBox(
+            sap.ui.getCore().byId(oView.createId("BD_id_Vendors")), "ID"
+        )
+    ) &&
+
+    utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_idBName")), "ID") &&
+    utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("BD_id_Type")), "ID") &&
+    utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_idAddress")), "ID") &&
+    utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_idLandmark")), "ID") &&
+    this._LCvalidateGeoLocation(sap.ui.getCore().byId(oView.createId("BD_idGeoLocation")), "ID") &&
+    utils._LCvalidatePinCode(sap.ui.getCore().byId(oView.createId("BD_idPin")), "ID") &&
+    utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("MC_id_Country")), "ID") &&
+    utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("MC_id_State")), "ID") &&
+    utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("MC_id_City")), "ID") &&
+    utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("MC_id_codeModel")), "ID") &&
+    utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_id_CheckInTime")), "ID") &&
+    utils._LCvalidateMandatoryField(sap.ui.getCore().byId(oView.createId("BD_id_CheckOutTime")), "ID") &&
+    utils._LCstrictValidationComboBox(sap.ui.getCore().byId(oView.createId("Bd_id_DepositCurrency")), "ID") &&
+    this._validateTopBranch(sap.ui.getCore().byId(oView.createId("Bd_id_TopBranches")))
+);
 
             if (!isMandatoryValid) {
                 sap.m.MessageToast.show(this.i18nModel.getText("mandetoryFields"));
@@ -784,7 +831,7 @@ _setDefaultCountryIndiaBranch: function() {
             var oData = {
                 Name: Payload.Name,
                 UserID: this.getOwnerComponent().getModel("LoginModel").getData().EmployeeID,
-                EmailID: this.getOwnerComponent().getModel("LoginModel").getData().EmailID,
+                EmailID: this.oSelectedData ? this.oSelectedData.EmailID : this.getOwnerComponent().getModel("LoginModel").getData().EmailID,
                 LandMark: Payload.LandMark,
                 PropertyType: Payload.PropertyType,
                 Address: Payload.Address,

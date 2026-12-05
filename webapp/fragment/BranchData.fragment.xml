@@ -25,6 +25,25 @@
             columnsM="2"
         >
 			<f:content>
+            	<Label
+                    text="Vendor"
+                    required="true"
+                />
+				<ComboBox
+                    id="BD_id_Vendors"
+                    required="true"
+                    placeholder="Select Vendor"
+                    valueStateText="Select Vendor"
+                    value="{MDmodel>/UserName}"
+                    items="{vendorBranchs>/}"
+                    change="onusernameChange"
+                    visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"
+                >
+					<core:Item
+                        key="{vendorBranchs>UserName}"
+                        text="{vendorBranchs>UserName}"
+                    />
+				</ComboBox>
 				<Label
                     text="{i18n>branchName}"
                     required="true"
