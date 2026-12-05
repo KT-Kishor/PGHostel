@@ -239,15 +239,51 @@ _getPackages: async function () {
 
         var aPackages = oPkgResponse?.data || [];
         var aMySubs = oSubResponse?.data || [];
-        this.SubScriptiondata = oSubResponse?.data || [];
 
-        // Check whether any subscription has Amount > 0
-        var bHasPaidSubscription = aMySubs.some(function (oSub) {
-            return Number(oSub.Amount) > 0 && String(oSub.SubscriptionStatus || "").toLowerCase() === "active";
-        });
+        this.SubScriptiondata = aMySubs;
+
+        // =====================================================
+        // TODAY'S DATE
+        // =====================================================
 
         var oToday = new Date();
         oToday.setHours(0, 0, 0, 0);
+
+        // Convert dates to local calendar-day timestamps
+        var fnGetDateOnly = function (vDate) {
+            if (!vDate) {
+                return null;
+            }
+
+            var oDate = new Date(vDate);
+
+            if (isNaN(oDate.getTime())) {
+                return null;
+            }
+
+            return Date.UTC(
+                oDate.getFullYear(),
+                oDate.getMonth(),
+                oDate.getDate()
+            );
+        };
+
+        var iTodayTimestamp = Date.UTC(
+            oToday.getFullYear(),
+            oToday.getMonth(),
+            oToday.getDate()
+        );
+
+        // =====================================================
+        // PAID SUBSCRIPTION CHECK
+        // =====================================================
+
+        var bHasPaidSubscription = aMySubs.some(function (oSub) {
+            return (
+                Number(oSub.Amount) > 0 &&
+                String(oSub.SubscriptionStatus || "").toLowerCase() === "active"
+            );
+        });
 
         // =====================================================
         // MAP SUBSCRIPTIONS AND CALCULATE USED TRIAL DAYS
@@ -261,29 +297,40 @@ _getPackages: async function () {
 
             var sPackageID = oSub.PackageID;
 
+            // -------------------------------------------------
             // Keep latest subscription record for each package
+            // -------------------------------------------------
+
             if (!oMySubMap[sPackageID]) {
+
                 oMySubMap[sPackageID] = oSub;
+
             } else {
-                var oExistingDate = new Date(
+
+                var iExistingTimestamp = fnGetDateOnly(
                     oMySubMap[sPackageID].CreatedAt ||
                     oMySubMap[sPackageID].StartDate
                 );
 
-                var oCurrentDate = new Date(
-                    oSub.CreatedAt || oSub.StartDate
+                var iCurrentTimestamp = fnGetDateOnly(
+                    oSub.CreatedAt ||
+                    oSub.StartDate
                 );
 
                 if (
-                    !isNaN(oCurrentDate.getTime()) &&
+                    iCurrentTimestamp !== null &&
                     (
-                        isNaN(oExistingDate.getTime()) ||
-                        oCurrentDate > oExistingDate
+                        iExistingTimestamp === null ||
+                        iCurrentTimestamp >= iExistingTimestamp
                     )
                 ) {
                     oMySubMap[sPackageID] = oSub;
                 }
             }
+
+            // -------------------------------------------------
+            // Check free-trial subscription
+            // -------------------------------------------------
 
             var bPaymentSuccessful =
                 String(oSub.PaymentStatus || "").toLowerCase() === "success";
@@ -291,60 +338,89 @@ _getPackages: async function () {
             var bSubscriptionActive =
                 String(oSub.SubscriptionStatus || "").toLowerCase() === "active";
 
-            if (bPaymentSuccessful || bSubscriptionActive) {
+            var bIsFreeTrial =
+                Number(oSub.Amount) === 0;
+
+            // Mark this package as already used only when
+            // its free-trial subscription was successful or active
+            if (
+                bIsFreeTrial &&
+                (bPaymentSuccessful || bSubscriptionActive)
+            ) {
                 oTrialUsedMap[sPackageID] = true;
             }
 
-            // Calculate consumed days for free trial subscriptions
-            var bIsFreeTrial =
-                Number(oSub.Amount) === 0 &&
-                bPaymentSuccessful &&
-                oSub.StartDate;
+            // -------------------------------------------------
+            // Calculate consumed free-trial days
+            // -------------------------------------------------
 
-            if (bIsFreeTrial) {
+            if (
+                bIsFreeTrial &&
+                (bPaymentSuccessful || bSubscriptionActive) &&
+                oSub.StartDate
+            ) {
 
-                var oStartDate = new Date(oSub.StartDate);
-                oStartDate.setHours(0, 0, 0, 0);
+                var iStartTimestamp = fnGetDateOnly(oSub.StartDate);
 
-                var oEndDate = oSub.EndDate
-                    ? new Date(oSub.EndDate)
-                    : new Date(oToday);
+                var iEndTimestamp = oSub.EndDate
+                    ? fnGetDateOnly(oSub.EndDate)
+                    : iTodayTimestamp;
 
-                oEndDate.setHours(0, 0, 0, 0);
+                if (
+                    iStartTimestamp !== null &&
+                    iEndTimestamp !== null
+                ) {
 
-                // Count only days actually consumed
-                var oCalculationEndDate =
-                    oEndDate < oToday ? oEndDate : oToday;
+                    // Count only up to today
+                    var iCalculationEndTimestamp = Math.min(
+                        iEndTimestamp,
+                        iTodayTimestamp
+                    );
 
-                var iElapsedDays = Math.floor(
-                    (oCalculationEndDate.getTime() -
-                        oStartDate.getTime()) /
-                    (1000 * 60 * 60 * 24)
-                );
+                    // Avoid counting future or invalid periods
+                    if (iCalculationEndTimestamp >= iStartTimestamp) {
 
-                if (!isNaN(iElapsedDays) && iElapsedDays > 0) {
-                    iUsedTrialDays += iElapsedDays;
+                        // Inclusive calculation:
+                        // Start date is counted as day 1
+                        var iConsumedDays = Math.floor(
+                            (iCalculationEndTimestamp - iStartTimestamp) /
+                            (1000 * 60 * 60 * 24)
+                        ) + 1;
+
+                        iUsedTrialDays += iConsumedDays;
+                    }
                 }
             }
         });
 
         // =====================================================
-        // TOTAL AVAILABLE TRIAL DAYS
+        // FIND HIGHEST AVAILABLE FREE-TRIAL DAYS
         // =====================================================
 
-        var iTotalTrialDays = aPackages.reduce(function (iTotal, oItem) {
+        // Example:
+        // Package A = 10 days
+        // Package B = 15 days
+        // Maximum available trial = 15 days
+        //
+        // Do not add package trial days together.
+
+        var iTotalTrialDays = aPackages.reduce(function (iMax, oItem) {
 
             if (
                 Number(oItem.IsFreeTrialAvailable) === 1 &&
                 Number(oItem.FreeTrialDays) > 0
             ) {
-                return iTotal + Number(oItem.FreeTrialDays);
+                return Math.max(
+                    iMax,
+                    Number(oItem.FreeTrialDays)
+                );
             }
 
-            return iTotal;
+            return iMax;
 
         }, 0);
 
+        // Remaining trial allowance
         var iRemainingTrialDays = Math.max(
             0,
             iTotalTrialDays - iUsedTrialDays
@@ -356,7 +432,10 @@ _getPackages: async function () {
 
         aPackages.forEach(function (oItem) {
 
+            // =================================================
             // FEATURES
+            // =================================================
+
             oItem.FeaturesArray =
                 (oItem.Features && typeof oItem.Features === "string")
                     ? oItem.Features.split(",")
@@ -409,7 +488,10 @@ _getPackages: async function () {
 
                     fFinalPrice =
                         fOriginalPrice -
-                        (fOriginalPrice * Number(oItem.DiscountValue) / 100);
+                        (
+                            fOriginalPrice *
+                            Number(oItem.DiscountValue) / 100
+                        );
 
                     sDiscountLabel =
                         Number(oItem.DiscountValue) + "% OFF";
@@ -417,16 +499,16 @@ _getPackages: async function () {
                 } else if (oItem.DiscountType === "Flat") {
 
                     fFinalPrice =
-                        fOriginalPrice - Number(oItem.DiscountValue);
+                        fOriginalPrice -
+                        Number(oItem.DiscountValue);
 
                     sDiscountLabel =
                         "₹" + Number(oItem.DiscountValue) + " OFF";
                 }
 
-                fFinalPrice =
-                    fFinalPrice < 0
-                        ? 0
-                        : Math.round(fFinalPrice * 100) / 100;
+                fFinalPrice = fFinalPrice < 0
+                    ? 0
+                    : Math.round(fFinalPrice * 100) / 100;
             }
 
             oItem.OriginalPrice = fOriginalPrice;
@@ -435,7 +517,7 @@ _getPackages: async function () {
             oItem.DiscountLabel = sDiscountLabel;
 
             // =================================================
-            // CUMULATIVE FREE TRIAL ELIGIBILITY
+            // CUMULATIVE FREE-TRIAL ELIGIBILITY
             // =================================================
 
             var bTrialConfigured =
@@ -445,17 +527,33 @@ _getPackages: async function () {
             var bTrialAlreadyUsed =
                 !!oTrialUsedMap[oItem.PackageID];
 
-            var iPackageTrialDays = Number(oItem.FreeTrialDays) || 0;
+            var iPackageTrialDays =
+                Number(oItem.FreeTrialDays) || 0;
 
             oItem.IsTrialActive = bTrialConfigured;
+            oItem.TrialUsed = bTrialAlreadyUsed;
 
-            // Show trial only when enough remaining days exist
+            // Show button when:
+            // 1. Package has free trial configured.
+            // 2. This package's trial has not been used.
+            // 3. Some trial days are still remaining.
+            //
+            // IMPORTANT:
+            // Do not compare remaining days >= package trial days.
+            // A 15-day package can be shown when only 5 days remain.
+
             oItem.CanStartFreeTrial =
                 bTrialConfigured &&
                 !bTrialAlreadyUsed &&
-                iRemainingTrialDays >= iPackageTrialDays;
+                iRemainingTrialDays > 0;
 
-            oItem.TrialUsed = bTrialAlreadyUsed;
+            // Actual trial days the user is allowed to receive
+            oItem.AvailableTrialDays = oItem.CanStartFreeTrial
+                ? Math.min(
+                    iPackageTrialDays,
+                    iRemainingTrialDays
+                )
+                : 0;
 
             // =================================================
             // SUBSCRIBED / NOT SUBSCRIBED STATUS
@@ -465,13 +563,13 @@ _getPackages: async function () {
 
             if (oMySub) {
 
-                var oEndDate = new Date(oMySub.EndDate);
-                oEndDate.setHours(0, 0, 0, 0);
+                var iSubscriptionEndTimestamp =
+                    fnGetDateOnly(oMySub.EndDate);
 
                 var bIsActive =
                     String(oMySub.SubscriptionStatus || "").toLowerCase() === "active" &&
-                    !isNaN(oEndDate.getTime()) &&
-                    oEndDate >= oToday;
+                    iSubscriptionEndTimestamp !== null &&
+                    iSubscriptionEndTimestamp >= iTodayTimestamp;
 
                 oItem.IsSubscribed = true;
                 oItem.IsSubscribedActive = bIsActive;
@@ -496,19 +594,12 @@ _getPackages: async function () {
         // SUBSCRIPTION CHECK MODEL
         // =====================================================
 
-        var bHasUnusedTrial = aPackages.some(function (oItem) {
-            return oItem.CanStartFreeTrial === true;
-        });
-
-        if (!bHasUnusedTrial) {
-            bHasPaidSubscription = false;
-        }
-
         this.getView().setModel(
             new JSONModel({
                 HasPaidSubscription: bHasPaidSubscription,
                 UsedTrialDays: iUsedTrialDays,
-                RemainingTrialDays: iRemainingTrialDays
+                RemainingTrialDays: iRemainingTrialDays,
+                MaxTrialDays: iTotalTrialDays
             }),
             "SubscriptionCheckModel"
         );
@@ -522,12 +613,18 @@ _getPackages: async function () {
             "packageModel"
         );
 
+        console.log("Maximum Trial Days:", iTotalTrialDays);
+        console.log("Used Trial Days:", iUsedTrialDays);
+        console.log("Remaining Trial Days:", iRemainingTrialDays);
+        console.log("Package Trial Details:", aPackages);
+
     } catch (e) {
 
         console.error("Get Packages Error:", e);
         MessageToast.show("Failed to load packages");
 
     } finally {
+
         this._hideBusy();
     }
 },
@@ -570,7 +667,8 @@ _addDaysToDate: function (oDate, iDays) {
             let iOldDuration = Number(oOldPkg.DurationDays) || 1;
             let fOldAmount = Number(oOldSub.Amount) || 0;
             let fDailyRate = fOldAmount / iOldDuration;
-            let fUnusedValue = Math.round(fDailyRate * iRemainingDays * 100) / 100;
+
+            let fUnusedValue = (Math.round(fDailyRate * iRemainingDays * 100) ) / 100;
 
             this.getView().getModel("upgradeModel").setData({
                 SubscriptionID: oOldSub.SubscriptionID,
@@ -688,7 +786,7 @@ onPayNow: async function (oPackage, sButtonId) {
             .getModel("CompanyDetailsModel")
             .getData();
 
-        var fGSTPercentage = Number(oCompanyData?.GSTPercentage) || 0;
+        var fGSTPercentage = Number(oCompanyData[0]?.GSTPercentage) || 0;
 
         var fGSTAmount = fAmount * (fGSTPercentage / 100);
 
