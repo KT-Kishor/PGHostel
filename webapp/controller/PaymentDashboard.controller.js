@@ -45,6 +45,14 @@ sap.ui.define([
         return aColors;
     };
 
+    const _buildPaymentChartColorRules = function (aRows, sDimension, sField, aPalette) {
+        return aRows.map((oRow, iIndex) => ({
+            dataContext: { [sDimension]: oRow[sField] },
+            displayName: oRow[sField],
+            properties: { color: aPalette[iIndex], lineColor: aPalette[iIndex] }
+        }));
+    };
+
     // Define the initial default chart types as a constant for clarity and easy maintenance.
     const INITIAL_CHART_TYPES = {
         statusType: "column",
@@ -125,7 +133,9 @@ sap.ui.define([
             this.getView().setModel(new JSONModel({
                 monthlyPalette: _getPaymentChartPalette(0),
                 dailyPalette: _getPaymentChartPalette(0),
-                yearlyPalette: _getPaymentChartPalette(0)
+                dailyRules: [],
+                yearlyPalette: _getPaymentChartPalette(0),
+                yearlyRules: []
             }), "chartColorModel");
             this.getView().setModel(new JSONModel(), "invoiceChartTypeModel");
             this.byId("barChartCustomer").getDataset().setContext([
@@ -910,10 +920,14 @@ sap.ui.define([
 
             this._formattedPaymentBreakdown = formattedPaymentBreakdown;
 
+            const aDailyPalette = _getPaymentChartPalette(dailyInvoiceCounts.length);
+            const aYearlyPalette = _getPaymentChartPalette(formattedYearlyTrend.length);
             this.getView().getModel("chartColorModel").setData({
                 monthlyPalette: _getPaymentChartPalette(formattedMonthly.length),
-                dailyPalette: _getPaymentChartPalette(dailyInvoiceCounts.length),
-                yearlyPalette: _getPaymentChartPalette(formattedYearlyTrend.length)
+                dailyPalette: aDailyPalette,
+                dailyRules: _buildPaymentChartColorRules(dailyInvoiceCounts, INVOICE_CHART_CONFIGS.daily.dimension, "dayLabel", aDailyPalette),
+                yearlyPalette: aYearlyPalette,
+                yearlyRules: _buildPaymentChartColorRules(formattedYearlyTrend, INVOICE_CHART_CONFIGS.yearly.dimension, "year", aYearlyPalette)
             });
         },
 
