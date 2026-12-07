@@ -478,8 +478,12 @@ onCloseMemberSelectionDialog: function () {
             this.getOwnerComponent().getRouter().navTo("RouteAdminDetails", {
                 sPath: encodeURIComponent(sEncodedID),
                 xPath : sMemberID,
-                from: "Dashboard"
+                from: this._dashboardReturnParam()
             });
+        },
+
+        _dashboardReturnParam: function () {
+            return "Dashboard|" + (this._fromRoute || "Tilepage");
         },
 
         onNavBack: function () {
@@ -951,7 +955,7 @@ const dTo = oRange.getSecondDateValue()
     // Navigate to Admin Details
     this.getOwnerComponent().getRouter().navTo("RouteAdminDetails", {
         sPath: encodeURIComponent(sEncodedID),
-        from: "Dashboard",
+        from: this._dashboardReturnParam(),
         BranchCode: sBranchCode
     });
 },
@@ -965,7 +969,7 @@ const dTo = oRange.getSecondDateValue()
             const sBranchCode = oParams.BranchCode;
                this.getOwnerComponent().getRouter().navTo("RouteAdminDetails", {
                 sPath: encodeURIComponent(sEncodedID),
-                from: "Dashboard",
+                from: this._dashboardReturnParam(),
                 BranchCode:sBranchCode
             });
 

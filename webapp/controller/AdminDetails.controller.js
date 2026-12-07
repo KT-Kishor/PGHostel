@@ -59,6 +59,10 @@ sap.ui.define([
                  this.getView().setModel(oModel, "TileVisibility");
             this.call = false
             this._fromRoute = oEvent.getParameter("arguments").from;
+            this._bFromDashboard = String(this._fromRoute || "").indexOf("Dashboard") === 0;
+            this._sDashboardOrigin = this._bFromDashboard && String(this._fromRoute).indexOf("|") > -1
+                ? (String(this._fromRoute).split("|")[1] || "Tilepage")
+                : "Tilepage";
             this._ViewDatePickersReadOnly(["Ad_id_editStartDate", "editEndDate", "AD_id_Date"], this.getView());
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
             var model = new JSONModel(this.getOwnerComponent().getModel("LoginModel").getData());
@@ -457,8 +461,10 @@ onChekout: function () {
                         oViewModel.setProperty("/Edit", false);
                         this.getView().getModel("VisibleModel").setProperty("/visible", true);
 
-                        if (this._fromRoute === "Dashboard") {
-                            this.getOwnerComponent().getRouter().navTo("RouteDashboard");
+                        if (this._bFromDashboard) {
+                            this.getOwnerComponent().getRouter().navTo("RouteDashboard", {
+                                from: this._sDashboardOrigin
+                            });
                         } else {
                             const oLoginModel = this.getView().getModel("LoginModel");
                             const sRole = oLoginModel?.getProperty("/Role") || "";
@@ -490,9 +496,11 @@ onChekout: function () {
 
             } else {
                 // Direct navigation when not in edit mode
-                if (this._fromRoute === "Dashboard") {
+                if (this._bFromDashboard) {
 
-                    this.getOwnerComponent().getRouter().navTo("RouteDashboard");
+                    this.getOwnerComponent().getRouter().navTo("RouteDashboard", {
+                        from: this._sDashboardOrigin
+                    });
 
                 } else {
 

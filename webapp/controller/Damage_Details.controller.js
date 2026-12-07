@@ -38,7 +38,14 @@ sap.ui.define([
                 const { sPath } = oEvent.getParameter("arguments");
                 const sDashboardPrefix = "DamageDashboard:";
                 this._bFromDamageDashboard = sPath.startsWith(sDashboardPrefix);
-                const sEncodedDamageID = this._bFromDamageDashboard ? sPath.slice(sDashboardPrefix.length) : sPath;
+                const sDashboardPath = this._bFromDamageDashboard ? sPath.slice(sDashboardPrefix.length) : "";
+                const aDashboardParts = sDashboardPath.split(":");
+                this._sDamageDashboardFrom = this._bFromDamageDashboard
+                    ? decodeURIComponent(aDashboardParts[0] || "TilePage")
+                    : "";
+                const sEncodedDamageID = this._bFromDamageDashboard
+                    ? aDashboardParts.slice(1).join(":")
+                    : sPath;
 
                 this.getBusyDialog();
                 var LoginFUnction = await this.commonLoginFunction("ManageFacility");
@@ -388,7 +395,9 @@ sap.ui.define([
             const oViewModel = this.getView().getModel("VisibleModel");
             const fnNavigateBack = () => {
                 if (this._bFromDamageDashboard) {
-                    this.getRouter().navTo("RouteDamageDashboard", {}, true);
+                    this.getRouter().navTo("RouteDamageDashboard", {
+                        from: this._sDamageDashboardFrom || "TilePage"
+                    }, true);
                 } else {
                     this.getRouter().navTo("RouteDamage", { sPath: "DamageDetails" });
                 }

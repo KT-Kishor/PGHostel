@@ -488,7 +488,9 @@ sap.ui.define([
 
                             } else if (this.sourceView === "PaymentDashboard") {
 
-                                this.getOwnerComponent().getRouter().navTo("RouteHostelDashboard");
+                                this.getOwnerComponent().getRouter().navTo("RouteHostelDashboard", {
+                                    from: "PaymentDashboard"
+                                });
 
                             } else {
 
@@ -519,7 +521,9 @@ sap.ui.define([
 
                     } else if (this.sourceView === "PaymentDashboard") {
 
-                        this.getOwnerComponent().getRouter().navTo("RouteHostelDashboard");
+                        this.getOwnerComponent().getRouter().navTo("RouteHostelDashboard", {
+                            from: "PaymentDashboard"
+                        });
 
                     } else {
 

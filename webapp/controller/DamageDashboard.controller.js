@@ -449,7 +449,7 @@ sap.ui.define([
             this.onCloseDamageChartDetails();
             this.getRouter().navTo("RouteDamageDetails", {
                 // Mark the origin without changing the existing Damage Details route.
-                sPath: `DamageDashboard:${encodeURIComponent(sDamageID)}`
+                sPath: `DamageDashboard:${encodeURIComponent(this._fromRoute || "TilePage")}:${encodeURIComponent(sDamageID)}`
             });
         },
 

@@ -1367,11 +1367,11 @@ sap.ui.define([
         },
 
         onPressback: function () {
-            this.getRouter().navTo("RouteTilePage");
+            this.getRouter().navTo("TilePage");
         },
 
         onLogout: function () {
-            this.getRouter().navTo("RouteLoginPage");
+            this.getRouter().navTo("RouteHostel");
         },
 
         onTotalInvoiceValueSelect: function (oEvent) {

@@ -1183,11 +1183,11 @@ onComplaintDrilldownRowPress: async function (oEvent) {
         },
 
         onPressback: function () {
-            this.getRouter().navTo("RouteTilePage");
+            this.getRouter().navTo("TilePage");
         },
 
         onLogout: function () {
-            this.getRouter().navTo("RouteLoginPage");
+            this.getRouter().navTo("RouteHostel");
         },
 
     });
