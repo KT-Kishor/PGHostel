@@ -98,11 +98,12 @@
                             </HBox>
 
                             <!-- SUBSCRIBED STATUS -->
-                            <ObjectStatus
-                                visible="{= !${PageModeModel>/IsUpgradeMode} }"
-                                text="{packageModel>SubscribedTagText}"
-                                state="{packageModel>SubscribedTagState}"
-                                class="whiteStatus"/>
+                          
+                                    <Text
+                                     visible="{= !${PageModeModel>/IsUpgradeMode} }"
+                                     text="{packageModel>SubscribedTagText}"
+                                     class="whiteStatus"
+                                    />
 
                             <!-- CURRENT PLAN STATUS -->
                             <ObjectStatus
@@ -227,11 +228,13 @@
 
     <!-- CGST -->
     <HBox
+    visible="{= ${packageModel>GSTType} !== 'IGST' }"
+
         justifyContent="SpaceBetween"
         alignItems="Center"
         class="taxRow">
 
-        <Text text="CGST (9%)" class="taxLabel"/>
+        <Text text="CGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
 
         <Text
             text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2) }"
@@ -240,16 +243,32 @@
 
     <!-- SGST -->
     <HBox
+    visible="{= ${packageModel>GSTType} !== 'IGST' }"
+
         justifyContent="SpaceBetween"
         alignItems="Center"
         class="taxRow">
 
-        <Text text="SGST (9%)" class="taxLabel"/>
+        <Text text="SGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
 
         <Text
             text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2) }"
             class="taxAmount"/>
     </HBox>
+<!-- IGST -->
+    <HBox
+    visible="{= ${packageModel>GSTType} === 'IGST' }"
+    justifyContent="SpaceBetween"
+    alignItems="Center"
+    class="taxRow">
+     <Text text="IGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
+
+    <Text
+            text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 100).toFixed(2) }"
+            class="taxAmount"/>
+    
+
+</HBox>
 
     <!-- SEPARATOR -->
     <HBox class="priceSeparator"/>

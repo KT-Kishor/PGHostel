@@ -1249,6 +1249,8 @@ sap.ui.define([
         oLoginModel.setProperty("/STDCode", user.STDCode || "");
         oLoginModel.setProperty("/MobileNo", user.MobileNo || "");
         oLoginModel.setProperty("/Gender", user.Gender || "");
+        oLoginModel.setProperty("/GSTIN", user.GSTIN || "");
+
         oLoginModel.setProperty("/Country", user.Country || "");
         oLoginModel.setProperty("/State", user.State || "");
         oLoginModel.setProperty("/City", user.City || "");

@@ -65,16 +65,37 @@ sap.ui.define([
                     if (this._oSubscriptionToUpgrade) {
                         this._buildUpgradeContext();
                     }
-                                const oPackageModel = this.getView().getModel("packageModel");
+
+                    
+                           const oPackageModel = this.getView().getModel("packageModel");
+
 const iGSTPercentage = Number(
     this.getView().getModel("CompanyDetailsModel").getProperty("/GSTPercentage")
 ) || 18;
 
-const aPackages = oPackageModel.getData();
+const gstin =this.getView().getModel("CompanyDetailsModel").getData()[0].gstin
+
+
+const sGSTIN = this.getView()
+    .getModel("LoginModel")
+    .getProperty("/GSTIN") || "";
+
+const aPackages = oPackageModel.getData() || [];
 
 aPackages.forEach(function (oPackage) {
+
     oPackage.GSTPercentage = iGSTPercentage;
+
+    if (sGSTIN?.substring(0, 2) === "29") {
+        oPackage.GSTType = "CGST/SGST";
+        
+    }else if(gstin.substring(0, 2) === "29" && (sGSTIN.substring(0, 2) === "29" || sGSTIN==="")){
+        oPackage.GSTType = "CGST/SGST";
+    }else {
+        oPackage.GSTType = "IGST";
+    }
 });
+
 
 oPackageModel.setData(aPackages);
 oPackageModel.refresh(true);
@@ -586,7 +607,7 @@ _getPackages: async function () {
                 oItem.IsSubscribedActive = false;
 
                 oItem.SubscribedTagText = "Not Subscribed";
-                oItem.SubscribedTagState = "None";
+                oItem.SubscribedTagState = "Information";
             }
         });
 
@@ -665,7 +686,7 @@ _addDaysToDate: function (oDate, iDays) {
             // NOTE: assumes DurationDays comes from the Package master (oOldPkg.DurationDays).
             // If Subscription itself stores its own DurationDays, use oOldSub.DurationDays instead.
             let iOldDuration = Number(oOldPkg.DurationDays) || 1;
-            let fOldAmount = Number(oOldSub.Amount) || 0;
+            let fOldAmount = Number(oOldSub.FinalAmount) || 0;
             let fDailyRate = fOldAmount / iOldDuration;
 
             let fUnusedValue = (Math.round(fDailyRate * iRemainingDays * 100) ) / 100;
@@ -1586,21 +1607,59 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         // =========================================
         // SECOND TABLE - PRICE SUMMARY
         // =========================================
+        let summaryBody;
+        const sGSTIN = this.getView()
+    .getModel("LoginModel")
+    .getProperty("/GSTIN") || "";
 
-        const summaryBody = [
+
+    if (sGSTIN?.substring(0, 2) === "29") {
+        oPackage.GSTType = "CGST/SGST";
+            summaryBody = [
             [
                 `Sub-Total (${sCurrency}) :`,
                 formatAmount(fSubTotal)
             ],
             [
-                `CGST (9%) (${sCurrency}) :`,
+                `CGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
                 formatAmount(fCGST)
             ],
             [
-                `SGST (9%) (${sCurrency}) :`,
+                `SGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
                 formatAmount(fSGST)
             ]
         ];
+    }else if(CompanyData.gstin.substring(0, 2) === "29" && (sGSTIN.substring(0, 2) === "29" || sGSTIN==="")){
+        oPackage.GSTType = "CGST/SGST";
+             summaryBody = [
+            [
+                `Sub-Total (${sCurrency}) :`,
+                formatAmount(fSubTotal)
+            ],
+            [
+                `CGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
+                formatAmount(fCGST)
+            ],
+            [
+                `SGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
+                formatAmount(fSGST)
+            ]
+        ];
+    }else {
+        oPackage.GSTType = "IGST";
+             summaryBody = [
+            [
+                `Sub-Total (${sCurrency}) :`,
+                formatAmount(fSubTotal)
+            ],
+            [
+                `IGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
+                formatAmount(fCGST+fCGST)
+            ],
+          
+        ];
+    }
+     
 
         if(PaymentPayload.data?.Update && this.UnusedValue > 0){
             summaryBody.push([
@@ -1609,6 +1668,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             ]);
             fGrandTotal=Number(fGrandTotal)-Number(this.UnusedValue)
         }
+        
 
         const totalRowIndex = summaryBody.length;
 
@@ -2057,6 +2117,9 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             ) / 100
         );
 
+        var finalamount=fNewPrice
+
+
         fAmountPayable = Number(fAmountPayable).toFixed(2);
         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
 
@@ -2227,6 +2290,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                             oPackage,
                             0,
                             0,
+                            0,
                             iRemainingTrialDays
                         );
                     } else {
@@ -2234,6 +2298,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                             oPackage,
                             fAmountPayable,
                             fDiscountAmount,
+                            finalamount,
                             0
                         );
                     }
@@ -2268,7 +2333,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
 
         /* UPGRADE: CALCULATE PAYABLE AMOUNT, CHARGE (IF ANY), THEN UPDATE THE EXISTING ROW */
       
-onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTrialDays) {
+onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finalamount, iTrialDays) {
     this._showBusy();
 
     try {
@@ -2310,6 +2375,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
             Amount: bIsFreeTrial ? 0 : fAmountPayable,
             DiscountAmount: fDiscountAmount,
             IsTrial: bIsFreeTrial ? 1 : 0,
+            FinalAmount:finalamount,
             SubscriptionStatus: fAmountPayable > 0 ? "Pending" : "Active",
             PaymentStatus: fAmountPayable > 0 ? "Pending" : "Success"
         };
@@ -2438,6 +2504,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount, iTria
                     UserName: this.LoginModel.getProperty("/UserName") || "",
                     EmailID: this.LoginModel.getProperty("/EmailID") || "",
                     LoginRole: this.selectedPackage.PreferredPackage || "",
+                    FinalAmount:oPayload.FinalAmount,
                     Update: true
                 },
                   filters: {

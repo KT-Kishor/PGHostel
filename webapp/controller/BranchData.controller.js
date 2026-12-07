@@ -93,20 +93,15 @@ sap.ui.define([
                 await this.Customerdata()
                 await this.Onsearch();
                      var filters={
-                    	Status:"Active",
-                        Type:"Vendor"
-                         }
+                            	Status:"Active",
+                                Type:"Vendor"
+                             }
                      
         var LoginData = await this.ajaxReadWithJQuery("HM_LoginReadCall", filters);
 
-var aUniqueData = [
-    ...new Map(
-        LoginData.data.map(item => [item.UserName, item])
-    ).values()
-];
-
+              this.LoginData= LoginData.data
 this.getView().setModel(
-    new sap.ui.model.json.JSONModel(aUniqueData),
+    new sap.ui.model.json.JSONModel(LoginData.data),
     "vendorBranchs"
 );
             } catch (err) {
@@ -830,7 +825,7 @@ var isMandatoryValid = (
                 
             var oData = {
                 Name: Payload.Name,
-                UserID: this.getOwnerComponent().getModel("LoginModel").getData().EmployeeID,
+                UserID: this.oSelectedData ? this.LoginData.UserID : this.getOwnerComponent().getModel("LoginModel").getData().EmployeeID,
                 EmailID: this.oSelectedData ? this.oSelectedData.EmailID : this.getOwnerComponent().getModel("LoginModel").getData().EmailID,
                 LandMark: Payload.LandMark,
                 PropertyType: Payload.PropertyType,

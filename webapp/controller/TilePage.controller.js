@@ -88,7 +88,8 @@ sap.ui.define([
             "Payment Dashboard": "ManagePaymentDashboard",
             "Complain Dashboard": "ManageComplaintDashboard",
             "Damage Dashboard": "DamageDashboard",
-            "RoomBooking":"RoomBooking"
+            "RoomBooking":"RoomBooking",
+            "AddtionalInvoice":"AddtionalInvoice"
         },
 
         // Converts "Basic Package" -> "Basic", "Silver Package" -> "Silver", etc.
@@ -123,7 +124,7 @@ sap.ui.define([
 
                 if (!oActiveSub) {
                     sap.m.MessageBox.information(
-                        "You don't have an active subscription. Please subscribe to a plan to continue using this service.",
+                        "Your subscription is currently inactive. Please choose a subscription plan to continue enjoying our services.",
                         {
                             title: "Subscription Required",
                             actions: ["Apply", "Logout"],
@@ -2244,6 +2245,8 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
             oHostelModel.setProperty("/State", oCustomer.State || "");
             oHostelModel.setProperty("/City", oCustomer.City || "");
             oHostelModel.setProperty("/Address", oCustomer.Address || "");
+            oHostelModel.setProperty("/GSTIN", oCustomer.Address || "");
+
         },
 
         // Book Now → dispatch on the selected customer type.

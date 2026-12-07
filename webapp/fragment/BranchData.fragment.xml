@@ -37,11 +37,15 @@
                     value="{MDmodel>/UserName}"
                     items="{vendorBranchs>/}"
                     change="onusernameChange"
+                    showSecondaryValues="true"
+                    filterSecondaryValues="true"
                     visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"
                 >
-					<core:Item
+					<core:ListItem
                         key="{vendorBranchs>UserName}"
                         text="{vendorBranchs>UserName}"
+                        additionalText="{vendorBranchs>EmailID}"
+
                     />
 				</ComboBox>
 				<Label

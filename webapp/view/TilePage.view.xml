@@ -264,7 +264,7 @@
 					</GenericTile>
                         <GenericTile
                     id="idinvoiceTile"
-                    visible="{= ${TileVisibility>/ManageInvoice}!== 0?true:false }"
+                    visible="{= ${TileVisibility>/AddtionalInvoice}!== 0?true:false }"
                     class="sapUiTinyMargin glassTile"
                     header="{i18n>additionalInvoice}"
                     press="TileV_onpressInvoice"
