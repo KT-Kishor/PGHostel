@@ -3349,6 +3349,9 @@ if (sLocale) {
             }
 
             // Apply filters for current tab table
+            const fnValueContains = function (vValue) {
+                return String(vValue == null ? "" : vValue).toLowerCase().indexOf(sQuery) !== -1;
+            };
             let aFilters = [];
             if (sQuery) {
                 if (sSelectedTab === "Payment") {
@@ -3357,10 +3360,11 @@ if (sLocale) {
                             filters: [
                                 new sap.ui.model.Filter("BookingID", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
                                 new sap.ui.model.Filter("InvNo", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("InvoiceDate", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
+                                new sap.ui.model.Filter({ path: "InvoiceDate", test: fnValueContains }),
                                 new sap.ui.model.Filter("CustomerName", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("TotalAmount", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("DueAmount", sap.ui.model.FilterOperator.Contains, sQuery.toString())
+                                new sap.ui.model.Filter({ path: "TotalAmount", test: fnValueContains }),
+                                new sap.ui.model.Filter({ path: "DueAmount", test: fnValueContains }),
+                                new sap.ui.model.Filter("currency", sap.ui.model.FilterOperator.Contains, sQuery.toString())
                             ],
                             and: false
                         })
@@ -3376,7 +3380,7 @@ if (sLocale) {
                                 new sap.ui.model.Filter("PropertyType", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
                                 new sap.ui.model.Filter("room", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
                                 new sap.ui.model.Filter("status", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("amount", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
+                                new sap.ui.model.Filter({ path: "amount", test: fnValueContains }),
                                 new sap.ui.model.Filter("currency", sap.ui.model.FilterOperator.Contains, sQuery.toString())
                             ],
                             and: false
@@ -3411,9 +3415,9 @@ if (sLocale) {
                                 new sap.ui.model.Filter("ItemName", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
                                 new sap.ui.model.Filter("Type", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
                                 new sap.ui.model.Filter("Description", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("Quantity", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("Cost", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
-                                new sap.ui.model.Filter("RecoverCost", sap.ui.model.FilterOperator.Contains, sQuery.toString()),
+                                new sap.ui.model.Filter({ path: "Quantity", test: fnValueContains }),
+                                new sap.ui.model.Filter({ path: "Cost", test: fnValueContains }),
+                                new sap.ui.model.Filter({ path: "RecoverCost", test: fnValueContains }),
                                 new sap.ui.model.Filter("Status", sap.ui.model.FilterOperator.Contains, sQuery.toString())
                             ],
                             and: false
