@@ -825,7 +825,7 @@ var isMandatoryValid = (
                 
             var oData = {
                 Name: Payload.Name,
-                UserID: this.oSelectedData ? this.LoginData.UserID : this.getOwnerComponent().getModel("LoginModel").getData().EmployeeID,
+                UserID: this.oSelectedData ? this.oSelectedData.UserID : this.getOwnerComponent().getModel("LoginModel").getData().EmployeeID,
                 EmailID: this.oSelectedData ? this.oSelectedData.EmailID : this.getOwnerComponent().getModel("LoginModel").getData().EmailID,
                 LandMark: Payload.LandMark,
                 PropertyType: Payload.PropertyType,
