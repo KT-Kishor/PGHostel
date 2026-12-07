@@ -114,7 +114,7 @@
                 <VBox class="svFld" renderType="Bare">
                     <Label text="{i18n>vrCity}" required="true" labelFor="adminsignUpCity"/>
                     <HBox class="svInputShell" renderType="Bare">
-                        <core:Icon src="sap-icon://building" class="svFieldIcon"/>
+                        <core:Icon src="sap-icon://customer-and-supplier" class="svFieldIcon"/>
                         <ComboBox id="adminsignUpCity" width="100%"
                                   busy="{AdminSignupModel>/LocationsLoading}" busyIndicatorDelay="0"
                                   selectedKey="{AdminSignupModel>/City}" value="{AdminSignupModel>/City}"
@@ -154,6 +154,28 @@
                                   rows="3" valueLiveUpdate="true" maxLength="120"
                                    placeholder="{i18n>vrAddressPlaceholder}" liveChange="ADMIN_onAddressChange"
                                    change="ADMIN_onAddressChange" valueStateText="{i18n>vrErrAddress}"/>
+                    </HBox>
+                </VBox>
+                <VBox class="svFld" renderType="Bare">
+                    <Label text="{i18n>vrGSTNumber}" labelFor="adminGSTIN"/>
+                    <HBox class="svInputShell" renderType="Bare">
+                        <core:Icon src="sap-icon://factory" class="svFieldIcon"/>
+                        <Input id="adminGSTIN" value="{AdminSignupModel>/GSTIN}" width="100%"
+                               valueLiveUpdate="true" maxLength="15"
+                               placeholder="{i18n>vrGSTNumberPlaceholder}"
+                               liveChange="ADMIN_onGSTCompanyLiveChange"
+                               valueStateText="{i18n>gstError}"/>
+                    </HBox>
+                </VBox>
+                <VBox class="svFld" renderType="Bare">
+                    <Label text="{i18n>vrCompanyName}" labelFor="adminCompanyName"/>
+                    <HBox class="svInputShell" renderType="Bare">
+                        <core:Icon src="sap-icon://building" class="svFieldIcon"/>
+                        <Input id="adminCompanyName" value="{AdminSignupModel>/CompanyName}" width="100%"
+                               valueLiveUpdate="true" maxLength="100"
+                               placeholder="{i18n>vrCompanyNamePlaceholder}"
+                               liveChange="ADMIN_onGSTCompanyLiveChange"
+                               valueStateText="{i18n>vrErrGSTCompanyPair}"/>
                     </HBox>
                 </VBox>
             </HBox>

@@ -249,6 +249,24 @@
                                             id="V_id_Address"
                                             valueStateText="{i18n>enterMVDAddress}"
                                         />
+											<m:Label text="{i18n>vrGSTNumber}"/>
+											<m:Input
+                                            id="V_id_GSTIN"
+                                            value="{AdminSignupModel>/GSTIN}"
+                                            maxLength="15"
+                                            liveChange="onAdminLiveValidate"
+                                            editable="{editable>/Edit}"
+                                            valueStateText="{i18n>gstError}"
+                                        />
+											<m:Label text="{i18n>vrCompanyName}"/>
+											<m:Input
+                                            id="V_id_CompanyName"
+                                            value="{AdminSignupModel>/CompanyName}"
+                                            maxLength="100"
+                                            liveChange="onAdminLiveValidate"
+                                            editable="{editable>/Edit}"
+                                            valueStateText="{i18n>vrErrGSTCompanyPair}"
+                                        />
 										</f:content>
 									</f:SimpleForm>
 								</m:VBox>

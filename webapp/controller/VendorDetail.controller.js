@@ -256,6 +256,8 @@ sap.ui.define([
                 STDCode: "",
                 Mobile: "",
                 Address: "",
+                GSTIN: "",
+                CompanyName: "",
                 CurrentDocType: "",
                 Status: "",
                 Documents: [],
@@ -319,6 +321,8 @@ sap.ui.define([
                     STDCode: oData[0].STDCode,
                     Mobile: oData[0].MobileNo,
                     Address: oData[0].Address,
+                    GSTIN: oData[0].GSTIN || "",
+                    CompanyName: oData[0].CompanyName || "",
                     Country: oData[0].Country,
                     State: oData[0].State,
                     City: oData[0].City,
@@ -467,6 +471,40 @@ sap.ui.define([
             this._updateUploaderState();
         },
 
+        // GST Number is optional; when filled it must be a valid GSTIN.
+        _validateVendorGSTNumber: function () {
+            const oGST = this.byId("V_id_GSTIN");
+            if (!oGST) return true;
+            oGST.bindProperty("valueStateText", "i18n>gstError");
+            if (!(oGST.getValue() || "").trim()) {
+                oGST.setValueState("None");
+                return true;
+            }
+            return utils._LCvalidateGstNumber(oGST, "ID");
+        },
+
+        // GST Number and Company Name must be either both filled or both empty.
+        _validateVendorGSTCompanyPair: function () {
+            const C = this.byId.bind(this);
+            const oGST = C("V_id_GSTIN");
+            const oCompany = C("V_id_CompanyName");
+            if (!oGST || !oCompany) return true;
+            const bGST = !!(oGST.getValue() || "").trim();
+            const bCompany = !!(oCompany.getValue() || "").trim();
+            oCompany.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
+            if (bGST === bCompany) {
+                oCompany.setValueState("None");
+                if (!bGST) oGST.setValueState("None");
+                return true;
+            }
+            const oEmpty = bGST ? oCompany : oGST;
+            if (!(oEmpty === oGST && oGST.getValueState() === "Error")) {
+                oEmpty.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
+            }
+            oEmpty.setValueState("Error");
+            return false;
+        },
+
         BT_onsavebuttonpress: async function () {
             const bConfirm = await new Promise((resolve) => {
                 sap.m.MessageBox.confirm(
@@ -507,7 +545,9 @@ sap.ui.define([
                     utils._LCvalidateMandatoryField(C("V_id_City"), "ID") === true &&
                     utils._LCstrictValidationComboBox(C("V_id_StdCode"), "ID") === true &&
                     utils._LCvalidateISDmobile(C("V_id_MobileNo"), std) === true &&
-                    utils._LCvalidateAddress(C("V_id_Address")) === true;
+                    utils._LCvalidateAddress(C("V_id_Address")) === true &&
+                    this._validateVendorGSTNumber() === true &&
+                    this._validateVendorGSTCompanyPair() === true;
 
                 if (!isValid) {
                     MessageToast.show(this.i18nModel.getText("MSfillallfields"));
@@ -522,6 +562,8 @@ sap.ui.define([
                         STDCode: oData.STDCode,
                         MobileNo: oData.Mobile,
                         Address: oData.Address,
+                        GSTIN: (oData.GSTIN || "").trim(),
+                        CompanyName: (oData.CompanyName || "").trim(),
                         Country: oData.Country,
                         State: oData.State,
                         City: oData.City,
@@ -973,6 +1015,24 @@ sap.ui.define([
             if (id.includes("V_id_Address")) { // Address
                 utils._LCvalidateMandatoryField(oEvent);
                 return;
+            }
+            if (id.includes("V_id_GSTIN")) { // GST number format only
+                const oGST = oEvent.getSource();
+                if (!(oGST.getValue() || "").trim()) {
+                    oGST.setValueState("None");
+                    return;
+                }
+                oGST.bindProperty("valueStateText", "i18n>gstError");
+                utils._LCvalidateGstNumber(oGST, "ID");
+                return;
+            }
+            if (id.includes("V_id_CompanyName")) { // Required once GST is filled
+                const oCompany = oEvent.getSource();
+                const oGST = this.byId("V_id_GSTIN");
+                oCompany.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
+                const bNeedsCompany = !!(oGST && (oGST.getValue() || "").trim());
+                const bEmpty = !(oCompany.getValue() || "").trim();
+                oCompany.setValueState(bNeedsCompany && bEmpty ? "Error" : "None");
             }
         },
 

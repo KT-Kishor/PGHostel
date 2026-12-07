@@ -6108,6 +6108,8 @@ sap.ui.define(
             STDCode: oAdmin.STDCode,
             MobileNo: oAdmin.Mobile,
             Address: oAdmin.Address,
+            GSTIN: (oAdmin.GSTIN || "").trim(),
+            CompanyName: (oAdmin.CompanyName || "").trim(),
             Role: "Admin",
             Type: "Vendor",
             Status: "New",
@@ -6521,6 +6523,8 @@ sap.ui.define(
           "/STDCode",
           "/Mobile",
           "/Address",
+          "/GSTIN",
+          "/CompanyName",
           "/CurrentDocType",
         ].forEach((p) => oModel.setProperty(p, ""));
         oModel.setProperty("/Documents", []);
@@ -6540,6 +6544,8 @@ sap.ui.define(
           "adminsignUpSTD",
           "adminMobileNo",
           "adminAddress",
+          "adminGSTIN",
+          "adminCompanyName",
           "adminDocType",
         ].forEach((id) => {
           const c = C(id);
@@ -6682,6 +6688,11 @@ sap.ui.define(
           }
         }
         if (!oFirstBad) {
+          const bGSTOk = this._validateAdminGSTNumber();
+          const oPairBad = this._validateAdminGSTCompanyPair();
+          oFirstBad = bGSTOk ? oPairBad : C("adminGSTIN");
+        }
+        if (!oFirstBad) {
           const bDocuments = (M.getProperty("/Documents") || []).some(
             (doc) => !doc.isProcessing && doc.File,
           );
@@ -6711,6 +6722,44 @@ sap.ui.define(
         return true;
       },
 
+      // GST Number is optional, but when present it must be a valid GSTIN
+      // (checked with the shared utility used by the other GST forms).
+      _validateAdminGSTNumber: function () {
+        const oGST = this.byId("adminGSTIN");
+        if (!oGST) return true;
+        oGST.bindProperty("valueStateText", "i18n>gstError");
+        if (!(oGST.getValue() || "").trim()) {
+          oGST.setValueState("None");
+          return true;
+        }
+        return utils._LCvalidateGstNumber(oGST, "ID");
+      },
+
+      // Enforced on Register: GST Number and Company Name are optional, but
+      // they must be provided together: either both filled or both empty.
+      _validateAdminGSTCompanyPair: function () {
+        const C = this.byId.bind(this);
+        const oGST = C("adminGSTIN");
+        const oCompany = C("adminCompanyName");
+        if (!oGST || !oCompany) return null;
+        const bGST = !!(oGST.getValue() || "").trim();
+        const bCompany = !!(oCompany.getValue() || "").trim();
+        oCompany.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
+        if (bGST === bCompany) {
+          oCompany.setValueState("None");
+          if (!bGST) oGST.setValueState("None");
+          return null;
+        }
+        const oEmpty = bGST ? oCompany : oGST;
+        // Keep an existing GST format error text when the GST field is the
+        // offender; otherwise show the pair message.
+        if (!(oEmpty === oGST && oGST.getValueState() === "Error")) {
+          oEmpty.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
+        }
+        oEmpty.setValueState("Error");
+        return oEmpty;
+      },
+
       _initAdminSignupModel: function () {
         const oNow = new Date();
         const iYear = oNow.getFullYear() - VR_MIN_AGE;
@@ -6730,6 +6779,8 @@ sap.ui.define(
           STDCode: "",
           Mobile: "",
           Address: "",
+          GSTIN: "",
+          CompanyName: "",
           CurrentDocType: "",
           Documents: [],
           HasDocuments: false,
@@ -7187,6 +7238,24 @@ sap.ui.define(
           .setProperty("/Address", sAddress);
         oInput.setValueState(sAddress.trim().length >= 10 ? "None" : "Error");
         oInput.bindProperty("valueStateText", "i18n>vrErrAddress");
+        this._updateAdminSignupProgress();
+      },
+
+      // Mirrors the other form fields: live typing validates only the field
+      // being edited. GST checks its format, Company Name checks that it is
+      // present whenever a GST Number has been entered.
+      ADMIN_onGSTCompanyLiveChange: function (oEvent) {
+        const oField = oEvent && oEvent.getSource ? oEvent.getSource() : null;
+        if (!oField) return;
+        const oGST = this.byId("adminGSTIN");
+        if (oField === oGST) {
+          this._validateAdminGSTNumber();
+        } else {
+          oField.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
+          const bNeedsCompany = !!(oGST && (oGST.getValue() || "").trim());
+          const bEmpty = !(oField.getValue() || "").trim();
+          oField.setValueState(bNeedsCompany && bEmpty ? "Error" : "None");
+        }
         this._updateAdminSignupProgress();
       },
 
