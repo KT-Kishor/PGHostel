@@ -16252,3 +16252,98 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     min-width: 150px !important;
     font-weight: 600 !important;
 }
+
+/* Globally remove the default blue focus ring shown on button click.
+   UI5 paints the focus frame as a border on the button inner pseudo-elements
+   (::before / ::after) and, depending on the theme, as an outline/shadow on the
+   focusable element. Neutralise all of them so the click leaves no blue box. */
+.sapMBtn:focus > .sapMBtnInner.sapMFocusable::before,
+.sapMBtn:focus > .sapMBtnInner.sapMFocusable::after,
+.sapMBtnInner.sapMFocusable:focus::before,
+.sapMBtnInner.sapMFocusable:focus::after {
+    border: 0 !important;
+    border-color: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.sapMBtn:focus > .sapMBtnInner.sapMFocusable,
+.sapMBtnInner.sapMFocusable:focus,
+.sapMBtnInner.sapMFocusable:focus-visible,
+.sapMBtn:focus,
+.sapMBtn:focus-visible {
+    outline: none !important;
+    outline-offset: 0 !important;
+    box-shadow: none !important;
+}
+
+/* ChartContainer (VizFrame) toolbar buttons - legend, zoom in/out, fullscreen
+   and the overflow arrow - are kept transparent with the teal text/icon colour,
+   matching the .tealTextBtn / type="Transparent" look (e.g. Forgot Password).
+   Scoped to the ChartContainer root (plus the toolbar area wrappers as a
+   fallback) so the card-header chart-type buttons (`.customdashboard`) are
+   untouched. */
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolBarArea .sapMBtn .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolbar .sapMBtn .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolBar .sapMBtn .sapMBtnInner {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #008b96 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    transition: background 0.15s ease;
+}
+
+.sapSuiteUiCommonsChartContainer .sapMBtn:not(.sapMBtnDisabled):hover > .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolBarArea .sapMBtn:not(.sapMBtnDisabled):hover > .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolbar .sapMBtn:not(.sapMBtnDisabled):hover > .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolBar .sapMBtn:not(.sapMBtnDisabled):hover > .sapMBtnInner {
+    background: transparent !important;
+}
+
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnInner.sapMBtnActive,
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnInner.sapMToggleBtnPressed,
+.sapSuiteUiCommonsChartContainer .sapMBtn.sapMBtnActive > .sapMBtnInner,
+.sapSuiteUiCommonsChartContainerToolBarArea .sapMBtn .sapMBtnInner.sapMBtnActive,
+.sapSuiteUiCommonsChartContainerToolBarArea .sapMBtn .sapMBtnInner.sapMToggleBtnPressed,
+.sapSuiteUiCommonsChartContainerToolbar .sapMBtn .sapMBtnInner.sapMBtnActive,
+.sapSuiteUiCommonsChartContainerToolbar .sapMBtn .sapMBtnInner.sapMToggleBtnPressed,
+.sapSuiteUiCommonsChartContainerToolBar .sapMBtn .sapMBtnInner.sapMBtnActive,
+.sapSuiteUiCommonsChartContainerToolBar .sapMBtn .sapMBtnInner.sapMToggleBtnPressed {
+    background: transparent !important;
+}
+
+/* Teal icons like .tealTextBtn, including hover/pressed and the dark teal icon
+   rules used on the payment dashboards (this later rule wins). */
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnInner .sapMBtnIcon,
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnInner .sapUiIcon,
+.sapSuiteUiCommonsChartContainerToolBarArea .sapMBtn .sapMBtnInner .sapMBtnIcon,
+.sapSuiteUiCommonsChartContainerToolBarArea .sapMBtn .sapMBtnInner .sapUiIcon,
+.sapSuiteUiCommonsChartContainerToolbar .sapMBtn .sapMBtnInner .sapMBtnIcon,
+.sapSuiteUiCommonsChartContainerToolbar .sapMBtn .sapMBtnInner .sapUiIcon,
+.sapSuiteUiCommonsChartContainerToolBar .sapMBtn .sapMBtnInner .sapMBtnIcon,
+.sapSuiteUiCommonsChartContainerToolBar .sapMBtn .sapMBtnInner .sapUiIcon {
+    color: #008b96 !important;
+    fill: #008b96 !important;
+    text-shadow: none !important;
+}
+
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnContent,
+.sapSuiteUiCommonsChartContainer .sapMBtn .sapMBtnContent bdi {
+    color: #008b96 !important;
+}
+
+.sapSuiteUiCommonsChartContainer .sapMBtn:not(.sapMBtnDisabled):hover .sapMBtnIcon,
+.sapSuiteUiCommonsChartContainer .sapMBtn:not(.sapMBtnDisabled):hover .sapUiIcon,
+.sapSuiteUiCommonsChartContainer .sapMBtn:not(.sapMBtnDisabled):hover .sapMBtnContent,
+.sapSuiteUiCommonsChartContainer .sapMBtn:not(.sapMBtnDisabled):hover .sapMBtnContent bdi {
+    color: #006d75 !important;
+    fill: #006d75 !important;
+}
+
+.sapSuiteUiCommonsChartContainer .sapMBtn.sapMBtnDisabled .sapMBtnInner {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+}
