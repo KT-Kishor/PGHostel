@@ -26,6 +26,8 @@ sap.ui.define([
                 this.LoginModel = this.getView().getModel("LoginModel");
 
                 this.sPath = oEvent.getParameter("arguments").sPath;
+                this.from = oEvent.getParameter("arguments").from;
+
 
                 // LEAVING THE "BROWSE PACKAGES" CONTEXT ENTIRELY -> CLEAR ANY STALE UPGRADE FLAG
                 if (this.sPath === "ApplySunscription") {
@@ -2030,7 +2032,8 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             this._oSubscriptionToUpgrade = oContext.getObject(); // holds SubscriptionID, PackageID, Amount, EndDate etc.
 
             this.getOwnerComponent().getRouter().navTo("RouteSubscription", {
-                sPath: "ApplySubscription"
+                sPath: "ApplySubscription",
+                from:"UpgardeSubscription"
             });
         },
 
@@ -2397,7 +2400,9 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 
             this.getOwnerComponent().getRouter().navTo(
                 "RouteSubscription",
-                { sPath: "ViewSubscrption" }
+                { sPath: "ViewSubscrption",
+                  from:"Subscription"
+                 }
             );
 
             return;
@@ -2455,7 +2460,8 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
                     that.getOwnerComponent()
                         .getRouter()
                         .navTo("RouteSubscription", {
-                            sPath: "ViewSubscrption"
+                            sPath: "ViewSubscrption",
+                            from:"Subscription"
                         });
 
                 } else {
@@ -2846,7 +2852,16 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 
         //    NAVIGATION
         onNavBack: function () {
+            if(this.from==="UpgardeSubscription"){
+            this.getOwnerComponent().getRouter().navTo("RouteSubscription", 
+                 { sPath: "ViewSubscrption",
+                  from:"Subscription"
+                 });
+
+            }else{
             this.getOwnerComponent().getRouter().navTo("TilePage");
+
+            }
         },
 
         onHome: function () {

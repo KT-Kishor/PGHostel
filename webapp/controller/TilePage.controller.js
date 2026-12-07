@@ -131,7 +131,7 @@ sap.ui.define([
                             styleClass:"myUnifiedBtn",
                             onClose: function (sAction) {
                                 if (sAction === "Apply") {
-                                    this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ApplySunscription"});
+                                    this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ApplySunscription",from:"Tilepage"});
                                 } else {
                                     this.CommonLogoutFunction();
                                     this.getOwnerComponent().getRouter().navTo("RouteHostel");
@@ -3057,7 +3057,7 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
         },
            TileV_onpresscustomerSubscription: function () {
        
-             this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ViewSubscrption"});
+             this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ViewSubscrption",from:"Tilepage"});
 
         },
 

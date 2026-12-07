@@ -552,7 +552,7 @@
         },
           {
           "name": "RouteSubscription",
-          "pattern": "Subscription/{sPath}",
+          "pattern": "Subscription/{sPath}/{from}",
           "target": [
             "targetSubscription"
           ]
