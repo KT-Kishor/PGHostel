@@ -820,7 +820,7 @@ sap.ui.define([
             let sValue = oInput.getValue();
 
             const oSTD = this.byId("MS_id_signUpSTD");
-            const sSTD = oSTD.getSelectedKey();
+            const sSTD = (oSTD.getValue() || "").trim();
 
             // Allow only numbers
             sValue = sValue.replace(/\D/g, "");
@@ -833,6 +833,10 @@ sap.ui.define([
             }
 
             oInput.setValue(sValue);
+
+            if (oInput.getValueState() === "Error") {
+                utils._LCvalidateISDmobile(oInput, sSTD);
+            }
         },
 
         onChangeState: function(oEvent) {
