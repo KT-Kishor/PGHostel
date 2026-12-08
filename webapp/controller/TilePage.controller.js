@@ -92,7 +92,8 @@ sap.ui.define([
             "Complain Dashboard": "ManageComplaintDashboard",
             "Damage Dashboard": "DamageDashboard",
             "RoomBooking":"RoomBooking",
-            "AddtionalInvoice":"AddtionalInvoice"
+            "AddtionalInvoice":"AddtionalInvoice",
+            "RaiseBug":"RaiseBug"
         },
 
         // Converts "Basic Package" -> "Basic", "Silver Package" -> "Silver", etc.

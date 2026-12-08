@@ -193,10 +193,11 @@
 					</GenericTile>
 					<GenericTile
                     id="idRaiseBug"
-                    visible="{= ${LoginModel>/Role} !== 'DevEmployee' }"
                     class="sapUiTinyMargin glassTile"
                     header="{i18n>BugDetails}"
                     press="TileV_onpressBugRaiseVendor"
+                    visible="{= ${TileVisibility>/RaiseBug}!== 0?true:false }"
+
                 >
 						<TileContent unit="{i18n>managebugs}">
 							<ImageContent src="sap-icon://alert"/>

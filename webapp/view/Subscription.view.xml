@@ -208,7 +208,7 @@
         <Text text="Original Price" class="priceDetailLabel"/>
 
         <Text
-            text="{= '₹' + Number(${packageModel>OriginalPrice}).toFixed(2) }"
+            text="{= Number(${packageModel>OriginalPrice}).toFixed(2) + ' INR' }"
             class="strikePrice"/>
     </HBox>
 
@@ -221,7 +221,7 @@
         <Text text="Package Price" class="priceDetailLabel"/>
 
         <Title
-            text="{= '₹' + Number(${packageModel>FinalPrice}).toFixed(2) }"
+            text="{= Number(${packageModel>FinalPrice}).toFixed(2) + ' INR' }"
             level="H5"
             class="finalPrice"/>
     </HBox>
@@ -237,7 +237,7 @@
         <Text text="CGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
 
         <Text
-            text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2) }"
+            text="{= (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2)+ ' INR' }"
             class="taxAmount"/>
     </HBox>
 
@@ -252,7 +252,7 @@
         <Text text="SGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
 
         <Text
-            text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2) }"
+            text="{= (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2)+ ' INR' }"
             class="taxAmount"/>
     </HBox>
 <!-- IGST -->
@@ -264,7 +264,7 @@
      <Text text="IGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
 
     <Text
-            text="{= '₹' + (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 100).toFixed(2) }"
+            text="{= (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 100).toFixed(2)+ ' INR' }"
             class="taxAmount"/>
     
 
@@ -290,7 +290,7 @@
         </VBox>
 
     <Title
-    text="{= '₹' + (Number(${packageModel>FinalPrice}) * (1 + Number(${packageModel>GSTPercentage}) / 100)).toFixed(2) }"
+    text="{= (Number(${packageModel>FinalPrice}) * (1 + Number(${packageModel>GSTPercentage}) / 100)).toFixed(2) + ' INR' }"
     level="H3"
     class="totalAmount"/>
     </HBox>

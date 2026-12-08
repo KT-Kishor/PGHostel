@@ -872,7 +872,7 @@ onPayNow: async function (oPackage, sButtonId) {
 
             // Create Dialog
             var oDialog = new sap.m.Dialog({
-                contentWidth: "560px",
+                contentWidth: "480px",
                 contentHeight: "auto",
                 resizable: false,
                 draggable: false,
@@ -889,7 +889,7 @@ onPayNow: async function (oPackage, sButtonId) {
                     contentRight: [
                         new sap.m.Text({
                             text: "Trial Available"
-                        }).addStyleClass("trialBadgeGreen")
+                        }).addStyleClass("trialBadgeGreen1")
                     ]
                 }).addStyleClass("trialCustomHeader"),
 
@@ -947,7 +947,7 @@ onPayNow: async function (oPackage, sButtonId) {
                                 items: [
                                     new sap.m.Text({
                                         text: iRemainingTrialDays +
-                                            "-Day Free Trial"
+                                            " - Days Free Trial"
                                     }).addStyleClass("trialBadgeGreen")
                                 ]
                             }).addStyleClass("trialBottomBadgeWrap")
@@ -2159,8 +2159,8 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             trialBadgeText: iRemainingTrialDays + "-Day Free Trial",
             startDate: sStartDateFormatted,
             endDate: sEndDateFormatted,
-            unusedCredit: "₹" + (Number(oUpgrade.UnusedValue) || 0).toFixed(2),
-            amountPayable: "₹" + fAmountPayable,
+            unusedCredit: (Number(oUpgrade.UnusedValue) || 0).toFixed(2) + " INR",
+            amountPayable: fAmountPayable + " INR",
             confirmText: bIsFreeTrial ? "Start Free Trial" : "Confirm & Pay"
         });
 
@@ -2177,6 +2177,8 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 level: sap.ui.core.TitleLevel.H2
             }).addStyleClass("sapUiSmallMarginBottom trialPackageTitle"),
 
+               new sap.m.HBox().addStyleClass("trialDivider"),
+
             new sap.m.HBox({
                 justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                 items: [
@@ -2191,7 +2193,9 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     new sap.m.Text({ text: "Previously Used Free Trial" }).addStyleClass("subDetailLabel"),
                     new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue")
                 ]
-            }).addStyleClass("sapUiTinyMarginBottom")
+            }).addStyleClass("sapUiTinyMarginBottom"),
+
+            
         ];
 
         if (bIsFreeTrial) {
@@ -2202,7 +2206,10 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.Text({ text: "Available Free Trial" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/availableTrialDays}" }).addStyleClass("subDetailValue")
                     ]
-                }).addStyleClass("sapUiSmallMarginBottom"),
+                }).addStyleClass("sapUiTinyMarginBottom"),
+
+                 new sap.m.HBox().addStyleClass("trialDivider"),
+
 
                 new sap.m.HBox({
                     renderType: sap.m.FlexRendertype.Div,
@@ -2210,7 +2217,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.Title({
                             text: "Free Trial Period",
                             level: sap.ui.core.TitleLevel.H5
-                        }).addStyleClass("sapUiTinyMarginBottom")
+                        }).addStyleClass("sapUiTinyMarginBottom trialSectionTitle")
                     ]
                 }).addStyleClass("subDetailDividerTop sapUiSmallMarginTop"),
 
@@ -2228,7 +2235,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.Text({ text: "Trial End Date" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/endDate}" }).addStyleClass("subDetailValue")
                     ]
-                }).addStyleClass("sapUiMediumMarginBottom"),
+                }).addStyleClass("sapUiTinyMarginBottom"),
 
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.Center,
@@ -2236,7 +2243,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.ObjectStatus({
                             text: "{/trialBadgeText}",
                             state: sap.ui.core.ValueState.Success
-                        }).addStyleClass("subTrialPill")
+                        }).addStyleClass("trialBadgeGreen")
                     ]
                 }).addStyleClass("sapUiTinyMarginTop")
             );
@@ -2248,7 +2255,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.Text({ text: "Unused Credit" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue")
                     ]
-                }).addStyleClass("sapUiTinyMarginBottom"),
+                }).addStyleClass(""),
 
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
@@ -2256,7 +2263,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.Text({ text: "Amount Payable Now" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/amountPayable}" }).addStyleClass("subDetailValueBold")
                     ]
-                }).addStyleClass("subDetailDividerTop sapUiSmallMarginTop")
+                }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop")
             );
         }
 
@@ -2270,18 +2277,18 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 new sap.m.ObjectStatus({
                     text: bIsFreeTrial ? "Trial Available" : "Paid Upgrade",
                     state: bIsFreeTrial ? sap.ui.core.ValueState.Success : sap.ui.core.ValueState.Success
-                }).addStyleClass("trialBadgeGreen")
+                }).addStyleClass("trialBadgeGreen1")
             ]
         }).addStyleClass("subTealHeader");
 
         this._oUpgradeConfirmDialog = new sap.m.Dialog({
-            contentWidth: "560px",
+            contentWidth: "480px",
             showHeader: true,
             customHeader: oCustomHeader,
             content: [
                 new sap.m.VBox({
                     items: aContent
-                }).addStyleClass("sapUiMediumMargin")
+                }).addStyleClass("sapUiTinyMarginTop sapUiTinyMarginBottom sapUiMediumMarginBegin sapUiMediumMarginEnd")
             ],
             beginButton: new sap.m.Button({
                 text: "{/confirmText}",
@@ -2396,14 +2403,11 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
                     : "Subscription upgraded successfully using existing credit"
             );
 
-            this._oSubscriptionToUpgrade = null;
+             this._oSubscriptionToUpgrade = null;
 
-            this.getOwnerComponent().getRouter().navTo(
-                "RouteSubscription",
-                { sPath: "ViewSubscrption",
-                  from:"Subscription"
-                 }
-            );
+setTimeout(function () {
+    this.getOwnerComponent().getRouter().navTo("TilePage");
+}, 1000);
 
             return;
         }
@@ -2457,12 +2461,10 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 
                     that._oSubscriptionToUpgrade = null;
 
-                    that.getOwnerComponent()
-                        .getRouter()
-                        .navTo("RouteSubscription", {
-                            sPath: "ViewSubscrption",
-                            from:"Subscription"
-                        });
+                    setTimeout(function () {
+                  that.getOwnerComponent().getRouter().navTo("TilePage");
+                   }, 1000);
+
 
                 } else {
                     MessageToast.show("Payment Verification Failed");

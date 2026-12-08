@@ -19,6 +19,8 @@ sap.ui.define([
              var oModel = this.getOwnerComponent().getModel("TileVisibility");
 
                  this.getView().setModel(oModel, "TileVisibility");
+                this.Tiledata=this.getView().getModel("TileVisibility").getData()
+
 
             this.getBusyDialog();
             this.getView().setModel(new JSONModel([]), "HostelModel");
@@ -1146,7 +1148,8 @@ if (this.data.Status === "Assigned") {
                     "InvoiceNavContext"
                 );
 
-                if (ID.Status === "Confirmed") {
+
+                if (ID.Status === "Confirmed" && this.Tiledata.ManageInvoice===1) {
 
 
                     sap.m.MessageBox.confirm(
@@ -1177,6 +1180,24 @@ if (this.data.Status === "Assigned") {
                             }
                         }
                     );
+                }else if(ID.Status === "Confirmed"){
+                        sap.m.MessageBox.show(
+    this.i18nModel.getText("recordUpdatedSuccessfully"),
+    {
+        title: this.i18nModel.getText("success"),
+        icon: sap.m.MessageBox.Icon.SUCCESS,
+        actions: [sap.m.MessageBox.Action.OK],
+        styleClass: "myUnifiedBtn",
+        onClose: (sAction) => {
+            if (sAction === sap.m.MessageBox.Action.OK) {
+                this.getOwnerComponent()
+                    .getModel("InvoiceNavContext")
+                    .setData({});
+            }
+        }
+    }
+);
+                  
                 }
 
             } catch (oError) {
