@@ -11,7 +11,8 @@
 		<headerContent>
 			<Text
                 id="idWelcomeUser"
-                text="{= ${i18n>welcomeUser} + ' ' + ${LoginModel>/EmployeeName} }"
+                text="{= ${i18n>welcomeUser} + ' ' + ${LoginModel>/EmployeeName}
+                    + (%{LoginModel>/Role} ? ' (' + %{LoginModel>/Role} + ')' : '') }"
                 class="boldBlueText sapUiSmallMarginBegin"
             />
 			<ToolbarSpacer />

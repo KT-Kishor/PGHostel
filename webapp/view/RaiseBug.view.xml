@@ -112,8 +112,7 @@
                         visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"/>
 						<Button text="{i18n>download}"  
                         tooltip="{i18n>downloadBranchData}" press="RB_onDownload"
-                        class="myUnifiedBtn"
-                        visible="{= ${LoginModel>/Role} !== 'Front Office Employee' }"/>
+                        class="myUnifiedBtn"/>
 					</OverflowToolbar>
 				</headerToolbar>
 				<columns>

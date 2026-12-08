@@ -182,7 +182,6 @@
 
                             press="onDownloadCoupons"
                             class="myUnifiedBtn"
-                            visible="{= ${LoginModel>/Role} !== 'Front Office Employee' }"
                         />
                     </OverflowToolbar>
                 </headerToolbar>

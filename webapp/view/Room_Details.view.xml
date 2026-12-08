@@ -131,9 +131,7 @@
                             text="{i18n>download}"
                             tooltip="{i18n>download}"
                             press="RD_onDownload"
-                            class="myUnifiedBtn"
-
-                            visible="{= ${LoginModel>/Role} !== 'Front Office Employee' }"/>
+                            class="myUnifiedBtn"/>
 					</OverflowToolbar>
 				</headerToolbar>
 				<columns>
