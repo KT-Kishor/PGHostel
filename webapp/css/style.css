@@ -2723,6 +2723,24 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   transform: none !important;
 }
 
+.sapMGT.bookNowTile.sapMGTStateDisabled > .sapMGTHdrContent {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0 0.75rem !important;
+}
+
+.sapMGT.bookNowTile.sapMGTStateDisabled > .sapMGTContent:empty {
+  display: none !important;
+}
+
+.sapMGT.bookNowTile.sapMGTStateDisabled .sapMGTTitle,
+.sapMGT.bookNowTile.sapMGTStateDisabled .sapMGTTitle > .sapMTextMaxLine {
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+}
+
 /* Kill UI5 overlay glare */
 .sapMGTOverlay {
   display: none !important;

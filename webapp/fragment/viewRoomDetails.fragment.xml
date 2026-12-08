@@ -186,7 +186,11 @@
                             id="bookTile"
                             class="priceItem defaultTile bookNowTile"
                             frameType="OneByHalf"
-                            header="{= ${HostelModel>/Visible} ? ${i18n>adminBookingBookNow} : ${i18n>occupied} }"
+                            header="{= ${HostelModel>/Visible}
+                                ? (%{VisibilityModel>/BookNowvisible} === false
+                                    ? ${i18n>onlineBookingUnavailable}
+                                    : ${i18n>adminBookingBookNow})
+                                : ${i18n>occupied} }"
                             state="{= %{VisibilityModel>/BookNowvisible} === false ? 'Disabled' : 'Loaded' }"
                             press=".onConfirmBooking"
                         />
