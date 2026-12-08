@@ -1885,21 +1885,103 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         // THANK YOU MESSAGE
         // =========================================
 
-        if (currentY + 20 > pageHeight - 35) {
-            doc.addPage();
-            currentY = 20;
+// =========================================
+// THANK YOU - LEFT & SIGNATURE - RIGHT
+// =========================================
+const signatureHeight = 38;
+
+if (currentY + signatureHeight > pageHeight - 35) {
+    doc.addPage();
+    currentY = 20;
+}
+
+currentY += 5;
+
+// LEFT SIDE - THANK YOU
+doc.setFontSize(11);
+doc.setFont("times", "normal");
+
+doc.text(
+    "Thank you for choosing us.",
+    margin,
+    currentY + 5
+);
+
+// RIGHT SIDE - COMPANY SIGNATURE
+const signatureRightX = pageWidth - margin;
+const signatureY = currentY;
+
+doc.setFont("helvetica", "bold");
+doc.setFontSize(10);
+
+const companyname = "For: " + (CompanyData.companyName || "");
+
+doc.text(
+    companyname,
+    signatureRightX,
+    signatureY + 5,
+    { align: "right" }
+);
+
+// SIGNATURE IMAGE - BELOW COMPANY NAME
+const signatureData = CompanyData.signature;
+
+if (signatureData) {
+    let signatureImg = signatureData;
+
+    if (
+        typeof signatureData === "object" &&
+        signatureData.type === "Buffer" &&
+        Array.isArray(signatureData.data)
+    ) {
+        const signatureBinary = new Uint8Array(signatureData.data);
+        let signatureString = "";
+
+        for (let j = 0; j < signatureBinary.length; j++) {
+            signatureString += String.fromCharCode(signatureBinary[j]);
         }
 
-        currentY += 5;
+        signatureImg = "data:image/png;base64," + btoa(signatureString);
 
-        doc.setFontSize(11);
-        doc.setFont("times", "normal");
+    } else if (
+        typeof signatureData === "string" &&
+        !signatureData.startsWith("data:image/")
+    ) {
+        signatureImg = "data:image/png;base64," + signatureData;
+    }
 
-        doc.text(
-            "Thank you for choosing us.",
-            margin,
-            currentY
-        );
+    doc.addImage(
+        signatureImg,
+        "PNG",
+        signatureRightX - 35,
+        signatureY + 7,
+        40,
+        12
+    );
+}
+
+// HEAD OF COMPANY - BELOW SIGNATURE
+doc.setFont("helvetica", "bold");
+doc.setFontSize(10);
+
+doc.text(
+    CompanyData.headOfCompany || "",
+    signatureRightX,
+    signatureY + 22,
+    { align: "right" }
+);
+
+// DESIGNATION
+doc.setFont("helvetica", "normal");
+doc.setFontSize(9);
+
+doc.text(
+    CompanyData.designation || "",
+    signatureRightX,
+    signatureY + 27,
+    { align: "right" }
+);
+
 
         // =========================================
         // FOOTER ON ALL PAGES
