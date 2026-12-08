@@ -483,28 +483,6 @@ sap.ui.define([
             return utils._LCvalidateGstNumber(oGST, "ID");
         },
 
-        // GST Number and Company Name must be either both filled or both empty.
-        _validateVendorGSTCompanyPair: function () {
-            const C = this.byId.bind(this);
-            const oGST = C("V_id_GSTIN");
-            const oCompany = C("V_id_CompanyName");
-            if (!oGST || !oCompany) return true;
-            const bGST = !!(oGST.getValue() || "").trim();
-            const bCompany = !!(oCompany.getValue() || "").trim();
-            oCompany.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
-            if (bGST === bCompany) {
-                oCompany.setValueState("None");
-                if (!bGST) oGST.setValueState("None");
-                return true;
-            }
-            const oEmpty = bGST ? oCompany : oGST;
-            if (!(oEmpty === oGST && oGST.getValueState() === "Error")) {
-                oEmpty.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
-            }
-            oEmpty.setValueState("Error");
-            return false;
-        },
-
         BT_onsavebuttonpress: async function () {
             const bConfirm = await new Promise((resolve) => {
                 sap.m.MessageBox.confirm(
@@ -546,8 +524,7 @@ sap.ui.define([
                     utils._LCstrictValidationComboBox(C("V_id_StdCode"), "ID") === true &&
                     utils._LCvalidateISDmobile(C("V_id_MobileNo"), std) === true &&
                     utils._LCvalidateAddress(C("V_id_Address")) === true &&
-                    this._validateVendorGSTNumber() === true &&
-                    this._validateVendorGSTCompanyPair() === true;
+                    this._validateVendorGSTNumber() === true;
 
                 if (!isValid) {
                     MessageToast.show(this.i18nModel.getText("MSfillallfields"));
@@ -1026,13 +1003,8 @@ sap.ui.define([
                 utils._LCvalidateGstNumber(oGST, "ID");
                 return;
             }
-            if (id.includes("V_id_CompanyName")) { // Required once GST is filled
-                const oCompany = oEvent.getSource();
-                const oGST = this.byId("V_id_GSTIN");
-                oCompany.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
-                const bNeedsCompany = !!(oGST && (oGST.getValue() || "").trim());
-                const bEmpty = !(oCompany.getValue() || "").trim();
-                oCompany.setValueState(bNeedsCompany && bEmpty ? "Error" : "None");
+            if (id.includes("V_id_CompanyName")) { // Company name is independent
+                oEvent.getSource().setValueState("None");
             }
         },
 

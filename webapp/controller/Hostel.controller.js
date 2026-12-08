@@ -6688,9 +6688,7 @@ sap.ui.define(
           }
         }
         if (!oFirstBad) {
-          const bGSTOk = this._validateAdminGSTNumber();
-          const oPairBad = this._validateAdminGSTCompanyPair();
-          oFirstBad = bGSTOk ? oPairBad : C("adminGSTIN");
+          if (!this._validateAdminGSTNumber()) oFirstBad = C("adminGSTIN");
         }
         if (!oFirstBad) {
           const bDocuments = (M.getProperty("/Documents") || []).some(
@@ -6733,31 +6731,6 @@ sap.ui.define(
           return true;
         }
         return utils._LCvalidateGstNumber(oGST, "ID");
-      },
-
-      // Enforced on Register: GST Number and Company Name are optional, but
-      // they must be provided together: either both filled or both empty.
-      _validateAdminGSTCompanyPair: function () {
-        const C = this.byId.bind(this);
-        const oGST = C("adminGSTIN");
-        const oCompany = C("adminCompanyName");
-        if (!oGST || !oCompany) return null;
-        const bGST = !!(oGST.getValue() || "").trim();
-        const bCompany = !!(oCompany.getValue() || "").trim();
-        oCompany.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
-        if (bGST === bCompany) {
-          oCompany.setValueState("None");
-          if (!bGST) oGST.setValueState("None");
-          return null;
-        }
-        const oEmpty = bGST ? oCompany : oGST;
-        // Keep an existing GST format error text when the GST field is the
-        // offender; otherwise show the pair message.
-        if (!(oEmpty === oGST && oGST.getValueState() === "Error")) {
-          oEmpty.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
-        }
-        oEmpty.setValueState("Error");
-        return oEmpty;
       },
 
       _initAdminSignupModel: function () {
@@ -7241,20 +7214,13 @@ sap.ui.define(
         this._updateAdminSignupProgress();
       },
 
-      // Mirrors the other form fields: live typing validates only the field
-      // being edited. GST checks its format, Company Name checks that it is
-      // present whenever a GST Number has been entered.
+      // Live typing validates only the field being edited: GST checks its
+      // format, Company Name is independent and never validated.
       ADMIN_onGSTCompanyLiveChange: function (oEvent) {
         const oField = oEvent && oEvent.getSource ? oEvent.getSource() : null;
         if (!oField) return;
-        const oGST = this.byId("adminGSTIN");
-        if (oField === oGST) {
+        if (oField === this.byId("adminGSTIN")) {
           this._validateAdminGSTNumber();
-        } else {
-          oField.bindProperty("valueStateText", "i18n>vrErrGSTCompanyPair");
-          const bNeedsCompany = !!(oGST && (oGST.getValue() || "").trim());
-          const bEmpty = !(oField.getValue() || "").trim();
-          oField.setValueState(bNeedsCompany && bEmpty ? "Error" : "None");
         }
         this._updateAdminSignupProgress();
       },

@@ -174,8 +174,7 @@
                         <Input id="adminCompanyName" value="{AdminSignupModel>/CompanyName}" width="100%"
                                valueLiveUpdate="true" maxLength="100"
                                placeholder="{i18n>vrCompanyNamePlaceholder}"
-                               liveChange="ADMIN_onGSTCompanyLiveChange"
-                               valueStateText="{i18n>vrErrGSTCompanyPair}"/>
+                               liveChange="ADMIN_onGSTCompanyLiveChange"/>
                     </HBox>
                 </VBox>
             </HBox>

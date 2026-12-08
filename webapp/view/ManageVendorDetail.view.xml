@@ -267,7 +267,6 @@
                                             maxLength="100"
                                             liveChange="onAdminLiveValidate"
                                             editable="{editable>/Edit}"
-                                            valueStateText="{i18n>vrErrGSTCompanyPair}"
                                         />
 									</f:content>
 								</f:SimpleForm>

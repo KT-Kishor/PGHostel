@@ -213,6 +213,7 @@
                 valueStateText="{i18n>MSenterValidEmail}"
                 visible="{= ${LoginViewModel>/forgotStep} === 1 }"
                 maxLength="100"
+                submit="onValidateUser"
             />
             <HBox justifyContent="End">
                 <Button
@@ -245,6 +246,7 @@
                 type="Text"
                 valueStateText="{i18n>pleaseenteravalidOTP}"
                 visible="{= ${LoginViewModel>/forgotStep} === 2 }"
+                submit="_onVerifyOTP"
             />
             <HBox justifyContent="SpaceBetween">
                 <Button

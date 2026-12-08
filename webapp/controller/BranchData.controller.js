@@ -655,20 +655,69 @@ _setDefaultCountryIndiaBranch: function() {
     }
 },
 onusernameChange: function (oEvent) {
-    utils._LCstrictValidationComboBox(oEvent.getSource(), "ID");
-
     var oComboBox = oEvent.getSource();
+    utils._LCstrictValidationComboBox(oComboBox, "ID");
 
     var oSelectedItem = oComboBox.getSelectedItem();
+    var oVendor = oSelectedItem
+        ? oSelectedItem.getBindingContext("vendorBranchs").getObject()
+        : this._findVendorByName(oComboBox.getValue());
 
-    if (oSelectedItem) {
-        this.oSelectedData = oSelectedItem
-            .getBindingContext("vendorBranchs")
-            .getObject();
-            }
-            this.getView().getModel("MDmodel").setProperty("/stdCode", this.oSelectedData?.STDCode || "");
-            this.getView().getModel("MDmodel").setProperty("/Contact", this.oSelectedData?.MobileNo || "");
+    this.oSelectedData = oVendor || null;
 
+    // Prefill the branch contact details from the selected vendor.
+    var oMDModel = this.getView().getModel("MDmodel");
+
+    // Clearing the vendor selection must also clear everything it prefilled.
+    if (!oVendor) {
+        oMDModel.setProperty("/stdCode", "");
+        oMDModel.setProperty("/Contact", "");
+        oMDModel.setProperty("/GSTIN", "");
+        var oClearedGst = sap.ui
+            .getCore()
+            .byId(this.getView().createId("MC_id_CustomGst"));
+        if (oClearedGst) oClearedGst.setValue("");
+        this.MC_ValidateGstNumber();
+        return;
+    }
+
+    oMDModel.setProperty("/stdCode", oVendor.STDCode || "");
+    oMDModel.setProperty("/Contact", oVendor.MobileNo || "");
+    oMDModel.setProperty("/GSTIN", oVendor.GSTIN || "");
+
+    // Fire the GST input's own change handling so its value state, tax
+    // section and normalised (upper-case) value follow the prefilled GSTIN.
+    var oGstInput = sap.ui
+        .getCore()
+        .byId(this.getView().createId("MC_id_CustomGst"));
+    if (oGstInput) {
+        oGstInput.setValue(oVendor.GSTIN || "");
+        // Runs the GST change handling (empty input just clears its state).
+        this.MC_ValidateGstNumber();
+    }
+},
+
+_findVendorByName: function (sUserName) {
+    var sName = (sUserName || "").trim();
+    if (!sName) return null;
+    var aVendors = this.getView().getModel("vendorBranchs")?.getData();
+    if (!Array.isArray(aVendors)) return null;
+    return aVendors.find(function (oVendor) {
+        return (oVendor.UserName || "").trim() === sName;
+    }) || null;
+},
+
+_resolveVendorForBranch: function (oBranchData) {
+    var aVendors = this.getView().getModel("vendorBranchs")?.getData();
+    if (!Array.isArray(aVendors) || !oBranchData) return null;
+    var sEmail = (oBranchData.EmailID || "").trim().toLowerCase();
+    var sUserID = String(oBranchData.UserID || "").trim();
+    return aVendors.find(function (oVendor) {
+        if (sEmail && (oVendor.EmailID || "").trim().toLowerCase() === sEmail) return true;
+        return !!sUserID && String(oVendor.UserID || "").trim() === sUserID;
+    }) || aVendors.find(function (oVendor) {
+        return (oVendor.UserName || "") === (oBranchData.UserName || "");
+    }) || null;
 },
 
         MD_onSaveButtonPress: async function() {
@@ -1505,9 +1554,20 @@ this.getView().setModel(
             // ------------------ MAIN MODEL ------------------
             var oMDmodel = oView.getModel("MDmodel");
 
+            // Resolve the branch's vendor so the vendor combo displays the
+            // matching email/user name when the dialog opens in edit mode.
+            var oBranchVendor = this._resolveVendorForBranch(oData);
+            this.oSelectedData = oBranchVendor ||
+                (oData.EmailID ? {
+                    EmailID: oData.EmailID,
+                    UserID: oData.UserID,
+                    UserName: oData.UserName || ""
+                } : null);
+
             oMDmodel.setData({
                 BranchID: oData.BranchID,
                 Name: oData.Name,
+                UserName: oBranchVendor ? oBranchVendor.UserName : (oData.UserName || ""),
                 Address: oData.Address,
                 LandMark: oData.LandMark,
                 PropertyType: oData.PropertyType,
