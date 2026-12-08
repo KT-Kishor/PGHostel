@@ -1100,7 +1100,7 @@ _activateSubscription: async function (
 
             MessageBox.success(
                 "Your " + iTrialDays +
-                "-day free trial for " +
+                "-days free trial for " +
                 oPackage.PackageName +
                 " has been activated successfully!",
                 {
@@ -2257,7 +2257,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             new sap.m.Title({
                 text: "{/packageName}",
                 level: sap.ui.core.TitleLevel.H2
-            }).addStyleClass("sapUiSmallMarginBottom trialPackageTitle"),
+            }).addStyleClass("sapUiTinyMarginBottom trialPackageTitle"),
 
                new sap.m.HBox().addStyleClass("trialDivider"),
 
@@ -2479,17 +2479,22 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 
             await this._finalizeUpgrade(this.upgradePayload, null);
 
-            MessageToast.show(
-                bIsFreeTrial
-                    ? `${iRemainingTrialDays} days free trial activated successfully`
-                    : "Subscription upgraded successfully using existing credit"
-            );
+          sap.m.MessageBox.success(
+    bIsFreeTrial
+        ? `Your ${iRemainingTrialDays}-days free trial for ${oPackage.PackageName} has been activated successfully!`
+        : "Subscription upgraded successfully using existing credit",
+    {
+        title: "Success",
+        actions: [sap.m.MessageBox.Action.OK],
+        onClose: function () {
+            this.getOwnerComponent().getRouter().navTo("TilePage");
+        }.bind(this)
+    }
+);
 
              this._oSubscriptionToUpgrade = null;
 
-setTimeout(function () {
-    this.getOwnerComponent().getRouter().navTo("TilePage");
-}, 1000);
+
 
             return;
         }
