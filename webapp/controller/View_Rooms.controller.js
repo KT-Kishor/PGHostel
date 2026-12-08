@@ -3442,9 +3442,9 @@ sap.ui.define([
 
                 });
                 sap.m.MessageBox.success(
-                    this.i18nModel.getText("Yourenquiryhasbeensubmittedsuccessfullyteamwillcontactyousoon"),
+                    this.i18nModel.getText("roomEnquiryReceivedMessage", [oData.BranchName]),
                     {
-                        title: this.i18nModel.getText("RequestSubmitted"),
+                        title: this.i18nModel.getText("roomEnquiryReceivedTitle"),
                         actions: [sap.m.MessageBox.Action.OK],
                         emphasizedAction: sap.m.MessageBox.Action.OK,
                         styleClass: "myUnifiedBtn",

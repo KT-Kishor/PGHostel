@@ -10,6 +10,7 @@ sap.ui.define([
     return BaseController.extend("sap.ui.com.project1.controller.TilePage", {
         Formatter: Formatter,
         onInit: function () {
+            this.getView().addStyleClass("blur-background");
             this._initGuideStateModel();
             this.getOwnerComponent().getRouter().getRoute("TilePage").attachMatched(this._onRouteMatched, this);
         },
@@ -39,6 +40,7 @@ sap.ui.define([
         },
 
         _onRouteMatched: async function () {
+            this.getView().addStyleClass("blur-background");
             this.getBusyDialog()
             var LoginFUnction = await this.commonLoginFunction("TilePage");
             if (!LoginFUnction) return;
@@ -50,6 +52,7 @@ sap.ui.define([
                  || this.LoginModel.getProperty("/Role")==="Branch Manager"){
                    await this.SubscriptionReadCall();
                       }
+            this.getView().removeStyleClass("blur-background");
              this.getView().setModel(
                 new JSONModel({
                     tokens: []
