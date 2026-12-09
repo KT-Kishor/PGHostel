@@ -29,10 +29,12 @@ sap.ui.define([
         _onRouteMatched: async function (oEvent) {
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
 
+            const bRouteEntry = typeof oEvent?.getParameter === "function";
             let encodedUserID;
 
             // Case 1: called from router
-            if (oEvent && typeof oEvent.getParameter === "function") {
+            if (bRouteEntry) {
+                this.clearLoginSession();
                 const oArgs = oEvent.getParameter("arguments") || {};
                 encodedUserID = oArgs.UserID;
                 this._pendingVendorArgs = oArgs;
@@ -77,9 +79,8 @@ sap.ui.define([
 
             this.sUserID = decodedUserID;
 
-            // Allow access only when the current login belongs to this deeplink user.
-            // A different/no active user must complete OTP, which then becomes the active login.
-            if (!this._isVendorAccessAllowed()) {
+            // Route entries always require fresh OTP; a verified continuation can resume.
+            if (bRouteEntry || !this._isVendorAccessAllowed()) {
                 this._bPendingVendorRoute = true;
                 this.getView().addStyleClass("blur-background");
 
