@@ -72,7 +72,7 @@ sap.ui.define([
                            const oPackageModel = this.getView().getModel("packageModel");
 
 const iGSTPercentage = Number(
-    this.getView().getModel("CompanyDetailsModel").getProperty("/GSTPercentage")
+    this.getView().getModel("CompanyDetailsModel").getData()[0].GSTPercentage 
 ) || 18;
 
 const gstin =this.getView().getModel("CompanyDetailsModel").getData()[0].gstin
@@ -1718,7 +1718,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
 
         if(PaymentPayload.data?.Update && this.UnusedValue > 0){
             summaryBody.push([
-                `Amount Paid (${sCurrency}) :`,
+                `Balance credit Amount (${sCurrency}) :`,
                 formatAmount(this.UnusedValue)
             ]);
             fGrandTotal=Number(fGrandTotal)-Number(this.UnusedValue)
@@ -2295,6 +2295,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             startDate: sStartDateFormatted,
             endDate: sEndDateFormatted,
             unusedCredit: (Number(oUpgrade.UnusedValue) || 0).toFixed(2) + " INR",
+            PackagePrice:fNewPrice.toFixed(2) + " INR",
             amountPayable: fAmountPayable + " INR",
             confirmText: bIsFreeTrial ? "Start Free Trial" : "Confirm & Pay"
         });
@@ -2318,7 +2319,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                 items: [
                     new sap.m.Text({ text: "Current Plan" }).addStyleClass("subDetailLabel"),
-                    new sap.m.Text({ text: "{/currentPlan}" }).addStyleClass("subDetailValue")
+                    new sap.m.Text({ text: "{/currentPlan}" }).addStyleClass("subDetailValue1")
                 ]
             }).addStyleClass("sapUiTinyMarginBottom"),
 
@@ -2326,7 +2327,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                 items: [
                     new sap.m.Text({ text: "Previously Used Free Trial" }).addStyleClass("subDetailLabel"),
-                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue")
+                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue1")
                 ]
             }).addStyleClass("sapUiTinyMarginBottom"),
 
@@ -2339,7 +2340,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
                         new sap.m.Text({ text: "Available Free Trial" }).addStyleClass("subDetailLabel"),
-                        new sap.m.Text({ text: "{/availableTrialDays}" }).addStyleClass("subDetailValue")
+                        new sap.m.Text({ text: "{/availableTrialDays}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("sapUiTinyMarginBottom"),
 
@@ -2360,7 +2361,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
                         new sap.m.Text({ text: "Trial Start Date" }).addStyleClass("subDetailLabel"),
-                        new sap.m.Text({ text: "{/startDate}" }).addStyleClass("subDetailValue")
+                        new sap.m.Text({ text: "{/startDate}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("sapUiTinyMarginBottom"),
 
@@ -2368,7 +2369,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
                         new sap.m.Text({ text: "Trial End Date" }).addStyleClass("subDetailLabel"),
-                        new sap.m.Text({ text: "{/endDate}" }).addStyleClass("subDetailValue")
+                        new sap.m.Text({ text: "{/endDate}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("sapUiTinyMarginBottom"),
 
@@ -2387,10 +2388,18 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
+                        new sap.m.Text({ text: "Package Price" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "{/PackagePrice}" }).addStyleClass("subDetailValue1")
+                    ]
+                }).addStyleClass(""),
+
+                new sap.m.HBox({
+                    justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                    items: [
                         new sap.m.Text({ text: "Unused Credit" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue1")
                     ]
-                }).addStyleClass(""),
+                }).addStyleClass("sapUiTinyMarginTop"),
 
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
