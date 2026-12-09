@@ -41,7 +41,9 @@
                     /> -->
                 </HBox>
                 <!-- UPGRADE CONTEXT BANNER -->
-                <MessageStrip visible="{PageModeModel>/IsUpgradeMode}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue} + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }"/>
+                <MessageStrip visible="{PageModeModel>/IsUpgradeMode}" 
+                  class="sapUiSmallMarginBottom Messagestripcolor" 
+                 text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue}.toFixed(2) + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }"/>
                 <!-- FLEX -->
        
 <FlexBox

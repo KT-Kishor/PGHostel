@@ -1718,7 +1718,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
 
         if(PaymentPayload.data?.Update && this.UnusedValue > 0){
             summaryBody.push([
-                `Balance credit Amount (${sCurrency}) :`,
+                `Balance Amount (${sCurrency}) :`,
                 formatAmount(this.UnusedValue)
             ]);
             fGrandTotal=Number(fGrandTotal)-Number(this.UnusedValue)
@@ -2297,7 +2297,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             unusedCredit: (Number(oUpgrade.UnusedValue) || 0).toFixed(2) + " INR",
             PackagePrice:fNewPrice.toFixed(2) + " INR",
             amountPayable: fAmountPayable + " INR",
-            confirmText: bIsFreeTrial ? "Start Free Trial" : "Confirm & Pay"
+            confirmText: bIsFreeTrial ? "Start Free Trial" : fAmountPayable==="0.00" ? "Confirm": "Confirm & Pay"
         });
 
         this._hideBusy();
@@ -2404,7 +2404,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
-                        new sap.m.Text({ text: "Amount Payable Now" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: fAmountPayable==="0.00" ?"Amount Payable (Non-Refundable)" : "Amount Payable" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/amountPayable}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop")
