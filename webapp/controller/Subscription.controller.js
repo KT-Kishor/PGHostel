@@ -2396,7 +2396,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
-                        new sap.m.Text({ text: "Unused Credit" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "Balance Amount(Unused Credit)" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("sapUiTinyMarginTop"),
@@ -3020,9 +3020,14 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         /* ===================== COMPARE FEATURE ===================== */
 
         /* TOGGLE ADD/REMOVE PACKAGE TO COMPARE LIST */
-      onAddToCompare: function (oEvent) {
+  onAddToCompare: function (oEvent) {
 
     let oContext = oEvent.getSource().getBindingContext("packageModel");
+
+    if (!oContext) {
+        return;
+    }
+
     let oPackage = oContext.getObject();
 
     let sTier = this._normalizePackageTier(oPackage.PreferredPackage);
@@ -3031,6 +3036,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 
     let aItems = oCompareModel.getProperty("/items") || [];
 
+    // Find package
     let iIndex = aItems.findIndex(function (o) {
         return String(o.PackageID) === String(oPackage.PackageID);
     });
@@ -3040,8 +3046,6 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         // Remove package
         aItems.splice(iIndex, 1);
 
-        oCompareModel.setProperty("/selectedTiers/" + sTier, false);
-
     } else {
 
         // Add package dynamically
@@ -3050,15 +3054,20 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
             PackageName: oPackage.PackageName,
             Tier: sTier
         });
-
-        oCompareModel.setProperty("/selectedTiers/" + sTier, true);
     }
+
+    // Recalculate selected tiers
+    let oSelectedTiers = {};
+
+    aItems.forEach(function (oItem) {
+        oSelectedTiers[oItem.Tier] = true;
+    });
 
     // Update model
     oCompareModel.setProperty("/items", aItems);
     oCompareModel.setProperty("/count", aItems.length);
+    oCompareModel.setProperty("/selectedTiers", oSelectedTiers);
 
-    // Refresh button text
     oCompareModel.refresh(true);
 },
 

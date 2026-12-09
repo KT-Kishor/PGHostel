@@ -322,7 +322,7 @@
         type="Emphasized"
         class="subscribeBtn sapUiTinyMarginEnd"
         press="onAddToCompare"
-        visible="{= !${PageModeModel>/IsUpgradeMode} }"/>
+        />
 
     <!-- FREE TRIAL -->
 <Button
@@ -486,9 +486,9 @@
                 id="idCompareFloatBtn"
                 icon="sap-icon://compare"
                 text="Compare ({compareModel>/count})"
-                visible="{= ${PageModeModel>/IsApplySubscription} &amp;&amp; !${PageModeModel>/IsUpgradeMode} &amp;&amp; ${compareModel>/count} > 0 }"
+                visible="{= ${PageModeModel>/IsApplySubscription} &amp;&amp; ${compareModel>/count} > 0 }"
                 press="onOpenCompareDialog"
-                class="compareFloatingBtn"
+                class="compareFloatingBtn myUnifiedBtn"
             />
         </content>
     </Page>
