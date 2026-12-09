@@ -28,8 +28,9 @@
                     class="sapUiSmallMarginBottom"
                 >
                     <Title
-                        text="{= ${PageModeModel>/IsUpgradeMode} ? 'Upgrade Your Package' : 'Available Packages' }"
+                        text="Package Details"
                         level="H2"
+                        class="trialPackageTitle"
                     />
                     <!-- <Button
                         text="Add Package"
@@ -332,7 +333,7 @@
     <Button
     id="idSubscribeBtn"
         text="{= ${PageModeModel>/IsUpgradeMode}
-            ? (${packageModel>PackageID} === ${upgradeModel>/OldPackageID} ? 'Your Current Plan' : 'Upgrade to This Plan')
+            ? (${packageModel>PackageID} === ${upgradeModel>/OldPackageID} ? 'Your Current Plan' : 'Upgrade To This Plan')
             : (${packageModel>IsSubscribedActive} ? 'Current Plan' : 'Subscribe') }"
         width="{= ${PageModeModel>/IsUpgradeMode} ? '100%' : (${packageModel>FreeTrialDays} > 0 ? '48%' : '48%') }"
         type="Emphasized"
@@ -357,12 +358,11 @@
             <!-- SECTION 2: MY SUBSCRIPTIONS (tile view)               -->
             <!-- Visible only when PageModeModel>/IsViewSubscription   -->
             <!-- ==================================================== -->
-            <FlexBox visible="{PageModeModel>/IsViewSubscription}" wrap="NoWrap" justifyContent="Center" alignItems="Center" renderType="Bare" class="subscriptionContainer" items="{path: 'CustomerSubscriptionModel>/'}">
+            <!-- <FlexBox visible="false" wrap="NoWrap" justifyContent="Center" alignItems="Center" renderType="Bare" class="subscriptionContainer" items="{path: 'CustomerSubscriptionModel>/'}">
                 <items>
                     <VBox width="500px" minHeight="360px" justifyContent="SpaceBetween" class="packageCard" 
                      visible="{= !(${CustomerSubscriptionModel>PackageDisplayName} === 'Basic Package' &amp;&amp; ${CustomerSubscriptionModel>StatusText} === 'Expired')}">
                         <VBox>
-                            <!-- HEADER -->
                             <VBox class="packageHeader">
                                 <HBox
                                     justifyContent="SpaceBetween"
@@ -397,7 +397,6 @@
                                     formatter: '.Formatter.DateFormat'
                                 }" />
                             </VBox>
-                            <!-- BODY -->
                      
                             <VBox class="sapUiSmallMargin">
                                          <FlexBox
@@ -435,7 +434,6 @@
     </items>
 
 </FlexBox>
-                                <!-- DAYS REMAINING -->
                                 <HBox
                                     alignItems="Center"
                                     class="sapUiSmallMarginTop"
@@ -449,7 +447,6 @@
                                 </HBox>
                             </VBox>
                         </VBox>
-                        <!-- ACTIONS -->
                         <VBox class="sapUiSmallMargin">
                             <HBox
                                 justifyContent="Center"
@@ -463,7 +460,6 @@
                                     press="onRenewSubscription"
                                     visible="{= !${CustomerSubscriptionModel>IsCurrentlyActive} }"
                                 />
-                                    <!-- visible="{= ${CustomerSubscriptionModel>IsCurrentlyActive} &amp;&amp; ${CustomerSubscriptionModel>PackageDisplayName} !=='Platinum Package'}" -->
 
                                 <Button
                                     text="Upgrade Subscription"
@@ -477,7 +473,7 @@
                         </VBox>
                     </VBox>
                 </items>
-            </FlexBox>
+            </FlexBox> -->
             <!-- FLOATING COMPARE BUTTON (only relevant on the "Apply/Subscribe" page, not during upgrade) -->
             <Button
                 id="idCompareFloatBtn"

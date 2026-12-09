@@ -16200,7 +16200,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     color: #00b7c7 !important;
     font-size: 25px !important;
     font-weight: 700 !important;
-    margin-bottom: 8px !important;
+    margin-top: 4px !important;
 }
 
 /* Divider */
@@ -16208,7 +16208,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     height: 1px !important;
     width: 100% !important;
     background: #e5e7eb !important;
-    margin: 8px 0 !important;
+    margin: 7px 0 !important;
 }
 
 /* Detail Rows */

@@ -3061,7 +3061,10 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
         },
            TileV_onpresscustomerSubscription: function () {
        
-             this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ViewSubscrption",from:"Tilepage"});
+                this.getOwnerComponent().getRouter().navTo("RouteSubscription", {
+                sPath: "ApplySubscription",
+                from:"UpgardeSubscription"
+            });
 
         },
 

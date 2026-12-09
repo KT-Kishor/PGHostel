@@ -253,10 +253,18 @@ _getPackages: async function () {
     this._showBusy();
 
     try {
+                var UserID
+                if(this.LoginModel.getProperty("/Role")==="Admin"){
+                UserID=this.LoginModel.getProperty("/UserID")
+                    
+                }else{
+                 UserID = this.LoginModel.getProperty("/Type")
+
+                }
         const [oPkgResponse, oSubResponse] = await Promise.all([
             this.ajaxReadWithJQuery("Package"),
             this.ajaxReadWithJQuery("Subscription", {
-                UserID: this.LoginModel.getProperty("/UserID")
+                UserID: UserID
             })
         ]);
 
@@ -272,7 +280,6 @@ _getPackages: async function () {
         var oToday = new Date();
         oToday.setHours(0, 0, 0, 0);
 
-        // Convert dates to local calendar-day timestamps
         var fnGetDateOnly = function (vDate) {
             if (!vDate) {
                 return null;
@@ -320,10 +327,7 @@ _getPackages: async function () {
 
             var sPackageID = oSub.PackageID;
 
-            // -------------------------------------------------
             // Keep latest subscription record for each package
-            // -------------------------------------------------
-
             if (!oMySubMap[sPackageID]) {
 
                 oMySubMap[sPackageID] = oSub;
@@ -351,21 +355,15 @@ _getPackages: async function () {
                 }
             }
 
-            // -------------------------------------------------
-            // Check free-trial subscription
-            // -------------------------------------------------
-
+            // Free-trial subscription check
             var bPaymentSuccessful =
                 String(oSub.PaymentStatus || "").toLowerCase() === "success";
 
             var bSubscriptionActive =
                 String(oSub.SubscriptionStatus || "").toLowerCase() === "active";
 
-            var bIsFreeTrial =
-                Number(oSub.Amount) === 0;
+            var bIsFreeTrial = Number(oSub.Amount) === 0;
 
-            // Mark this package as already used only when
-            // its free-trial subscription was successful or active
             if (
                 bIsFreeTrial &&
                 (bPaymentSuccessful || bSubscriptionActive)
@@ -373,10 +371,7 @@ _getPackages: async function () {
                 oTrialUsedMap[sPackageID] = true;
             }
 
-            // -------------------------------------------------
             // Calculate consumed free-trial days
-            // -------------------------------------------------
-
             if (
                 bIsFreeTrial &&
                 (bPaymentSuccessful || bSubscriptionActive) &&
@@ -394,17 +389,13 @@ _getPackages: async function () {
                     iEndTimestamp !== null
                 ) {
 
-                    // Count only up to today
                     var iCalculationEndTimestamp = Math.min(
                         iEndTimestamp,
                         iTodayTimestamp
                     );
 
-                    // Avoid counting future or invalid periods
                     if (iCalculationEndTimestamp >= iStartTimestamp) {
 
-                        // Inclusive calculation:
-                        // Start date is counted as day 1
                         var iConsumedDays = Math.floor(
                             (iCalculationEndTimestamp - iStartTimestamp) /
                             (1000 * 60 * 60 * 24)
@@ -419,13 +410,6 @@ _getPackages: async function () {
         // =====================================================
         // FIND HIGHEST AVAILABLE FREE-TRIAL DAYS
         // =====================================================
-
-        // Example:
-        // Package A = 10 days
-        // Package B = 15 days
-        // Maximum available trial = 15 days
-        //
-        // Do not add package trial days together.
 
         var iTotalTrialDays = aPackages.reduce(function (iMax, oItem) {
 
@@ -443,7 +427,6 @@ _getPackages: async function () {
 
         }, 0);
 
-        // Remaining trial allowance
         var iRemainingTrialDays = Math.max(
             0,
             iTotalTrialDays - iUsedTrialDays
@@ -455,10 +438,7 @@ _getPackages: async function () {
 
         aPackages.forEach(function (oItem) {
 
-            // =================================================
             // FEATURES
-            // =================================================
-
             oItem.FeaturesArray =
                 (oItem.Features && typeof oItem.Features === "string")
                     ? oItem.Features.split(",")
@@ -556,21 +536,11 @@ _getPackages: async function () {
             oItem.IsTrialActive = bTrialConfigured;
             oItem.TrialUsed = bTrialAlreadyUsed;
 
-            // Show button when:
-            // 1. Package has free trial configured.
-            // 2. This package's trial has not been used.
-            // 3. Some trial days are still remaining.
-            //
-            // IMPORTANT:
-            // Do not compare remaining days >= package trial days.
-            // A 15-day package can be shown when only 5 days remain.
-
             oItem.CanStartFreeTrial =
                 bTrialConfigured &&
                 !bTrialAlreadyUsed &&
                 iRemainingTrialDays > 0;
 
-            // Actual trial days the user is allowed to receive
             oItem.AvailableTrialDays = oItem.CanStartFreeTrial
                 ? Math.min(
                     iPackageTrialDays,
@@ -612,6 +582,96 @@ _getPackages: async function () {
                 oItem.SubscribedTagState = "Information";
             }
         });
+
+        // =====================================================
+        // FIND LATEST ACTIVE SUBSCRIPTION
+        // =====================================================
+
+        var aActiveSubscriptions = aMySubs.filter(function (oSub) {
+
+            var iEndTimestamp = fnGetDateOnly(oSub.EndDate);
+
+            return (
+                String(oSub.SubscriptionStatus || "").toLowerCase() === "active" &&
+                iEndTimestamp !== null &&
+                iEndTimestamp >= iTodayTimestamp
+            );
+        });
+
+        // Sort by latest CreatedAt / StartDate
+        aActiveSubscriptions.sort(function (a, b) {
+
+            var iDateA = fnGetDateOnly(
+                a.CreatedAt || a.StartDate
+            ) || 0;
+
+            var iDateB = fnGetDateOnly(
+                b.CreatedAt || b.StartDate
+            ) || 0;
+
+            return iDateB - iDateA;
+        });
+
+        // =====================================================
+        // STORE ACTIVE SUBSCRIPTION + CURRENT PACKAGE TOGETHER
+        // =====================================================
+
+        if (aActiveSubscriptions.length > 0) {
+
+            var oActiveSub = aActiveSubscriptions[0];
+
+            var oCurrentPackage = aPackages.find(function (oPkg) {
+                return (
+                    String(oPkg.PackageID) ===
+                    String(oActiveSub.PackageID)
+                );
+            });
+
+            if (oCurrentPackage) {
+
+                // Package fields + Subscription fields
+                // Subscription fields take priority if names clash
+                this._oSubscriptionToUpgrade = {
+                    ...oCurrentPackage,
+                    ...oActiveSub
+                };
+
+            } else {
+
+                console.warn(
+                    "Package not found for active subscription:",
+                    oActiveSub.PackageID
+                );
+
+                this._oSubscriptionToUpgrade = {
+                    ...oActiveSub,
+                    PackageDetails: null
+                };
+            }
+
+        } else {
+
+            this._oSubscriptionToUpgrade = null;
+        }
+
+        console.log(
+            "Active Subscription + Current Package:",
+            this._oSubscriptionToUpgrade
+        );
+
+        // =====================================================
+        // UPDATE PAGE MODE MODEL
+        // =====================================================
+
+        var oPageModeModel = this.getView().getModel("PageModeModel");
+
+        if (oPageModeModel) {
+            oPageModeModel.setProperty(
+                "/IsUpgradeMode",
+                this.sPath === "UpgardeSubscription" &&
+                !!this._oSubscriptionToUpgrade
+            );
+        }
 
         // =====================================================
         // SUBSCRIPTION CHECK MODEL
@@ -1065,7 +1125,7 @@ _activateSubscription: async function (
         var oPayload = {
             data: {
                 PackageID: oPackage.PackageID,
-                UserID: this.LoginModel.getProperty("/UserID") || "",
+                UserID: this.LoginModel.getProperty("/Role")==="Admin" ? this.LoginModel.getProperty("/UserID") : this.LoginModel.getProperty("/Type") || "",
                 UserName: this.LoginModel.getProperty("/UserName") || "",
                 StartDate: fnFormatDate(oStartDate),
                 EndDate: fnFormatDate(oEndDate),
@@ -1230,7 +1290,7 @@ _activateSubscription: async function (
             const rzp = new Razorpay(options);
             rzp.open();
         },
-        _getFinancialNumber: function (oSubscription) {
+     _getFinancialNumber:async function (oSubscription) {
 
     var dStartDate = new Date(oSubscription.StartDate);
 
@@ -1244,29 +1304,19 @@ _activateSubscription: async function (
         iFinancialYearStart + "/" +
         String(iFinancialYearStart + 1).slice(-2);
 
-    // Filter active trial subscriptions in the same financial year
-    var aSubscriptions = (this.SubScriptiondata || []).filter(function (oSub) {
+    // Financial year date range
+    var dFinancialStart = new Date(iFinancialYearStart, 3, 1);
+    var dFinancialEnd = new Date(iFinancialYearStart + 1, 2, 31);
 
-        if (
-            Number(oSub.IsTrial) !== 1 ||
-            oSub.SubscriptionStatus !== "Active" ||
-            !oSub.StartDate
-        ) {
-            return false;
-        }
+    var filter = {
+        StartDate: dFinancialStart.toISOString().split('T')[0],
+        EndDate: dFinancialEnd.toISOString().split('T')[0]
+    };
 
-        var dDate = new Date(oSub.StartDate);
+    // Get subscription payments within financial year
+    const SubscriptionPayment =await this.ajaxReadWithJQuery("SubscriptionPayment", filter) || [];
 
-        var iSubYear = dDate.getFullYear();
-        var iSubMonth = dDate.getMonth();
-
-        var iSubFinancialYear =
-            iSubMonth >= 3 ? iSubYear : iSubYear - 1;
-
-        return iSubFinancialYear === iFinancialYearStart;
-    });
-
-    var iCount = aSubscriptions.length + 1;
+    var iCount = SubscriptionPayment.data.length + 1;
 
     return sFinancialYear + "-" + String(iCount).padStart(3, "0");
 },
@@ -1295,12 +1345,14 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         // Other invoice details
         const sBranchName = this.sBranchName || "StayVriksha";
 
-        let filter = { companyCode: "KT001" };
+        // let filter = { companyCode: "KT001" };
 
-        const oCompanyDetailsModel =
-            await this.ajaxReadWithJQuery("CompanyCodeDetails", filter);
+        // const oCompanyDetailsModel =
+        //     await this.ajaxReadWithJQuery("CompanyCodeDetails", filter);
 
-        var CompanyData = oCompanyDetailsModel?.data?.[0];
+        // var CompanyData = oCompanyDetailsModel?.data?.[0];
+
+        var CompanyData=this.getView().getModel("CompanyDetailsModel").getData()[0]
 
         const margin = 15;
 
@@ -1377,15 +1429,15 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         );
 
         // Branch Name
-        doc.setFont("times", "bold").setFontSize(14);
+        // doc.setFont("times", "bold").setFontSize(14);
 
-        if (sBranchName) {
-            doc.text("StayVriksha", margin, headerMargin);
-        }
+        // if (sBranchName) {
+        //     doc.text("StayVriksha", margin, headerMargin);
+        // }
 
         // Company Image
         const companyImage =
-            oCompanyDetailsModel?.data?.[0]?.companylogo;
+            CompanyData.companylogo;
 
         if (companyImage?.data && Array.isArray(companyImage.data)) {
 
@@ -1405,9 +1457,9 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 imgData,
                 "PNG",
                 margin,
-                headerMargin + 4,
+                headerMargin - 4,
                 40,
-                30
+                30  
             );
         }
 
@@ -2257,7 +2309,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             new sap.m.Title({
                 text: "{/packageName}",
                 level: sap.ui.core.TitleLevel.H2
-            }).addStyleClass("sapUiTinyMarginBottom trialPackageTitle"),
+            }).addStyleClass("trialPackageTitle"),
 
                new sap.m.HBox().addStyleClass("trialDivider"),
 
@@ -2301,7 +2353,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                             level: sap.ui.core.TitleLevel.H5
                         }).addStyleClass("sapUiTinyMarginBottom trialSectionTitle")
                     ]
-                }).addStyleClass("subDetailDividerTop sapUiSmallMarginTop"),
+                }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop"),
 
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
@@ -2374,7 +2426,6 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             ],
             beginButton: new sap.m.Button({
                 text: "{/confirmText}",
-                type: sap.m.ButtonType.Emphasized,
                 press: function () {
                     this._oUpgradeConfirmDialog.close();
                     if (bIsFreeTrial) {
@@ -2595,7 +2646,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
                     SubscriptionStatus: "Active",
                     PaymentStatus: "Success",
                     IsTrial:oPayload.IsTrial,
-                    UserID: this.LoginModel.getProperty("/UserID") || "",
+                    UserID: this.LoginModel.getProperty("/Role")==="Admin" ? this.LoginModel.getProperty("/UserID") : this.LoginModel.getProperty("/Type"),
                     UserName: this.LoginModel.getProperty("/UserName") || "",
                     EmailID: this.LoginModel.getProperty("/EmailID") || "",
                     LoginRole: this.selectedPackage.PreferredPackage || "",
@@ -2940,17 +2991,8 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         },
 
         //    NAVIGATION
-        onNavBack: function () {
-            if(this.from==="UpgardeSubscription"){
-            this.getOwnerComponent().getRouter().navTo("RouteSubscription", 
-                 { sPath: "ViewSubscrption",
-                  from:"Subscription"
-                 });
-
-            }else{
+        onNavBack: function () { 
             this.getOwnerComponent().getRouter().navTo("TilePage");
-
-            }
         },
 
         onHome: function () {
