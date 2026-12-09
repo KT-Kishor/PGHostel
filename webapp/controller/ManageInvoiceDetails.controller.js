@@ -18,7 +18,7 @@ sap.ui.define([
             _onRouteMatched: async function (oEvent) {
                 this.getBusyDialog()
                 this._applyAdminBookingECContainsFilter()
-                this.MonthDate="";
+                this.MonthDate = "";
                 var LoginFUnction = await this.commonLoginFunction("ManageVendor");
                 if (!LoginFUnction) return;
                 var sArg = oEvent.getParameter("arguments").sPath;
@@ -380,9 +380,9 @@ sap.ui.define([
                         "BookinglocalModel"
                     );
                     if (this.sourceView === "Customerinvoice") {
-                    var oTable = this.byId("CID_id_TableInvoiceItem");
-                    oTable.setMode("None");
-                      }
+                        var oTable = this.byId("CID_id_TableInvoiceItem");
+                        oTable.setMode("None");
+                    }
 
 
 
@@ -536,16 +536,16 @@ sap.ui.define([
             onHome: function () {
                 this.CommonLogoutFunction();
             },
-                  _applyAdminBookingECContainsFilter: function () {
-            var oCb = this.byId("CID_id_AddCustComboBox");
-            if (!oCb || !oCb.setFilterFunction) return;
-            oCb.setFilterFunction(function (sTerm, oItem) {
-                var sNeedle = String(sTerm || "").toLowerCase();
-                var sEmail = String(oItem.getText() || "").toLowerCase();
-                var sName = String(oItem.getAdditionalText() || "").toLowerCase();
-                return sEmail.indexOf(sNeedle) !== -1 || sName.indexOf(sNeedle) !== -1;
-            });
-        },
+            _applyAdminBookingECContainsFilter: function () {
+                var oCb = this.byId("CID_id_AddCustComboBox");
+                if (!oCb || !oCb.setFilterFunction) return;
+                oCb.setFilterFunction(function (sTerm, oItem) {
+                    var sNeedle = String(sTerm || "").toLowerCase();
+                    var sEmail = String(oItem.getText() || "").toLowerCase();
+                    var sName = String(oItem.getAdditionalText() || "").toLowerCase();
+                    return sEmail.indexOf(sNeedle) !== -1 || sName.indexOf(sNeedle) !== -1;
+                });
+            },
 
             onChangeAddCustomer: async function (oEvent) {
                 try {
@@ -888,34 +888,34 @@ sap.ui.define([
                 if (unit === "per day") {
                     baseDuration = diffDays + (diffDays === 1 ? " Day" : " Days");
                 } else if (unit === "per month") {
-    const startDay = start.getDate();
-    const startMonthLastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
-    const isStartLastDay = (startDay === startMonthLastDay);
+                    const startDay = start.getDate();
+                    const startMonthLastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+                    const isStartLastDay = (startDay === startMonthLastDay);
 
-    const endDay = end.getDate();
-    const endMonthLastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
-    const isEndLastDay = (endDay === endMonthLastDay);
+                    const endDay = end.getDate();
+                    const endMonthLastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+                    const isEndLastDay = (endDay === endMonthLastDay);
 
-    let months =
-        (end.getFullYear() - start.getFullYear()) * 12 +
-        (end.getMonth() - start.getMonth());
+                    let months =
+                        (end.getFullYear() - start.getFullYear()) * 12 +
+                        (end.getMonth() - start.getMonth());
 
-    // If both dates are on the last day of their respective months (e.g., Sept 30 to Oct 31),
-    // it's an exact full-month cycle, so no extra adjustment is needed.
-    if (!(isStartLastDay && isEndLastDay)) {
-        if (endDay > startDay) {
-            // Crossed past the start day into a partial month -> count extra month
-            months += 1;
-        } else if (endDay < startDay && !isEndLastDay) {
-            // Hasn't reached the start day yet -> subtract 1 incomplete month
-            months -= 1;
-        }
-    }
+                    // If both dates are on the last day of their respective months (e.g., Sept 30 to Oct 31),
+                    // it's an exact full-month cycle, so no extra adjustment is needed.
+                    if (!(isStartLastDay && isEndLastDay)) {
+                        if (endDay > startDay) {
+                            // Crossed past the start day into a partial month -> count extra month
+                            months += 1;
+                        } else if (endDay < startDay && !isEndLastDay) {
+                            // Hasn't reached the start day yet -> subtract 1 incomplete month
+                            months -= 1;
+                        }
+                    }
 
-    months = Math.max(months, 1);
+                    months = Math.max(months, 1);
 
-    baseDuration = months + (months === 1 ? " Month" : " Months");
-} else if (unit === "per year") {
+                    baseDuration = months + (months === 1 ? " Month" : " Months");
+                } else if (unit === "per year") {
 
                     let years =
                         end.getFullYear() - start.getFullYear();
@@ -951,35 +951,35 @@ sap.ui.define([
                         return diffDays + (diffDays === 1 ? " Day" : " Days");
                     }
 
-                   if (unit === "per month") {
-    const startDay = start.getDate();
-    const startMonthLastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
-    const isStartLastDay = (startDay === startMonthLastDay);
+                    if (unit === "per month") {
+                        const startDay = start.getDate();
+                        const startMonthLastDay = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+                        const isStartLastDay = (startDay === startMonthLastDay);
 
-    const endDay = end.getDate();
-    const endMonthLastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
-    const isEndLastDay = (endDay === endMonthLastDay);
+                        const endDay = end.getDate();
+                        const endMonthLastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+                        const isEndLastDay = (endDay === endMonthLastDay);
 
-    let months =
-        (end.getFullYear() - start.getFullYear()) * 12 +
-        (end.getMonth() - start.getMonth());
+                        let months =
+                            (end.getFullYear() - start.getFullYear()) * 12 +
+                            (end.getMonth() - start.getMonth());
 
-    // If both dates are on the last day of their respective months (e.g., Sept 30 -> Oct 31),
-    // it is an exact full-month cycle and needs no day adjustment.
-    if (!(isStartLastDay && isEndLastDay)) {
-        if (endDay > startDay) {
-            // Crossed the start day into a partial month -> add 1 month
-            months += 1;
-        } else if (endDay < startDay && !isEndLastDay) {
-            // Has not reached the target start day yet -> subtract 1 incomplete month
-            months -= 1;
-        }
-    }
+                        // If both dates are on the last day of their respective months (e.g., Sept 30 -> Oct 31),
+                        // it is an exact full-month cycle and needs no day adjustment.
+                        if (!(isStartLastDay && isEndLastDay)) {
+                            if (endDay > startDay) {
+                                // Crossed the start day into a partial month -> add 1 month
+                                months += 1;
+                            } else if (endDay < startDay && !isEndLastDay) {
+                                // Has not reached the target start day yet -> subtract 1 incomplete month
+                                months -= 1;
+                            }
+                        }
 
-    months = Math.max(months, 1);
+                        months = Math.max(months, 1);
 
-    return months + (months === 1 ? " Month" : " Months");
-}
+                        return months + (months === 1 ? " Month" : " Months");
+                    }
 
                     if (unit === "per year") {
 
@@ -1145,15 +1145,15 @@ sap.ui.define([
                 endDate.setDate(endDate.getDate() + 1);
                 const unitText = "Fix"; // default unit
 
-                var GSTvalue=this.getView().byId("GSTValue").getValue()
-                if(GSTvalue==="0"){
-                    GSTvalue=""
+                var GSTvalue = this.getView().byId("GSTValue").getValue()
+                if (GSTvalue === "0") {
+                    GSTvalue = ""
                 }
 
                 const newItem = {
                     IndexNo: this.IndexNo,
                     Particulars: "",
-                    SAC: GSTvalue ? "996322":"-",
+                    SAC: GSTvalue ? "996322" : "-",
                     GSTCalculation: (GSTvalue && currency === "INR") ? "YES" : "NO",
                     StartDate: this.Formatter.formatDate(startDate),
                     EndDate: this.Formatter.formatDate(endDate),
@@ -1293,9 +1293,9 @@ sap.ui.define([
                         if (item.PreviousTotal === undefined || item.PreviousTotal === null || item.PreviousTotal === "") {
                             item.PreviousTotal = item.Total;
                         }
-                           if(this.refresh===true && item.Particulars.includes("Room Rent")){
-                              item.PreviousTotal = item.Total;
-                           }
+                        if (this.refresh === true && item.Particulars.includes("Room Rent")) {
+                            item.PreviousTotal = item.Total;
+                        }
                         const baseAmount = (parseFloat(item.PreviousTotal) < 0) ? (parseFloat(item.Total) || 0) : (parseFloat(item.PreviousTotal) || 0);
 
                         // ---------- DISCOUNT ----------
@@ -1729,11 +1729,11 @@ sap.ui.define([
                     if (!item.Particulars) {
                         this.getBusyDialog();
                         sap.m.MessageBox.error(
-    this.i18nModel.getText(
-        "mandatoryParticulars",
-        [i + 1]
-    )
-);
+                            this.i18nModel.getText(
+                                "mandatoryParticulars",
+                                [i + 1]
+                            )
+                        );
                         return false;
                     }
                 }
@@ -1827,8 +1827,8 @@ sap.ui.define([
 
                     // If blank line item exists
                     if (iBlankItemIndex !== -1) {
-                        return MessageToast.show(this.i18nModel.getText("blankLineItem",[iBlankItemIndex + 1]
-    ));
+                        return MessageToast.show(this.i18nModel.getText("blankLineItem", [iBlankItemIndex + 1]
+                        ));
                     }
 
                     // CHECK WHETHER AT LEAST ONE LINE ITEM EXISTS
@@ -2127,13 +2127,13 @@ sap.ui.define([
                         .getModel("ManageInvoiceItemModel")
                         .getProperty("/ManageInvoiceItem") || [];
 
-                        const oGstNoInput    = this.byId("CI_id_InputCustomerGSTNO");
-        const oGstNameInput  = this.byId("CI_id_InputCustomerGSTName");
-        const oGstAddrInput  = this.byId("CI_id_InputCustomerGSTAddress");
+                    const oGstNoInput = this.byId("CI_id_InputCustomerGSTNO");
+                    const oGstNameInput = this.byId("CI_id_InputCustomerGSTName");
+                    const oGstAddrInput = this.byId("CI_id_InputCustomerGSTAddress");
 
-        if (oGstNoInput)   oGstNoInput.setValueState("None");
-        if (oGstNameInput) oGstNameInput.setValueState("None");
-        if (oGstAddrInput) oGstAddrInput.setValueState("None");
+                    if (oGstNoInput) oGstNoInput.setValueState("None");
+                    if (oGstNameInput) oGstNameInput.setValueState("None");
+                    if (oGstAddrInput) oGstAddrInput.setValueState("None");
 
                     const bCustomerValid = utils._LCvalidateMandatoryField(this.byId("CID_id_Custmer"), "ID");
 
@@ -2174,9 +2174,9 @@ sap.ui.define([
 
                     // Show Sr. No. of blank line item
                     if (iBlankItemIndex !== -1) {
-                        return MessageToast.show   (this.i18nModel.getText("blankLineItem",[iBlankItemIndex + 1]
-    ));;
-                     
+                        return MessageToast.show(this.i18nModel.getText("blankLineItem", [iBlankItemIndex + 1]
+                        ));;
+
                     }
 
                     // No line items
@@ -2589,7 +2589,7 @@ sap.ui.define([
 
                 const validItems = items.filter(item => item.Used !== "X" && item.Used !== "Y");
 
-               
+
                 var oResult = await this.ajaxReadWithJQuery("HM_Payment", {
                     InvNo: this.decodedPath
                 });
@@ -2836,131 +2836,131 @@ sap.ui.define([
                 this._oPopover.openBy(oEvent.getSource());
             },
 
-                     CID_onPressDelete: function () {
-    var that = this;
-    var oTable = this.byId("CID_id_TableInvoiceItem");
-    var oModel = this.getView().getModel("ManageInvoiceItemModel");
+            CID_onPressDelete: function () {
+                var that = this;
+                var oTable = this.byId("CID_id_TableInvoiceItem");
+                var oModel = this.getView().getModel("ManageInvoiceItemModel");
 
-    var aSelectedItems = oTable.getSelectedItems();
+                var aSelectedItems = oTable.getSelectedItems();
 
-    // No selection
-    if (!aSelectedItems.length) {
-        MessageToast.show(
-            this.i18nModel.getText("pleaseselectrowstoDelete")
-        );
-        return;
-    }
-
-    var aData = oModel.getProperty("/ManageInvoiceItem") || [];
-
-    // Get selected objects and their indexes
-    var aSelectedObjects = aSelectedItems.map(function (oItem) {
-        var oContext = oItem.getBindingContext("ManageInvoiceItemModel");
-
-        return {
-            object: oContext.getObject(),
-            index: parseInt(oContext.getPath().split("/")[2], 10)
-        };
-    });
-
-    var fnDeleteLocal = function () {
-
-        // Remove selected rows from highest index to lowest
-        // so indexes don't change while deleting
-        aSelectedObjects
-            .sort(function (a, b) {
-                return b.index - a.index;
-            })
-            .forEach(function (item) {
-                aData.splice(item.index, 1);
-            });
-
-        // Re-index
-        aData.forEach(function (item, idx) {
-            item.IndexNo = idx + 1;
-        });
-
-        oModel.setProperty("/ManageInvoiceItem", aData);
-
-        oTable.removeSelections(true);
-        oModel.refresh(true);
-
-        // Clear ValueState of Particulars inputs
-        oTable.getItems().forEach(function (oItem) {
-            var oInput = oItem.getCells()[1];
-
-            if (oInput && oInput.setValueState) {
-                oInput.setValueState(sap.ui.core.ValueState.None);
-                oInput.setValueStateText("");
-            }
-        });
-
-        that.SNoValue = aData.length;
-        that.totalAmountCalculation();
-
-        MessageToast.show(
-            that.i18nModel.getText("ManageInvoiceDeleteSuccess")
-        );
-    };
-
-    // Saved items only
-    var aSavedItems = aSelectedObjects
-        .filter(function (item) {
-            return item.object.ItemID;
-        })
-        .map(function (item) {
-            return item.object;
-        });
-
-    var fnDeleteBackend = function () {
-
-        if (!aSavedItems.length) {
-            fnDeleteLocal();
-            return Promise.resolve();
-        }
-
-        // Delete all saved items
-        var aDeletePromises = aSavedItems.map(function (oObject) {
-            return that.ajaxDeleteWithJQuery("/HM_ManageInvoiceItem", {
-                filters: {
-                    ItemID: oObject.ItemID
+                // No selection
+                if (!aSelectedItems.length) {
+                    MessageToast.show(
+                        this.i18nModel.getText("pleaseselectrowstoDelete")
+                    );
+                    return;
                 }
-            });
-        });
 
-        return Promise.all(aDeletePromises)
-            .then(function () {
-                fnDeleteLocal();
-            });
-    };
+                var aData = oModel.getProperty("/ManageInvoiceItem") || [];
 
-    // Confirmation
-    this.showConfirmationDialog(
-        that.i18nModel.getText("msgBoxConfirm"),
-        that.i18nModel.getText("msgBoxConfirmDelete"),
-        function () {
+                // Get selected objects and their indexes
+                var aSelectedObjects = aSelectedItems.map(function (oItem) {
+                    var oContext = oItem.getBindingContext("ManageInvoiceItemModel");
 
-            that.getBusyDialog();
+                    return {
+                        object: oContext.getObject(),
+                        index: parseInt(oContext.getPath().split("/")[2], 10)
+                    };
+                });
 
-            fnDeleteBackend()
-                .then(function () {
-                    that.closeBusyDialog();
-                })
-                .catch(function (error) {
-                    that.closeBusyDialog();
+                var fnDeleteLocal = function () {
+
+                    // Remove selected rows from highest index to lowest
+                    // so indexes don't change while deleting
+                    aSelectedObjects
+                        .sort(function (a, b) {
+                            return b.index - a.index;
+                        })
+                        .forEach(function (item) {
+                            aData.splice(item.index, 1);
+                        });
+
+                    // Re-index
+                    aData.forEach(function (item, idx) {
+                        item.IndexNo = idx + 1;
+                    });
+
+                    oModel.setProperty("/ManageInvoiceItem", aData);
+
+                    oTable.removeSelections(true);
+                    oModel.refresh(true);
+
+                    // Clear ValueState of Particulars inputs
+                    oTable.getItems().forEach(function (oItem) {
+                        var oInput = oItem.getCells()[1];
+
+                        if (oInput && oInput.setValueState) {
+                            oInput.setValueState(sap.ui.core.ValueState.None);
+                            oInput.setValueStateText("");
+                        }
+                    });
+
+                    that.SNoValue = aData.length;
+                    that.totalAmountCalculation();
 
                     MessageToast.show(
-                        error.responseText ||
-                        that.i18nModel.getText("ManageInvoiceDeleteError")
+                        that.i18nModel.getText("ManageInvoiceDeleteSuccess")
                     );
-                });
-        },
-        function () {
-            // Cancel
-            oTable.removeSelections(true);
-        }
-    );
-},
+                };
+
+                // Saved items only
+                var aSavedItems = aSelectedObjects
+                    .filter(function (item) {
+                        return item.object.ItemID;
+                    })
+                    .map(function (item) {
+                        return item.object;
+                    });
+
+                var fnDeleteBackend = function () {
+
+                    if (!aSavedItems.length) {
+                        fnDeleteLocal();
+                        return Promise.resolve();
+                    }
+
+                    // Delete all saved items
+                    var aDeletePromises = aSavedItems.map(function (oObject) {
+                        return that.ajaxDeleteWithJQuery("/HM_ManageInvoiceItem", {
+                            filters: {
+                                ItemID: oObject.ItemID
+                            }
+                        });
+                    });
+
+                    return Promise.all(aDeletePromises)
+                        .then(function () {
+                            fnDeleteLocal();
+                        });
+                };
+
+                // Confirmation
+                this.showConfirmationDialog(
+                    that.i18nModel.getText("msgBoxConfirm"),
+                    that.i18nModel.getText("msgBoxConfirmDelete"),
+                    function () {
+
+                        that.getBusyDialog();
+
+                        fnDeleteBackend()
+                            .then(function () {
+                                that.closeBusyDialog();
+                            })
+                            .catch(function (error) {
+                                that.closeBusyDialog();
+
+                                MessageToast.show(
+                                    error.responseText ||
+                                    that.i18nModel.getText("ManageInvoiceDeleteError")
+                                );
+                            });
+                    },
+                    function () {
+                        // Cancel
+                        oTable.removeSelections(true);
+                    }
+                );
+            },
 
             CID_onPressSendEmail: function (oEvent) {
                 var that = this;
@@ -3553,7 +3553,7 @@ sap.ui.define([
                         doc.autoTable({
                             startY: currentY,
                             head: [
-                                ['Sl.No','Invoice No', 'Date', 'Payment Type', 'Refund / Paid', 'Colleted By / Transaction ID', 'Amount', 'Currency']
+                                ['Sl.No', 'Invoice No', 'Date', 'Payment Type', 'Refund / Paid', 'Colleted By / Transaction ID', 'Amount', 'Currency']
                             ],
                             body: paymentBody,
                             theme: 'grid',
@@ -3620,7 +3620,14 @@ sap.ui.define([
                     doc.setFont("times", "bold");
                     doc.setFontSize(12);
 
-                    const cashierLabel = "Cashier ";
+                    const BranchLabel = "For : " + sBranchName;
+                    const cashierLabel = "Cashier";
+
+                    // Branch name above
+                    doc.text(BranchLabel, leftX, currentY);
+
+                    // Cashier below
+                    currentY += 12;
                     doc.text(cashierLabel, leftX, currentY);
 
                     const cashierTextWidth = doc.getTextWidth(cashierLabel);
@@ -4131,7 +4138,14 @@ sap.ui.define([
                     doc.setFont("times", "bold");
                     doc.setFontSize(12);
 
-                    const cashierLabel = "Cashier ";
+                    const BranchLabel = "For : " + sBranchName;
+                    const cashierLabel = "Cashier";
+
+                    // Branch name above
+                    doc.text(BranchLabel, leftX, currentY);
+
+                    // Cashier below
+                    currentY += 12;
                     doc.text(cashierLabel, leftX, currentY);
 
                     const cashierTextWidth = doc.getTextWidth(cashierLabel);
@@ -4585,7 +4599,7 @@ sap.ui.define([
                         doc.autoTable({
                             startY: 25,
                             head: [
-                                ['Sl.No','Invoice No','Date', 'Payment Type', 'Refund / Paid ', 'Colleted By / Transaction ID', 'Amount', 'Currency']
+                                ['Sl.No', 'Invoice No', 'Date', 'Payment Type', 'Refund / Paid ', 'Colleted By / Transaction ID', 'Amount', 'Currency']
                             ],
                             body: sortedPaymentData.map((p, i) => ([
                                 i + 1,
@@ -4655,15 +4669,19 @@ sap.ui.define([
 
                         const leftX = margin;
                         const rightX = pageWidth - margin;
-                        const lineLength = 40; // Decreased line width (adjust as needed)
+                        const lineLength = 40;
 
                         doc.setFont("times", "bold");
                         doc.setFontSize(12);
 
-                        // --- Row 1: Cashier & Guest Sign ---
+                        const BranchLabel = "For : " + sBranchName;
+                        const cashierLabel = "Cashier";
 
-                        // 1. Left side: "Cashier ____"
-                        const cashierLabel = "Cashier ";
+                        // Branch name above
+                        doc.text(BranchLabel, leftX, currentY);
+
+                        // Cashier below
+                        currentY += 12;
                         doc.text(cashierLabel, leftX, currentY);
 
                         const cashierTextWidth = doc.getTextWidth(cashierLabel);
@@ -4915,18 +4933,18 @@ sap.ui.define([
                     oView.getModel("ManageInvoiceItemModel").setProperty("/ManageInvoiceItem", finalItems);
 
                     // 5. Recalculate invoice totals and balance due
-                 const bookingDetails = oData.commentData.find(item =>
-                            item.BedType
-                        );
-                        
-                  if(bookingDetails.PaymentType==="Per Day"){
-                    this.refresh=true
-                    await this.totalAmountCalculation();
-                    this.refresh=false
-                  }else{
-                    await this.totalAmountCalculation();
-                  }
-                
+                    const bookingDetails = oData.commentData.find(item =>
+                        item.BedType
+                    );
+
+                    if (bookingDetails.PaymentType === "Per Day") {
+                        this.refresh = true
+                        await this.totalAmountCalculation();
+                        this.refresh = false
+                    } else {
+                        await this.totalAmountCalculation();
+                    }
+
 
 
                     // 6. Check if new line items were added AND there is an outstanding due amount
@@ -5564,28 +5582,28 @@ sap.ui.define([
 
 
             // TOTAL MONTHS
-           _calculateTotalMonths: function (startDate, endDate) {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+            _calculateTotalMonths: function (startDate, endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
 
-    const startDay = start.getDate();
-    const endDay = end.getDate();
+                const startDay = start.getDate();
+                const endDay = end.getDate();
 
-    // Check if end date falls on the last day of its month
-    const endMonthLastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
-    const isEndLastDay = (endDay === endMonthLastDay);
+                // Check if end date falls on the last day of its month
+                const endMonthLastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+                const isEndLastDay = (endDay === endMonthLastDay);
 
-    let months =
-        (end.getFullYear() - start.getFullYear()) * 12 +
-        (end.getMonth() - start.getMonth());
+                let months =
+                    (end.getFullYear() - start.getFullYear()) * 12 +
+                    (end.getMonth() - start.getMonth());
 
-    // Only subtract if the end day hasn't reached the start day yet AND it's not the month's last day
-    if (endDay < startDay && !isEndLastDay) {
-        months -= 1;
-    }
+                // Only subtract if the end day hasn't reached the start day yet AND it's not the month's last day
+                if (endDay < startDay && !isEndLastDay) {
+                    months -= 1;
+                }
 
-    return Math.max(months, 1);
-},
+                return Math.max(months, 1);
+            },
 
 
             // DAYS

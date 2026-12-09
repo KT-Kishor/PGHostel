@@ -10773,7 +10773,6 @@ _uploadNewMemberDocument: async function (oDoc) {
 
         var aDocuments = oDoc.Members?.[0]?.Documents || [];
 
-        if (aDocuments.length > 0) {
 
             if (bIsCreate) {
 
@@ -10796,17 +10795,22 @@ _uploadNewMemberDocument: async function (oDoc) {
                     }
                 );
             }
-        }
 
         delete this._mMemberDocumentCache[oDraft.MemberID];
 
         await this._refreshMemberList();
 
         this.MM_Dialog.close();
-
-        MessageToast.show(
+     if(bIsCreate){
+         MessageToast.show(
+            this.i18nModel.getText("memberaddedSuccess")
+        );
+     }else{
+         MessageToast.show(
             this.i18nModel.getText("docUploadSuccess")
         );
+     }
+        
 
     } catch (error) {
 
