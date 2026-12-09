@@ -16108,6 +16108,11 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 .taxRow {
     margin-top: 6px;
 }
+.subDetailValue1{
+    color: #008b96;
+    font-weight: 700;
+
+}
 
 .taxLabel,
 .taxAmount {
@@ -16198,9 +16203,10 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 /* Package Title */
 .trialPackageTitle {
     color: #00b7c7 !important;
-    font-size: 25px !important;
+    font-size: 28px !important;
     font-weight: 700 !important;
     margin-top: 4px !important;
+    
 }
 
 /* Divider */

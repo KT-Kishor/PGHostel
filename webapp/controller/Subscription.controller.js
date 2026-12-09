@@ -1130,6 +1130,7 @@ _activateSubscription: async function (
                 StartDate: fnFormatDate(oStartDate),
                 EndDate: fnFormatDate(oEndDate),
                 Amount: fAmount,
+                FinalAmount: fAmount,
                 DiscountAmount: fDiscountAmount,
                 IsTrial:bIsFreeTrial ? 1 : 0,
                 SubscriptionStatus: bIsFreeTrial ? "Active" : "Pending",
@@ -1675,12 +1676,12 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 formatAmount(fSubTotal)
             ],
             [
-                `CGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
-                formatAmount(fCGST)
+                `CGST (${CompanyData.GSTPercentage / 2}%) (${sCurrency}) :`,
+                 formatAmount(fCGST)
             ],
             [
-                `SGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
-                formatAmount(fSGST)
+                `SGST (${CompanyData.GSTPercentage / 2}%) (${sCurrency}) :`,
+                 formatAmount(fSGST)
             ]
         ];
     }else if(CompanyData.gstin.substring(0, 2) === "29" && (sGSTIN.substring(0, 2) === "29" || sGSTIN==="")){
@@ -1691,12 +1692,12 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 formatAmount(fSubTotal)
             ],
             [
-                `CGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
-                formatAmount(fCGST)
+                `CGST (${CompanyData.GSTPercentage / 2}%) (${sCurrency}) :`,
+                 formatAmount(fCGST)
             ],
             [
-                `SGST (${CompanyData.GSTPercentage}%) (${sCurrency}) :`,
-                formatAmount(fSGST)
+                `SGST (${CompanyData.GSTPercentage / 2}%) (${sCurrency}) :`,
+                 formatAmount(fSGST)
             ]
         ];
     }else {
@@ -2387,7 +2388,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
                         new sap.m.Text({ text: "Unused Credit" }).addStyleClass("subDetailLabel"),
-                        new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue")
+                        new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass(""),
 
@@ -2395,7 +2396,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
                         new sap.m.Text({ text: "Amount Payable Now" }).addStyleClass("subDetailLabel"),
-                        new sap.m.Text({ text: "{/amountPayable}" }).addStyleClass("subDetailValueBold")
+                        new sap.m.Text({ text: "{/amountPayable}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop")
             );
