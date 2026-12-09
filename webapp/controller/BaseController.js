@@ -1120,6 +1120,31 @@ sap.ui.define([
       this.getOwnerComponent().getRouter().navTo("RouteHostel");
     },
 
+    clearLoginSession: function () {
+      const oComponent = this.getOwnerComponent();
+      const oLoginModel = oComponent.getModel("LoginModel");
+      oComponent.getModel("UIModel")?.setProperty("/isLoggedIn", false);
+
+      if (oLoginModel) {
+        oLoginModel.setProperty("/isLoggedIn", false);
+        [
+          "EmployeeID", "UserID", "UserName", "EmployeeName", "Role", "Type", "BranchCode",
+          "Salutation", "EmailID", "STDCode", "MobileNo", "Gender", "Country", "State", "City",
+          "Address", "DateofBirth", "FileContent", "Photo"
+        ].forEach((sField) => oLoginModel.setProperty("/" + sField, ""));
+      }
+
+      const oCore = sap.ui.getCore();
+      const oEmptyHostelModel = new JSONModel({});
+      oComponent.setModel(oEmptyHostelModel, "HostelModel");
+      oCore.setModel(oEmptyHostelModel, "HostelModel");
+      oComponent.setModel(new JSONModel({}), "UserModel");
+      oCore.setModel(null, "profileData");
+      oCore.setModel(null, "LoginModel");
+
+      ["isLoggedIn", "_x9A1p", "_k7LmQ", "_aB39X", "_mN72P"].forEach((sKey) => localStorage.removeItem(sKey));
+    },
+
 
     initializeLoginModel: function () {
       let oLoginModel = this.getOwnerComponent().getModel("LoginModel");
