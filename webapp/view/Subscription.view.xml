@@ -234,7 +234,10 @@
         alignItems="Center"
         class="taxRow">
 
-        <Text text="CGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
+        <Text
+    text="{= 'CGST (' + (${packageModel>GSTPercentage} / 2) + '%)' }"
+    class="taxLabel"
+/>
 
         <Text
             text="{= (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2)+ ' INR' }"
@@ -249,7 +252,10 @@
         alignItems="Center"
         class="taxRow">
 
-        <Text text="SGST ({packageModel>GSTPercentage}%)" class="taxLabel"/>
+        <Text
+    text="{= 'SGST (' + (${packageModel>GSTPercentage} / 2) + '%)' }"
+    class="taxLabel"
+/>
 
         <Text
             text="{= (Number(${packageModel>FinalPrice}) * Number(${packageModel>GSTPercentage}) / 200).toFixed(2)+ ' INR' }"
