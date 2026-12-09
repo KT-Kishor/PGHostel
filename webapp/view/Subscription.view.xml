@@ -107,10 +107,9 @@
                                     />
 
                             <!-- CURRENT PLAN STATUS -->
-                            <ObjectStatus
+                            <Text
                                 visible="{= ${PageModeModel>/IsUpgradeMode} &amp;&amp; ${packageModel>PackageID} === ${upgradeModel>/OldPackageID} }"
                                 text="Current Plan"
-                                state="Warning"
                                 class="whiteStatus"/>
 
                         </HBox>
