@@ -340,9 +340,9 @@
     <Button
     id="idSubscribeBtn"
         text="{= ${PageModeModel>/IsUpgradeMode}
-            ? (${packageModel>PackageID} === ${upgradeModel>/OldPackageID} ? 'Your Current Plan' : 'Upgrade To This Plan')
+            ? (${packageModel>PackageID} === ${upgradeModel>/OldPackageID} ? 'Current Plan' : 'Upgrade Plan')
             : (${packageModel>IsSubscribedActive} ? 'Current Plan' : 'Subscribe') }"
-        width="{= ${PageModeModel>/IsUpgradeMode} ? '100%' : (${packageModel>FreeTrialDays} > 0 ? '48%' : '48%') }"
+        width="{= ${PageModeModel>/IsUpgradeMode} ? '48%' : (${packageModel>FreeTrialDays} > 0 ? '48%' : '48%') }"
         type="Emphasized"
         press="onSubscribe"
         enabled="{= ${PageModeModel>/IsUpgradeMode}

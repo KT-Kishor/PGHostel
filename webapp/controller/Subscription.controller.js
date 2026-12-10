@@ -2543,7 +2543,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
           sap.m.MessageBox.success(
     bIsFreeTrial
         ? `Your ${iRemainingTrialDays}-days free trial for ${oPackage.PackageName} has been activated successfully!`
-        : "Subscription upgraded successfully using existing credit",
+        : "Subscription upgraded/downgraded successfully using your existing credits",
     {
         title: "Success",
         actions: [sap.m.MessageBox.Action.OK],
@@ -3072,12 +3072,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 },
 
         /* FORMATTER: button label reflects whether this package is already in the compare list */
-        getCompareButtonText: function (sPackageID, aItems) {
-            aItems = aItems || [];
-            let bFound = aItems.some(function (o) { return o.PackageID === sPackageID; });
-            return bFound ? "Remove from Compare" : "Add to Compare";
-        },
-
+     
         onCloseCompareDialog: function () {
             this.oCompareDialog.close();
         },
@@ -3096,11 +3091,6 @@ getCompareButtonText: function (sPackageID, aItems) {
     return bFound ? "Remove Compare" : "Add to Compare";
 },
 
-onCloseCompareDialog: function () {
-    if (this.oCompareDialog) {
-        this.oCompareDialog.close();
-    }
-},
 
 onOpenCompareDialog: async function () {
     try {
