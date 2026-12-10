@@ -1,0 +1,211 @@
+<mvc:View
+    controllerName="sap.ui.com.project1.controller.ManagePackages"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    xmlns:l="sap.ui.layout"
+    displayBlock="true"
+    height="100%"
+    busyIndicatorDelay="0"
+>
+    <mvc:dependents>
+        <Dialog id="packageTextDialog" title="{packagePreview>/title}" contentWidth="36rem" contentHeight="20rem"
+            stretch="{device>/system/phone}" draggable="true" resizable="true" horizontalScrolling="false"
+            verticalScrolling="false" class="sapUiContentPadding" afterClose=".onPackageDialogClosed">
+            <VBox fitContainer="true" renderType="Bare">
+                <ObjectIdentifier title="{packagePreview>/packageName}" class="sapUiSmallMarginBottom"/>
+                <Label text="{packagePreview>/title}" labelFor="packagePreviewText"/>
+                <TextArea id="packagePreviewText" value="{packagePreview>/value}" editable="false" width="100%" height="100%">
+                    <layoutData>
+                        <FlexItemData growFactor="1" baseSize="0%" minHeight="0"/>
+                    </layoutData>
+                </TextArea>
+            </VBox>
+            <endButton>
+                <Button text="{i18n>close}" press=".onClosePackageText" class="myUnifiedBtn"/>
+            </endButton>
+        </Dialog>
+        <Dialog id="packageFeatureComparisonDialog" title="{i18n>packageManageFeatures}" contentWidth="42rem" contentHeight="91vh"
+            stretch="{device>/system/phone}" draggable="true" resizable="true" horizontalScrolling="false" afterClose=".onPackageDialogClosed">
+            <VBox class="sapUiSmallMargin">
+                <ObjectIdentifier title="{packageFeatureComparison>/package/PackageName}"
+                    text="{= %{packageFeatureComparison>/package/PreferredPackage} ? %{i18n>packagePreferred} + ': ' + %{packageFeatureComparison>/package/PreferredPackage} : '' }"/>
+                <HBox wrap="Wrap" class="sapUiTinyMarginTop">
+                    <ObjectAttribute title="{i18n>facilityPriceLabel}" class="sapUiSmallMarginEnd"
+                        text="{parts: [{path: 'packageFeatureComparison>/package/Price'}, {value: 'INR'}], formatter: '.Formatter.formatAmountINR'}"/>
+                    <ObjectAttribute title="{i18n>packageDurationDays}" text="{packageFeatureComparison>/package/DurationDays}"/>
+                </HBox>
+            </VBox>
+            <HBox class="sapUiSmallMargin" visible="{packageFeatureComparison>/activating}" justifyContent="SpaceBetween" alignItems="Start" wrap="NoWrap">
+                <VBox width="48%">
+                    <Label text="{i18n>packagePriority}" labelFor="packageFeaturePriority" required="true"/>
+                    <Select id="packageFeaturePriority" width="100%" forceSelection="false"
+                        selectedKey="{packageFeatureComparison>/selectedPriority}" items="{packageFeatureComparison>/availablePriorities}"
+                        enabled="{= (%{packageFeatureComparison>/availablePriorities} || []).length > 0 }">
+                        <core:Item key="{packageFeatureComparison>key}" text="{packageFeatureComparison>key}"/>
+                    </Select>
+                    <Text text="{i18n>packageNoAvailablePriorities}" class="sapUiTinyMarginTop"
+                        visible="{= !(%{packageFeatureComparison>/availablePriorities} || []).length }"/>
+                </VBox>
+                <VBox width="48%">
+                    <Label text="{i18n>packagePreferred}" labelFor="packageFeatureTier" required="true"/>
+                    <Select id="packageFeatureTier" width="100%" forceSelection="false"
+                        selectedKey="{packageFeatureComparison>/selectedTier}" items="{packageFeatureComparison>/availableTiers}"
+                        enabled="{= (%{packageFeatureComparison>/availableTiers} || []).length > 0 }" change=".onPackageFeatureTierChange">
+                        <core:Item key="{packageFeatureComparison>key}" text="{packageFeatureComparison>key}"/>
+                    </Select>
+                    <Text text="{i18n>packageNoAvailableTiers}" class="sapUiTinyMarginTop"
+                        visible="{= !(%{packageFeatureComparison>/availableTiers} || []).length }"/>
+                </VBox>
+            </HBox>
+            <l:Grid defaultSpan="XL6 L6 M6 S12" containerQuery="true" hSpacing="1" vSpacing="1"
+                visible="{= !%{packageFeatureComparison>/activating} || !!%{packageFeatureComparison>/package/PreferredPackage} }">
+                <Table sticky="ColumnHeaders" items="{path: 'packageFeatureComparison>/features',
+                    filters: [{path: 'Column', operator: 'EQ', value1: 'Left'}], templateShareable: false}">
+                    <columns>
+                        <Column><Text text="{i18n>packageFeatureApplication}"/></Column>
+                        <Column width="6rem" hAlign="Center"><Text text="{i18n>status}"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text id="packageFeatureApplicationName" text="{packageFeatureComparison>Application}"/>
+                                <Switch state="{packageFeatureComparison>Enabled}" ariaLabelledBy="packageFeatureApplicationName" class="tealSwitch"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+                <Table sticky="ColumnHeaders" items="{path: 'packageFeatureComparison>/features',
+                    filters: [{path: 'Column', operator: 'EQ', value1: 'Right'}], templateShareable: false}">
+                    <columns>
+                        <Column><Text text="{i18n>packageFeatureApplication}"/></Column>
+                        <Column width="6rem" hAlign="Center"><Text text="{i18n>status}"/></Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text id="packageFeatureApplicationNameRight" text="{packageFeatureComparison>Application}"/>
+                                <Switch state="{packageFeatureComparison>Enabled}" ariaLabelledBy="packageFeatureApplicationNameRight" class="tealSwitch"/>
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </l:Grid>
+            <beginButton>
+                <Button text="{= %{packageFeatureComparison>/activating} ? %{i18n>submit} : %{i18n>save} }"
+                    press=".onSavePackageFeatures" class="myUnifiedBtn"
+                    visible="{= !%{packageFeatureComparison>/activating} || !!%{packageFeatureComparison>/package/PreferredPackage} }"
+                    enabled="{= (%{packageFeatureComparison>/features} || []).length > 0 &amp;&amp; (!%{packageFeatureComparison>/activating} || !!%{packageFeatureComparison>/selectedPriority}) }"/>
+            </beginButton>
+            <endButton>
+                <Button text="{i18n>CancelButton}" press=".onClosePackageFeatures" class="myUnifiedBtn"/>
+            </endButton>
+        </Dialog>
+    </mvc:dependents>
+    <Page>
+        <headerContent>
+            <core:Fragment fragmentName="sap.ui.com.project1.fragment.Header" type="XML"/>
+        </headerContent>
+        <content>
+            <fb:FilterBar id="packageFilterBar" useToolbar="false" showFilterConfiguration="false"
+                showClearOnFB="true" search=".onFilterPackages" clear=".onClearPackageFilters" class="filterBarTheme">
+                <fb:filterGroupItems>
+                    <fb:FilterGroupItem name="PackageName" groupName="Group" label="{i18n>packageName}" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox id="packageNameFilter" width="100%" showClearIcon="true"
+                                placeholder="{i18n>packageSearchPlaceholder}" items="{path: 'packages>/names', sorter: {path: 'PackageName'}}">
+                                <core:Item key="{packages>PackageName}" text="{packages>PackageName}"/>
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                    <fb:FilterGroupItem name="IsFreeTrialAvailable" groupName="Group" label="{i18n>packageFreeTrial}" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox id="packageFreeTrialFilter" width="100%" showClearIcon="true"
+                                placeholder="{i18n>packageFreeTrialPlaceholder}">
+                                <core:Item key="true" text="{i18n>yes}"/>
+                                <core:Item key="false" text="{i18n>no}"/>
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+            <Table id="packagesTable" sticky="ColumnHeaders,HeaderToolbar" mode="MultiSelect" rememberSelections="false"
+                autoPopinMode="true" popinLayout="GridSmall" noDataText="{i18n>noPackagesFound}"
+                items="{path: 'packages>/items', sorter: [{path: 'IsActive', descending: true, group: true}, {path: 'PackageName'}],
+                    groupHeaderFactory: '.getStatusGroupHeader'}" updateFinished=".onPackagesUpdated">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <Title text="{i18n>managePackages} ({packages>/count})"/>
+                        <ToolbarSpacer/>
+                        <Button text="{i18n>addPackage}" press=".onAddPackage" class="myUnifiedBtn"/>
+                        <Button text="{i18n>editPackage}" press=".onEditPackage" class="myUnifiedBtn"/>
+                        <Button text="{i18n>packageFeaturesButton}" press=".onManagePackageFeatures" class="myUnifiedBtn"/>
+                        <Button text="{i18n>packageInactivate}" press=".onInactivatePackage" class="myUnifiedBtn"/>
+                        <Button text="{i18n>download}" press=".onDownloadPackages" class="myUnifiedBtn"/>
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column importance="High" width="23%" autoPopinWidth="13">
+                        <Text text="{i18n>packageNamePriority}"/>
+                    </Column>
+                    <Column importance="High" width="7.5rem">
+                        <Text text="{i18n>facilityPriceLabel} / {i18n>duration}"/>
+                    </Column>
+                    <Column importance="Medium" width="6.5rem">
+                        <Text text="{i18n>packagePreferred}"/>
+                    </Column>
+                    <Column importance="Low" width="12%" autoPopinWidth="9">
+                        <Text text="{i18n>packageFreeTrialAvailableDays}"/>
+                    </Column>
+                    <Column importance="Low" width="11%" autoPopinWidth="8">
+                        <Text text="{i18n>packageDiscountTypeValue}"/>
+                    </Column>
+                    <Column importance="Low" width="13%" autoPopinWidth="9">
+                        <Text text="{i18n>packageDiscountValidRange}"/>
+                    </Column>
+                    <Column importance="Low" width="6.5rem">
+                        <Text text="{i18n>description}"/>
+                    </Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <ObjectIdentifier title="{packages>PackageName}" text="{packages>PackagePriority}"/>
+                            <VBox>
+                                <Text text="{parts: [{path: 'packages>Price'}, {value: 'INR'}], formatter: '.Formatter.formatAmountINR'}"/>
+                                <Text text="{= %{packages>DurationDays} + ' ' + (Number(%{packages>DurationDays}) === 1 ? %{i18n>facilityUnitDay} : %{i18n>facilityUnitDayPlural}) }"
+                                    visible="{= !!%{packages>DurationDays} }"/>
+                            </VBox>
+                            <Text text="{packages>PreferredPackage}"/>
+                            <VBox>
+                                <Text text="{= %{packages>IsFreeTrialAvailable} ? %{i18n>yes} : %{i18n>no} }"/>
+                                <Text text="{= %{packages>FreeTrialDays} + ' ' + (Number(%{packages>FreeTrialDays}) === 1 ? %{i18n>facilityUnitDay} : %{i18n>facilityUnitDayPlural}) }"
+                                    visible="{= %{packages>IsFreeTrialAvailable} &amp;&amp; !!%{packages>FreeTrialDays} }"/>
+                            </VBox>
+                            <VBox>
+                                <Text text="{path: 'packages>DiscountType', formatter: '.formatDiscountType'}"/>
+                                <Text text="{parts: [{path: 'packages>DiscountType'}, {path: 'packages>DiscountValue'}, {value: 'INR'}],
+                                    formatter: '.formatPackageDiscountValue'}"
+                                    visible="{= !!%{packages>DiscountValue} &amp;&amp; !!%{packages>DiscountType} &amp;&amp; %{packages>DiscountType} !== 'None' }"/>
+                            </VBox>
+                            <VBox alignItems="Center">
+                                <Text text="{path: 'packages>DiscountValidFrom', formatter: '.Formatter.formatDateString'}"
+                                    visible="{= !!%{packages>DiscountValidFrom} }"/>
+                                <Text text="{i18n>facilityDateTo}"
+                                    visible="{= !!%{packages>DiscountValidFrom} &amp;&amp; !!%{packages>DiscountValidTo} }"/>
+                                <Text text="{path: 'packages>DiscountValidTo', formatter: '.Formatter.formatDateString'}"
+                                    visible="{= !!%{packages>DiscountValidTo} }"/>
+                            </VBox>
+                            <Link text="{i18n>view}" tooltip="{i18n>description}" class="tealTextLink"
+                                press=".onViewPackageText" visible="{= !!%{packages>Description} }"/>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+        <footer>
+            <core:Fragment fragmentName="sap.ui.com.project1.fragment.AppFooter" type="XML"/>
+        </footer>
+    </Page>
+</mvc:View>

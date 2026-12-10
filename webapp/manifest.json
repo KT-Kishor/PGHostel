@@ -556,6 +556,13 @@
           "target": [
             "targetSubscription"
           ]
+        },
+        {
+          "name": "RouteManagePackages",
+          "pattern": "ManagePackages",
+          "target": [
+            "TargetManagePackages"
+          ]
         }
       ],
       "targets": {
@@ -642,6 +649,13 @@
           "clearControlAggregation": false,
           "viewId": "Subscription",
           "viewName": "Subscription"
+        },
+        "TargetManagePackages": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "ManagePackages",
+          "viewName": "ManagePackages"
         },
         "TargetBookRoom": {
           "viewType": "XML",

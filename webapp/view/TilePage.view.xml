@@ -64,6 +64,18 @@
 					</GenericTile>
 
                     <GenericTile
+                    id="managePackagesTile"
+                    class="sapUiTinyMargin glassTile"
+                    header="{i18n>managePackages}"
+                    press=".TileV_onpressManagePackages"
+                    visible="{= ${TileVisibility>/ManageVendor} !== 0 &amp;&amp; %{LoginModel>/Role} === 'SuperAdmin' }"
+                >
+						<TileContent unit="{i18n>packageDetails}">
+							<ImageContent src="sap-icon://product" />
+						</TileContent>
+					</GenericTile>
+
+                    <GenericTile
                     id="idSupportTile"
                     visible="{= ${TileVisibility>/ManageVendor}!== 0 || ${LoginModel>/Role} === 'DevEmployee' }"
                     class="sapUiTinyMargin glassTile"

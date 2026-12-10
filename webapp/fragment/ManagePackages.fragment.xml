@@ -1,0 +1,71 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout" xmlns:f="sap.ui.layout.form">
+    <Dialog id="packageDialog" contentWidth="80%" stretch="{device>/system/phone}" draggable="true" resizable="true"
+        class="sapUiContentPadding" busyIndicatorDelay="0" afterClose=".onPackageDialogClosed"
+        title="{= %{packageForm>/editing} ? %{i18n>editPackage} : %{i18n>addPackage} }">
+        <l:Grid defaultSpan="XL6 L6 M6 S12" containerQuery="true" vSpacing="0">
+            <f:SimpleForm editable="true" layout="ResponsiveGridLayout" columnsXL="1" columnsL="1" columnsM="1"
+                labelSpanXL="12" labelSpanL="12" labelSpanM="12" labelSpanS="12" adjustLabelSpan="false">
+                <f:content>
+                    <Label text="{i18n>packageName}" labelFor="PackageName" required="true"/>
+                    <Input id="PackageName" value="{packageForm>/PackageName}" maxLength="50" valueLiveUpdate="true"
+                        liveChange=".onPackageTextLiveChange"/>
+                    <Label text="{i18n>packageDescriptionLabel}" labelFor="Description" required="true"/>
+                    <TextArea id="Description" value="{packageForm>/Description}" rows="5" height="8rem" maxLength="200" valueLiveUpdate="true"
+                        liveChange=".onPackageTextLiveChange"/>
+                    <Label text="{i18n>facilityPriceLabel}" labelFor="Price" required="true"/>
+                    <Input id="Price" value="{packageForm>/Price}" maxLength="8" valueLiveUpdate="true"
+                        liveChange=".onPackageAmountLiveChange"/>
+                    <Label text="{i18n>packageDurationDays}" labelFor="DurationDays" required="true"/>
+                    <Input id="DurationDays" value="{packageForm>/DurationDays}" maxLength="4"
+                        liveChange=".onPackageDaysLiveChange"/>
+                    <Label text="{i18n>packagePriority}" labelFor="PackagePriority" required="true"/>
+                    <ComboBox id="PackagePriority" selectedKey="{packageForm>/PackagePriority}" items="{packageForm>/availablePriorities}" width="100%"
+                        valueStateText="{i18n>packagePriorityValidation}" change=".onPackageDropdownChange">
+                        <core:Item key="{packageForm>key}" text="{packageForm>key}"/>
+                    </ComboBox>
+                </f:content>
+            </f:SimpleForm>
+            <f:SimpleForm editable="true" layout="ResponsiveGridLayout" columnsXL="1" columnsL="1" columnsM="1"
+                labelSpanXL="12" labelSpanL="12" labelSpanM="12" labelSpanS="12" adjustLabelSpan="false">
+                <f:content>
+                    <Label text="{i18n>packagePreferred}" labelFor="PreferredPackage" required="{= !%{packageForm>/editing} }"/>
+                    <ComboBox id="PreferredPackage" selectedKey="{packageForm>/PreferredPackage}" items="{packageForm>/preferredTiers}" width="100%"
+                        editable="{= !%{packageForm>/editing} }"
+                        placeholder="{i18n>packagePreferredPlaceholder}" valueStateText="{i18n>packagePreferredValidation}" change=".onPackageDropdownChange">
+                        <core:Item key="{packageForm>key}" text="{packageForm>key}"/>
+                    </ComboBox>
+                    <Label text="{i18n>packageFreeTrial}" labelFor="IsFreeTrialAvailable" required="true"/>
+                    <ComboBox id="IsFreeTrialAvailable" selectedKey="{packageForm>/IsFreeTrialAvailable}" width="100%"
+                        placeholder="{i18n>packageFreeTrialPlaceholder}" valueStateText="{i18n>packageFreeTrialValidation}" change=".onPackageDropdownChange">
+                        <core:Item key="1" text="{i18n>yes}"/>
+                        <core:Item key="0" text="{i18n>no}"/>
+                    </ComboBox>
+                    <Label text="{i18n>packageFreeTrialDays}" labelFor="FreeTrialDays" required="{= %{packageForm>/IsFreeTrialAvailable} === '1' }"/>
+                    <Input id="FreeTrialDays" value="{packageForm>/FreeTrialDays}" maxLength="4"
+                        liveChange=".onPackageDaysLiveChange" enabled="{= %{packageForm>/IsFreeTrialAvailable} === '1' }"/>
+                    <Label text="{i18n>packageDiscountType}" labelFor="DiscountType" required="true"/>
+                    <ComboBox id="DiscountType" selectedKey="{packageForm>/DiscountType}" width="100%"
+                        placeholder="{i18n>selectDiscountType}" valueStateText="{i18n>selectDiscountType}" change=".onPackageDropdownChange">
+                        <core:Item key="None" text="{i18n>packageDiscountNone}"/>
+                        <core:Item key="Percentage" text="{i18n>percentage}"/>
+                        <core:Item key="Flat" text="{i18n>packageDiscountFlat}"/>
+                    </ComboBox>
+                    <Label text="{i18n>packageDiscountValue}" labelFor="DiscountValue" required="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
+                    <Input id="DiscountValue" value="{packageForm>/DiscountValue}"
+                        maxLength="{= %{packageForm>/DiscountType} === 'Flat' ? 8 : 0 }" liveChange=".onPackageAmountLiveChange"
+                        enabled="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
+                    <Label text="{i18n>packageDiscountValidFrom}" labelFor="DiscountValidFrom" required="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
+                    <DatePicker id="DiscountValidFrom" value="{packageForm>/DiscountValidFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                    <Label text="{i18n>packageDiscountValidTo}" labelFor="DiscountValidTo" required="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
+                    <DatePicker id="DiscountValidTo" value="{packageForm>/DiscountValidTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                </f:content>
+            </f:SimpleForm>
+        </l:Grid>
+        <beginButton>
+            <Button text="{i18n>save}" press=".onSavePackage" class="myUnifiedBtn"/>
+        </beginButton>
+        <endButton>
+            <Button text="{i18n>CancelButton}" press=".onCancelPackage" class="myUnifiedBtn"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
