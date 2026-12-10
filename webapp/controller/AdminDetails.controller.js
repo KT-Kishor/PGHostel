@@ -7008,16 +7008,13 @@ onDocumentDelete: function (oEvent) {
             var oCustomerDataModel = this.getView().getModel("CustomerData");
             var oBookingModel = this.getView().getModel("Bookingmodel");
             var sBranchCode = oCustomerDataModel.getProperty("/BranchCode");
-            var sBookingStartDate = oBookingModel.getProperty("/StartDate");
+            var oBookingDate = new Date(oCustomerDataModel.getProperty("/BookingDate") || Date.now());
             var sOriginalCouponCode = String(oBookingModel.getProperty("/OriginalCouponCode") || "").trim();
-            var oBookingStartDate = sBookingStartDate && sBookingStartDate.includes("/")
-                ? this._parseDate(sBookingStartDate)
-                : new Date(sBookingStartDate || Date.now());
 
-            if (isNaN(oBookingStartDate.getTime())) {
-                oBookingStartDate = new Date();
+            if (isNaN(oBookingDate.getTime())) {
+                oBookingDate = new Date();
             }
-            oBookingStartDate.setHours(0, 0, 0, 0);
+            oBookingDate.setHours(0, 0, 0, 0);
 
             if (!this.AD_CouponDialog) {
                 this.AD_CouponDialog = sap.ui.xmlfragment(
@@ -7054,8 +7051,8 @@ onDocumentDelete: function (oEvent) {
                     oCouponStartDate.setHours(0, 0, 0, 0);
                     oCouponEndDate.setHours(23, 59, 59, 999);
 
-                    return oBookingStartDate >= oCouponStartDate &&
-                        oBookingStartDate <= oCouponEndDate;
+                    return oBookingDate >= oCouponStartDate &&
+                        oBookingDate <= oCouponEndDate;
                 });
 
                 this.getView().setModel(
@@ -7346,26 +7343,15 @@ onDocumentDelete: function (oEvent) {
         },
 
         _getCouponBookingDateReasons: function (oCoupon) {
+            const bookingDate = new Date(
+                this.getView().getModel("CustomerData").getProperty("/BookingDate") || ""
+            );
+            const reasons = [];
 
-            const Bookingmodel =
-                this.getView().getModel("Bookingmodel").getData();
-
-            let reasons = [];
-
-            if (!Bookingmodel.StartDate) {
+            if (isNaN(bookingDate.getTime())) {
                 return reasons;
             }
 
-            let bookingStart = Bookingmodel.StartDate;
-
-            if (bookingStart.includes("/")) {
-                bookingStart =
-                    bookingStart.split("/")
-                        .reverse()
-                        .join("-");
-            }
-
-            const bookingDate = new Date(bookingStart);
             const couponStart = new Date(oCoupon.StartDate);
             const couponEnd = new Date(oCoupon.EndDate);
 
