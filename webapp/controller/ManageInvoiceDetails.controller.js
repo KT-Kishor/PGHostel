@@ -3627,7 +3627,7 @@ sap.ui.define([
                     doc.text(BranchLabel, leftX, currentY);
 
                     // Cashier below
-                    currentY += 12;
+                    currentY += 16;
                     doc.text(cashierLabel, leftX, currentY);
 
                     const cashierTextWidth = doc.getTextWidth(cashierLabel);
@@ -4145,7 +4145,7 @@ sap.ui.define([
                     doc.text(BranchLabel, leftX, currentY);
 
                     // Cashier below
-                    currentY += 12;
+                    currentY += 16;
                     doc.text(cashierLabel, leftX, currentY);
 
                     const cashierTextWidth = doc.getTextWidth(cashierLabel);
@@ -4681,7 +4681,7 @@ sap.ui.define([
                         doc.text(BranchLabel, leftX, currentY);
 
                         // Cashier below
-                        currentY += 12;
+                        currentY += 16;
                         doc.text(cashierLabel, leftX, currentY);
 
                         const cashierTextWidth = doc.getTextWidth(cashierLabel);

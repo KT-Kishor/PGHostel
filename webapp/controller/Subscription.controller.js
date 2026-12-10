@@ -262,7 +262,7 @@ _getPackages: async function () {
 
                 }
         const [oPkgResponse, oSubResponse] = await Promise.all([
-            this.ajaxReadWithJQuery("Package"),
+            this.ajaxReadWithJQuery("Package",{IsActive: 1}),
             this.ajaxReadWithJQuery("Subscription", {
                 UserID: UserID
             })
