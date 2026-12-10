@@ -3680,7 +3680,7 @@ sap.ui.define([
                 const company = oCompanyDetailsModel.data[0];
 
                 // Grey footer background
-                doc.setFillColor(128, 128, 128);
+                doc.setFillColor(15, 153, 166);
                 doc.rect(0, footerYPosition, footerWidth, footerHeight, 'F');
 
                 doc.setFont("helvetica", "normal");
