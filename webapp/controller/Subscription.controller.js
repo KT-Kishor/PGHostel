@@ -743,7 +743,7 @@ _addDaysToDate: function (oDate, iDays) {
             let oEndDate = new Date(oOldSub.EndDate);
             oEndDate.setHours(0, 0, 0, 0);
 
-            let iRemainingDays = Math.max(0, Math.ceil((oEndDate - oToday) / (1000 * 60 * 60 * 24)));
+            let iRemainingDays = Math.max(0, Math.ceil((oEndDate - oToday) / (1000 * 60 * 60 * 24))+1);
 
             // NOTE: assumes DurationDays comes from the Package master (oOldPkg.DurationDays).
             // If Subscription itself stores its own DurationDays, use oOldSub.DurationDays instead.
@@ -908,7 +908,7 @@ onPayNow: async function (oPackage, sButtonId) {
             var oTrialEndDate = new Date(oTrialStartDate);
 
             oTrialEndDate.setDate(
-                oTrialEndDate.getDate() + iRemainingTrialDays
+                oTrialEndDate.getDate() + iRemainingTrialDays - 1
             );
 
             // Create Detail Row
@@ -1111,7 +1111,7 @@ _activateSubscription: async function (
 
         var oEndDate = new Date(oStartDate);
         oEndDate.setDate(
-            oEndDate.getDate() + iDurationDays
+            oEndDate.getDate() + iDurationDays - 1
         );
 
         var fnFormatDate = function (oDate) {
@@ -2278,7 +2278,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
 
             var oTrialEndDate = new Date(oTrialStartDate);
             oTrialEndDate.setDate(
-                oTrialEndDate.getDate() + iRemainingTrialDays
+                oTrialEndDate.getDate() + iRemainingTrialDays - 1
             );
 
             sStartDateFormatted = fnFormatDate(oTrialStartDate);
@@ -2396,7 +2396,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
-                        new sap.m.Text({ text: "Balance Amount(Unused Credit)" }).addStyleClass("subDetailLabel"),
+                        new sap.m.Text({ text: "Balance Amount (Unused Credit)" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/unusedCredit}" }).addStyleClass("subDetailValue1")
                     ]
                 }).addStyleClass("sapUiTinyMarginTop"),
@@ -2509,7 +2509,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         oStartDate.setHours(0, 0, 0, 0);
 
         let oEndDate = new Date(oStartDate);
-        oEndDate.setDate(oEndDate.getDate() + iDurationDays);
+        oEndDate.setDate((oEndDate.getDate() + iDurationDays) - 1);
 
         let fnFormatDate = function (oDate) {
             let iYear = oDate.getFullYear();
