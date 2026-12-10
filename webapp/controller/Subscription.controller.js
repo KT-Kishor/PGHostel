@@ -1480,7 +1480,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
 
         const detailsTable = [
             {
-                label: "Receipt No. :",
+                label: "Receipt No :",
                 value: Res_no || "-"
             },
             {
@@ -1941,7 +1941,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
 // =========================================
 // THANK YOU - LEFT & SIGNATURE - RIGHT
 // =========================================
-const signatureHeight = 38;
+const signatureHeight = 45;
 
 if (currentY + signatureHeight > pageHeight - 35) {
     doc.addPage();
@@ -1950,33 +1950,20 @@ if (currentY + signatureHeight > pageHeight - 35) {
 
 currentY += 5;
 
-// LEFT SIDE - THANK YOU
-doc.setFontSize(11);
-doc.setFont("times", "normal");
-
-doc.text(
-    "Thank you for choosing us.",
-    margin,
-    currentY + 5
-);
-
-// RIGHT SIDE - COMPANY SIGNATURE
 const signatureRightX = pageWidth - margin;
-const signatureY = currentY;
 
+// RIGHT SIDE - COMPANY NAME
 doc.setFont("helvetica", "bold");
 doc.setFontSize(10);
 
-const companyname = "For: " + (CompanyData.companyName || "");
-
 doc.text(
-    companyname,
+    "For: " + (CompanyData.companyName || ""),
     signatureRightX,
-    signatureY + 5,
+    currentY + 5,
     { align: "right" }
 );
 
-// SIGNATURE IMAGE - BELOW COMPANY NAME
+// SIGNATURE IMAGE
 const signatureData = CompanyData.signature;
 
 if (signatureData) {
@@ -2007,33 +1994,46 @@ if (signatureData) {
         signatureImg,
         "PNG",
         signatureRightX - 35,
-        signatureY + 7,
+        currentY + 7,
         40,
         12
     );
 }
 
-// HEAD OF COMPANY - BELOW SIGNATURE
+// HEAD OF COMPANY
 doc.setFont("helvetica", "bold");
 doc.setFontSize(10);
 
 doc.text(
     CompanyData.headOfCompany || "",
     signatureRightX,
-    signatureY + 22,
+    currentY + 23,
     { align: "right" }
 );
 
-// DESIGNATION
+// LEFT SIDE - THANK YOU
+doc.setFont("times", "normal");
+doc.setFontSize(11);
+
+doc.text(
+    "Thank you for choosing us.",
+    margin,
+    currentY + 30,
+    { align: "left" }
+);
+
+// RIGHT SIDE - DESIGNATION (SAME ROW AS THANK YOU)
 doc.setFont("helvetica", "normal");
 doc.setFontSize(9);
 
 doc.text(
     CompanyData.designation || "",
     signatureRightX,
-    signatureY + 27,
+    currentY + 28,
     { align: "right" }
 );
+
+currentY += signatureHeight;
 
 
         // =========================================
