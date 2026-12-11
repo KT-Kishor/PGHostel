@@ -2,7 +2,6 @@ node_modules/
 dist/
 .scp/
 Makefile*.mta
-.env
 mta_archives
 mta-*
 resources
@@ -14,3 +13,4 @@ scripts
 .kilo/
 .kilocode/
 kilo.json
+config.bat
