@@ -262,6 +262,7 @@ sap.ui.define([
         Coupon: function () {
             var oCustomerData = this.getView().getModel("CustomerData").getData();
             const filter = {
+                BranchCode:oCustomerData.BranchCode,
                 CouponCode: oCustomerData.CouponCode || "",
                 Status: "Active"
             };
@@ -2351,9 +2352,7 @@ if (!isValidDay) {
 
             this.getView().getModel("Availablebeds").setData(filteredBeds);
 
-            if (data.CouponCode) {
-                this.Coupon();
-            }
+            this.Coupon();
             this.getView().byId("couponInput").setShowValueHelp(true);
 
             model.setProperty("/BedTypeName", data.BedType);
@@ -4431,135 +4430,224 @@ HM_ConfirmRoom: async function (oEvent) {
             oModel.setProperty("/Documents", aDocuments);
             oModel.refresh(true);
         },
-        onSaveBooking: async function () {
+       
 
-            if(this.Date===false){
-            sap.m.MessageBox.error(this.i18nModel.getText("Areyousureyouwanttoconfirmthisroombooking"),);
-                return;
-            }
-            this.call = false
-            this.continue = true
-            const oModel = this.getView().getModel("CustomerData");
-            const CustomerData = oModel.getData();
+onSaveBooking: async function () {
 
-            const facilityItems = CustomerData.AllSelectedFacilities || [];
-            const documents = CustomerData.Documents || [];
+    if (this.Date === false) {
+        sap.m.MessageBox.error(
+            this.i18nModel.getText("Areyousureyouwanttoconfirmthisroombooking")
+        );
+        return;
+    }
 
-            // Valid MemberIDs
-            const validMemberIds = new Set(
-                documents.map(d => d.MemberID).filter(Boolean)
+    this.call = false;
+    this.continue = true;
+
+    const oModel = this.getView().getModel("CustomerData");
+    const CustomerData = oModel.getData();
+
+    const facilityItems = CustomerData.AllSelectedFacilities || [];
+    const documents = CustomerData.Documents || [];
+
+    const validMemberIds = new Set(
+        documents.map(d => d.MemberID).filter(Boolean)
+    );
+
+    if (validMemberIds.size === 0) {
+        sap.m.MessageToast.show(
+            this.i18nModel.getText("Pleaseselectatleastonemember")
+        );
+        return;
+    }
+
+    if (documents.length > 1) {
+        const hasPrimaryMember = documents.some(
+            doc => doc.IsPrimary === true
+        );
+
+        if (!hasPrimaryMember) {
+            sap.m.MessageToast.show(
+                this.i18nModel.getText("Pleaseselectaprimarymember")
             );
+            return;
+        }
+    }
 
-            if (validMemberIds.size === 0) {
-                sap.m.MessageToast.show(this.i18nModel.getText("Pleaseselectatleastonemember"));
-                return;
-            }
+    const primaryMember =
+        documents.find(doc => doc.IsPrimary === true) || documents[0];
 
-            if (documents.length > 1) {
-                const hasPrimaryMember = documents.some(
-                    doc => doc.IsPrimary === true
-                );
+    const toDelete = facilityItems.filter(f =>
+        f.MemberID && !validMemberIds.has(f.MemberID)
+    );
 
-                if (!hasPrimaryMember) {
-                    sap.m.MessageToast.show(this.i18nModel.getText("Pleaseselectaprimarymember"));
-                    return;
-                }
-            }
+    // Common function for coupon validation and total calculation
+    const continueBooking = async (updatedFacilities) => {
 
-            // Get primary member
-            const primaryMember =
-                documents.find(doc => doc.IsPrimary === true) || documents[0];
+        // Calculate facility price
+        const totalFacilityPrice = updatedFacilities.reduce(
+            (total, facility) =>
+                total + (Number(facility.TotalAmount) || 0),
+            0
+        );
 
-            // Find facilities whose member is no longer valid
-          const toDelete = facilityItems.filter(f =>
-    f.MemberID &&
-    !validMemberIds.has(f.MemberID)
-);
+        const Forcoupon =
+            totalFacilityPrice + Number(CustomerData.RentPrice || 0);
 
+        // Find coupon
+        const aCoupons =
+            this.getView().getModel("CouponModel")?.getData() || [];
 
+            var CouponCode=this.getView().getModel("Bookingmodel").getProperty("/CouponCode")
 
-//    var facilities = Number(
-//     facilityItems
-//         .filter(item => item.FacilityChargeType === "Extra Bed")
-//         .at(-1)?.quantity || 0
-// );
+        const Coupondata = aCoupons.find(item =>
+            item.BranchCode === CustomerData.BranchCode &&
+            item.CouponCode === CouponCode
+        );
 
-// if(CustomerData.AllMembers.length > facilities + 1){
-//     MessageBox.error(`This booking allows at most ${facilities + 1} occupants. Reduce the selected occupants or select enough extra beds before continuing.`);
-//     return;
-// }
-   
+        // Validate minimum order value
+        if (
+            Coupondata &&
+            CustomerData.CouponCode &&
+            Number(Coupondata.MinOrderValue) > Forcoupon
+        ) {
 
-if (toDelete.length === 0) {
-    this.onSaveBooking1();
-    return;
-}
+            await new Promise(resolve => {
 
-sap.m.MessageBox.confirm(
-    this.i18nModel.getText("SomefacilitiesareassignedtodifferentmembersDoyouwanttodeletethosefacilities"),
-    {
-        actions: [
-            sap.m.MessageBox.Action.YES,
-            sap.m.MessageBox.Action.NO
-        ],
-        emphasizedAction: sap.m.MessageBox.Action.YES,
-        styleClass: "myUnifiedBtn",
-
-        onClose: async function (oAction) {
-
-            if (oAction !== sap.m.MessageBox.Action.YES) {
-                return;
-            }
-
-            try {
-
-                // Get all FacilityIDs
-                const aFacilityIDs = toDelete.map(
-                    f => f.FacilityID
-                );
-
-                // Delete all facilities in one call
-                
-                this.ajaxDeleteWithJQuery(
-                    "HM_BookingFacilityItems",
+                sap.m.MessageBox.warning(
+                    `This coupon requires a minimum Price ${Coupondata.MinOrderValue}. Your current booking price is ${Forcoupon}. The coupon will be removed.`,
                     {
-                        filters: {
-                            FacilityID: aFacilityIDs
-                        }
+                        title: "Minimum Order Value Not Met",
+                        actions: [sap.m.MessageBox.Action.OK],
+                        styleClass: "myUnifiedBtn",
+                        onClose: resolve
                     }
                 );
 
-                // Remove deleted facilities from UI
-                const updatedFacilities = facilityItems.filter(f =>
-                    !(
-                        f.MemberID &&
-                        !validMemberIds.has(f.MemberID)
-                    )
-                );
+            });
 
-                oModel.setProperty(
-                    "/AllSelectedFacilities",
-                    updatedFacilities
-                );
+            CustomerData.Discount = "0.00";
+            CustomerData.CouponCode = "";
 
-                this.onSaveBooking1();
+            oModel.setProperty("/Discount", "0.00");
+            oModel.setProperty("/CouponCode", "");
 
-            } catch (error) {
+            this.oncancelCoupon();
+        }
 
-                console.error(
-                    "Error deleting facilities:",
-                    error
-                );
+        // Calculate totals
+        const SubTotal =
+            Forcoupon - Number(CustomerData.Discount || 0);
 
-                sap.m.MessageBox.error(
-                    "Failed to delete facility items."
-                );
-            }
+        const GSTPercentage =
+            Number(CustomerData.GSTValue) || 0;
 
-        }.bind(this)
+        const GSTAmount =
+            SubTotal * (GSTPercentage / 100);
+
+        const GrandTotal = SubTotal + GSTAmount;
+
+        const DueAmount =
+            GrandTotal - Number(CustomerData.PaymentPaid || 0);
+
+        // Update model
+        oModel.setProperty("/TotalFacilityPrice", totalFacilityPrice);
+        oModel.setProperty("/SubTotal", SubTotal);
+        oModel.setProperty("/GrandTotal", GrandTotal);
+        oModel.setProperty("/DueAmount", DueAmount);
+
+        // GST calculation
+        if (CustomerData.GSTType === "IGST") {
+
+            oModel.setProperty("/IGST", GSTAmount);
+            oModel.setProperty("/CGST", 0);
+            oModel.setProperty("/SGST", 0);
+
+        } else {
+
+            const CGST = GSTAmount / 2;
+
+            oModel.setProperty("/IGST", 0);
+            oModel.setProperty("/CGST", CGST);
+            oModel.setProperty("/SGST", CGST);
+        }
+
+        oModel.refresh(true);
+
+        // Continue booking
+        this.onSaveBooking1();
+    };
+
+    // If no facilities need deletion
+    if (toDelete.length === 0) {
+        await continueBooking(facilityItems);
+        return;
     }
-);
-        },
+
+    // Confirm facility deletion
+    sap.m.MessageBox.confirm(
+        this.i18nModel.getText(
+            "SomefacilitiesareassignedtodifferentmembersDoyouwanttodeletethosefacilities"
+        ),
+        {
+            actions: [
+                sap.m.MessageBox.Action.YES,
+                sap.m.MessageBox.Action.NO
+            ],
+            emphasizedAction: sap.m.MessageBox.Action.YES,
+            styleClass: "myUnifiedBtn",
+
+            onClose: async (oAction) => {
+
+                if (oAction !== sap.m.MessageBox.Action.YES) {
+                    return;
+                }
+
+                try {
+
+                    const aFacilityIDs = toDelete.map(
+                        f => f.FacilityID
+                    );
+
+                    // Delete facilities
+                    await this.ajaxDeleteWithJQuery(
+                        "HM_BookingFacilityItems",
+                        {
+                            filters: {
+                                FacilityID: aFacilityIDs
+                            }
+                        }
+                    );
+
+                    // Update facilities
+                    const updatedFacilities = facilityItems.filter(f =>
+                        !(
+                            f.MemberID &&
+                            !validMemberIds.has(f.MemberID)
+                        )
+                    );
+
+                    oModel.setProperty(
+                        "/AllSelectedFacilities",
+                        updatedFacilities
+                    );
+
+                    // Validate coupon, calculate totals and continue
+                    await continueBooking(updatedFacilities);
+
+                } catch (error) {
+
+                    console.error("Error deleting facilities:", error);
+
+                    sap.m.MessageBox.error(
+                        "Failed to delete facility items."
+                    );
+                }
+            }
+        }
+    );
+},
+
 
         onSaveBooking1: async function () {
             var Bookingdata = this.getView().getModel("Bookingmodel").getData();
