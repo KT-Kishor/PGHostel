@@ -3997,6 +3997,7 @@ if (sLocale) {
 
             // Never reuse the previous dialog's customer/booking data
             this._aComplaintCustomerData = [];
+            oView.setModel(new JSONModel([]), "customerbookingdata");
 
             if (oComplaintData) {
 
@@ -4085,7 +4086,8 @@ if (sLocale) {
                 // Load customer booking data
                 if (this.BranchCode) {
 
-                    this.onSearch().then(() => {
+                    this.onSearch().then((aCustomers) => {
+                        if (!aCustomers) return;
 
                         const sCustomerName =
                             (oComplaintData.CustomerName || "").trim();
@@ -4151,24 +4153,8 @@ if (sLocale) {
                     isEditMode: false
                 });
 
-                // Auto load room + customer data if branch already selected
-                if (sDefaultBranchCode) {
-
-                    this.BranchCode = sDefaultBranchCode;
-
-                    // Load room combo
-                    this._setComplaintRoomComboData(
-                        sDefaultBranchCode,
-                        ""
-                    );
-
-                    // Auto search customer booking data
-                    this.onSearch();
-
-                } else {
-
-                    this._setComplaintRoomComboData("", "");
-                }
+                this.BranchCode = sDefaultBranchCode;
+                this._setComplaintRoomComboData(sDefaultBranchCode, "");
             }
 
             const fnUpdateUI = () => {
@@ -4196,6 +4182,9 @@ if (sLocale) {
 
             this._bOpeningComplaintDialog = true;
             try {
+                if (!oComplaintData && this.BranchCode && !await this.onSearch(true)) {
+                    return;
+                }
                 const oDialog = this._oComplaintDialog || await this.loadFragment({
                     id: "complaintDialog",
                     name: "sap.ui.com.project1.fragment.Complaint"
@@ -4209,6 +4198,9 @@ if (sLocale) {
                 oDialog.open();
                 this._resetComplaintValidationStates();
                 fnUpdateUI();
+                if (!oComplaintData && this.BranchCode) {
+                    this._applyComplaintCustomerFilter(oTempModel.getProperty("/RoomNo"));
+                }
             } catch (oError) {
                 if (!oView.bIsDestroyed) {
                     console.error("Failed to open complaint dialog:", oError);
@@ -4437,7 +4429,9 @@ if (sLocale) {
                 oTempModel.setProperty("/FileType", "");
                 oTempModel.setProperty("/FileContent", "");
                 console.error(err);
-                MessageBox.error(err.message || this.getView().getModel("i18n").getResourceBundle().getText("compressionFailedTry"));
+                MessageBox.error(err.message || this.getView().getModel("i18n").getResourceBundle().getText("compressionFailedTry"), {
+                    styleClass: "myUnifiedBtn"
+                });
             } finally {
                 oUploader.clear();
             }
@@ -4704,86 +4698,94 @@ if (sLocale) {
         },
 
         onComBranch: async function (oEvent) {
-            const oBranchCombo = oEvent.getSource();
-            const bValidBranch = utils._LCstrictValidationComboBox(oBranchCombo, "ID");
-            const sBranchCode = bValidBranch ? oBranchCombo.getSelectedKey() : "";
-            this.BranchCode = sBranchCode; // Store globally if needed elsewhere
-
-            // New branch → drop cached customer/booking data and unlock dependents
+            const oCombo = oEvent.getSource();
+            const sBranchCode = utils._LCstrictValidationComboBox(oCombo, "ID") ? oCombo.getSelectedKey() : "";
+            const oView = this.getView();
+            const oTemp = oView.getModel("complaintTemp");
+            const oDraft = oTemp.getData();
+            const bCheck = !!sBranchCode && !oDraft.isEditMode && oView.getModel("profileData").getProperty("/BranchCombo")?.length > 1;
+            // Ignore responses for a previous selection or a closed dialog.
+            const oRequest = {};
+            this._oComplaintBranchRequest = oRequest;
+            const isCurrent = () => !oView.bIsDestroyed && oTemp.getData() === oDraft && this._oComplaintBranchRequest === oRequest;
+            this.BranchCode = sBranchCode;
             this._aComplaintCustomerData = [];
             this._clearComplaintCustomerBooking();
+            oView.setModel(new JSONModel([]), "customerbookingdata");
+            this._setComplaintRoomComboData(bCheck ? "" : sBranchCode, "");
+            oTemp.setProperty("/checkingBranch", bCheck);
+            if (!sBranchCode) return;
 
-            this._setComplaintRoomComboData(sBranchCode, ""); // Store globally if needed elsewhere
-            this.getView().setModel(new JSONModel([]), "customerbookingdata"); // Clear previous customer/booking data
-
-            if (sBranchCode) {
-                await this.onSearch();
+            try {
+                const aCustomers = await this.onSearch(bCheck);
+                if (!bCheck || !isCurrent()) return;
+                if (aCustomers === null) {
+                    this.BranchCode = "";
+                    oTemp.setProperty("/BranchCode", "");
+                    oCombo.setSelectedKey("");
+                    oCombo.setValue("");
+                    return;
+                }
+                this._setComplaintRoomComboData(sBranchCode, "");
+            } finally {
+                if (bCheck && isCurrent()) oTemp.setProperty("/checkingBranch", false);
             }
         },
 
-        onSearch: function () {
-
-            return new Promise((resolve, reject) => {
-
-                this.getBusyDialog()
-
-                const filter = {
-                    BranchCode: this.BranchCode,
-                    UserID: this._oLoggedInUser.UserID,
-                    Status: "Assigned"
-                };
-
-                this.ajaxReadWithJQuery("HM_CustomerReadCall", filter)
-
-                    .then((oData) => {
-
-                        let aData = [];
-
-                        if (Array.isArray(oData.commentData)) {
-                            aData = oData.commentData;
-                        } else if (oData.commentData) {
-                            aData = [oData.commentData];
-                        }
-
-                        // Clean values
-                        aData = aData.map(item => ({
-                            ...item,
-                            CustomerName: (item.CustomerName || "").trim(),
-
-                            BookingID: (item.BookingID || "").trim(),
-                            RoomNo: String(item.RoomNo || "").trim()
-                        }));
-
-                        // Keep the unfiltered branch list for room based filtering
-                        this._aComplaintCustomerData = aData;
-
-                        this.getView().setModel(
-                            new sap.ui.model.json.JSONModel(aData),
-                            "customerbookingdata"
-                        );
-
-                        // Narrow Customer Name / Booking ID to the selected room
-                        const oTempModel = this.getView().getModel("complaintTemp");
-                        this._applyComplaintCustomerFilter(
-                            oTempModel ? oTempModel.getProperty("/RoomNo") : ""
-                        );
-
-                        sap.ui.getCore().applyChanges();
-
-                        resolve(aData);
-                        this.closeBusyDialog()
-                    })
-
-                    .catch((err) => {
-
-                        MessageToast.show(
-                            err.responseText ||
-                            this.getView().getModel("i18n").getResourceBundle().getText("failedLoadCustomer_MP")
-                        );
-                        this.closeBusyDialog()
-                        reject(err);
+        onSearch: async function (bCheckRaiseComplaint) {
+            const oView = this.getView();
+            const oProfile = oView.getModel("profileData");
+            const sBranchCode = this.BranchCode;
+            const sUserID = oProfile.getProperty("/UserID") || oProfile.getProperty("/EmployeeID") || this._oLoggedInUser?.UserID;
+            const oTemp = oView.getModel("complaintTemp");
+            const oDraft = oTemp.getData();
+            const oSelection = this._oComplaintBranchRequest;
+            const isCurrent = () => !oView.bIsDestroyed && oTemp.getData() === oDraft && this._oComplaintBranchRequest === oSelection;
+            this.getBusyDialog();
+            try {
+                const oResponse = await this.ajaxReadWithJQuery("HM_CustomerReadCall", {
+                    BranchCode: sBranchCode, UserID: sUserID, Status: "Assigned"
+                }, false);
+                if (!isCurrent()) return null;
+                if (oResponse?.success === false) {
+                    throw new Error(this.getI18nText("MB_failedLoadCustomer"));
+                }
+                const vRows = oResponse?.commentData;
+                const aRows = Array.isArray(vRows) ? vRows : (vRows ? [vRows] : []);
+                if (bCheckRaiseComplaint && (oResponse === false || aRows[0]?.RaiseComplaint === false)) {
+                    const sBranchName = oProfile.getProperty("/BranchCombo")?.find(oBranch =>
+                        oBranch.BranchCode === sBranchCode && oBranch.BranchName !== sBranchCode)?.BranchName
+                        || oProfile.getProperty("/bookings")?.find(oBooking => oBooking.BranchCode === sBranchCode)?.BranchName
+                        || sBranchCode;
+                    MessageBox.error(this.getI18nText("onlineComplaintsNotAccepted", [sBranchName]), {
+                        styleClass: "myUnifiedBtn"
                     });
-            });
+                    return null;
+                }
+                const aCustomers = aRows.filter(Boolean).map(oRow => ({
+                    ...oRow,
+                    CustomerName: String(oRow.CustomerName || "").trim(),
+                    BookingID: String(oRow.BookingID || "").trim(),
+                    RoomNo: String(oRow.RoomNo || "").trim()
+                }));
+                this._aComplaintCustomerData = aCustomers;
+                oView.setModel(new JSONModel(aCustomers), "customerbookingdata");
+                this._applyComplaintCustomerFilter(oTemp.getProperty("/RoomNo"));
+                return aCustomers;
+            } catch (oError) {
+                if (isCurrent()) {
+                    if (bCheckRaiseComplaint) {
+                        MessageBox.error(this.getI18nText("complaintEligibilityFailed"), {
+                            styleClass: "myUnifiedBtn"
+                        });
+                    } else {
+                        MessageToast.show(oError?.responseText || this.getI18nText("MB_failedLoadCustomer"));
+                    }
+                }
+                return null;
+            } finally {
+                this.closeBusyDialog();
+            }
         },
 
         onChangeAddCustomer: function (oEvent) {

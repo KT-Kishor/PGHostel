@@ -1916,6 +1916,7 @@
 
             // Never reuse the previous dialog's customer/booking data
             this._aComplaintCustomerData = [];
+            oView.setModel(new JSONModel([]), "customerbookingdata");
 
             oTempModel.setData(Object.assign(this._getInitialComplaintData(), {
                 ComplaintID: oComplaint && oComplaint.ComplaintID || "",
@@ -1937,7 +1938,8 @@
             this._bOpeningComplaintDialog = true;
             try {
                 if (sBranchCode) {
-                    await this.onSearch().catch(function () {});
+                    var aCustomers = await this.onSearch(!oComplaint);
+                    if (!oComplaint && !aCustomers) return;
                 }
                 if (oView.bIsDestroyed) {
                     return;
@@ -2070,53 +2072,91 @@
         },
 
         onComBranch: async function (oEvent) {
-            var oCombo = oEvent.getSource();
-            var bValid = utils._LCstrictValidationComboBox(oCombo, "ID");
-            this.BranchCode = bValid ? oCombo.getSelectedKey() : "";
-
-            // New branch â†’ drop cached customer/booking data and unlock dependents
+            const oCombo = oEvent.getSource();
+            const sBranchCode = utils._LCstrictValidationComboBox(oCombo, "ID") ? oCombo.getSelectedKey() : "";
+            const oView = this.getView();
+            const oTemp = oView.getModel("complaintTemp");
+            const oDraft = oTemp.getData();
+            const bCheck = !!sBranchCode && !oDraft.isEditMode && oView.getModel("myBookings").getProperty("/BranchCombo")?.length > 1;
+            // Ignore responses for a previous selection or a closed dialog.
+            const oRequest = {};
+            this._oComplaintBranchRequest = oRequest;
+            const isCurrent = () => !oView.bIsDestroyed && oTemp.getData() === oDraft && this._oComplaintBranchRequest === oRequest;
+            this.BranchCode = sBranchCode;
             this._aComplaintCustomerData = [];
             this._clearComplaintCustomerBooking();
+            oView.setModel(new JSONModel([]), "customerbookingdata");
+            this._setComplaintRoomComboData(bCheck ? "" : sBranchCode, "");
+            oTemp.setProperty("/checkingBranch", bCheck);
+            if (!sBranchCode) return;
 
-            this._setComplaintRoomComboData(this.BranchCode, "");
-            this.getView().setModel(new JSONModel([]), "customerbookingdata");
-            if (this.BranchCode) {
-                await this.onSearch();
+            try {
+                const aCustomers = await this.onSearch(bCheck);
+                if (!bCheck || !isCurrent()) return;
+                if (aCustomers === null) {
+                    this.BranchCode = "";
+                    oTemp.setProperty("/BranchCode", "");
+                    oCombo.setSelectedKey("");
+                    oCombo.setValue("");
+                    return;
+                }
+                this._setComplaintRoomComboData(sBranchCode, "");
+            } finally {
+                if (bCheck && isCurrent()) oTemp.setProperty("/checkingBranch", false);
             }
         },
 
-        onSearch: async function () {
-            var sUserID = this._getLoggedInUserId();
+        onSearch: async function (bCheckRaiseComplaint) {
+            const oView = this.getView();
+            const sBranchCode = this.BranchCode;
+            const sUserID = this._getLoggedInUserId();
+            const oTemp = oView.getModel("complaintTemp");
+            const oDraft = oTemp.getData();
+            const oSelection = this._oComplaintBranchRequest;
+            const isCurrent = () => !oView.bIsDestroyed && oTemp.getData() === oDraft && this._oComplaintBranchRequest === oSelection;
             this.getBusyDialog();
             try {
-                var oResponse = await this.ajaxReadWithJQuery("HM_CustomerReadCall", {
-                    BranchCode: this.BranchCode,
-                    UserID: sUserID,
-                    Status: "Assigned"
-                });
-                var aData = Array.isArray(oResponse && oResponse.commentData) ? oResponse.commentData :
-                    (oResponse && oResponse.commentData ? [oResponse.commentData] : []);
-                aData = aData.map(function (oItem) {
-                    return Object.assign({}, oItem, {
-                        CustomerName: String(oItem.CustomerName || "").trim(),
-                        BookingID: String(oItem.BookingID || "").trim(),
-                        RoomNo: String(oItem.RoomNo || "").trim()
+                const oResponse = await this.ajaxReadWithJQuery("HM_CustomerReadCall", {
+                    BranchCode: sBranchCode, UserID: sUserID, Status: "Assigned"
+                }, false);
+                if (!isCurrent()) return null;
+                if (oResponse?.success === false) {
+                    throw new Error(this.getI18nText("MB_failedLoadCustomer"));
+                }
+                const vRows = oResponse?.commentData;
+                const aRows = Array.isArray(vRows) ? vRows : (vRows ? [vRows] : []);
+                if (bCheckRaiseComplaint && (oResponse === false || aRows[0]?.RaiseComplaint === false)) {
+                    const oModel = oView.getModel("myBookings");
+                    const sBranchName = oModel.getProperty("/BranchCombo")?.find(oBranch =>
+                        oBranch.BranchCode === sBranchCode && oBranch.BranchName !== sBranchCode)?.BranchName
+                        || oModel.getProperty("/bookings")?.find(oBooking => oBooking.BranchCode === sBranchCode)?.BranchName
+                        || sBranchCode;
+                    MessageBox.error(this.getI18nText("onlineComplaintsNotAccepted", [sBranchName]), {
+                        styleClass: "myUnifiedBtn"
                     });
-                });
-
-                // Keep the unfiltered branch list for room based filtering
-                this._aComplaintCustomerData = aData;
-
-                this.getView().setModel(new JSONModel(aData), "customerbookingdata");
-
-                // Narrow Customer Name / Booking ID to the selected room
-                var oTempModel = this.getView().getModel("complaintTemp");
-                this._applyComplaintCustomerFilter(oTempModel ? oTempModel.getProperty("/RoomNo") : "");
-
-                return aData;
+                    return null;
+                }
+                const aCustomers = aRows.filter(Boolean).map(oRow => ({
+                    ...oRow,
+                    CustomerName: String(oRow.CustomerName || "").trim(),
+                    BookingID: String(oRow.BookingID || "").trim(),
+                    RoomNo: String(oRow.RoomNo || "").trim()
+                }));
+                this._aComplaintCustomerData = aCustomers;
+                oView.setModel(new JSONModel(aCustomers), "customerbookingdata");
+                this._applyComplaintCustomerFilter(oTemp.getProperty("/RoomNo"));
+                return aCustomers;
             } catch (oError) {
-                MessageToast.show(oError.responseText || this.getView().getModel("i18n").getResourceBundle().getText("MB_failedLoadCustomer"));
-                throw oError;
+                if (isCurrent()) {
+                    if (bCheckRaiseComplaint) {
+                        MessageBox.error(this.getI18nText("complaintEligibilityFailed"), {
+                            styleClass: "myUnifiedBtn"
+                        });
+                    } else {
+                        MessageToast.show(oError?.responseText || this.getI18nText("MB_failedLoadCustomer"));
+                    }
+                }
+                return null;
             } finally {
                 this.closeBusyDialog();
             }
@@ -2193,7 +2233,9 @@
                 oTempModel.setProperty("/FileType", oProcessedFile.type);
                 oTempModel.setProperty("/FileContent", sBase64);
             } catch (oError) {
-                MessageBox.error(oError.message || this.getView().getModel("i18n").getResourceBundle().getText("compressionFailedTry"));
+                MessageBox.error(oError.message || this.getView().getModel("i18n").getResourceBundle().getText("compressionFailedTry"), {
+                    styleClass: "myUnifiedBtn"
+                });
             } finally {
                 oUploader.clear();
             }

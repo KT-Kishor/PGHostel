@@ -221,6 +221,7 @@
 		<beginButton>
 			<Button
                 text="{= ${complaintTemp>/isEditMode} ? ${i18n>update} : ${i18n>submit} }"
+                enabled="{= !%{complaintTemp>/checkingBranch} }"
                 class="myUnifiedBtn"
                 press="onSaveComplaint"
             />

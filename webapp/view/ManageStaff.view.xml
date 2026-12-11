@@ -28,7 +28,7 @@
 				<fb:filterGroupItems>
 					<fb:FilterGroupItem
                         name="BranchCode"
-                        label="{i18n>branchCode}"
+                        label="{i18n>MSbranchCode}"
                         groupName="Group"
                         visibleInFilterBar="true">
 						<fb:control>
@@ -115,7 +115,7 @@
 						<Text text="{i18n>emailId}" tooltip="{i18n>emailId}"/>
 					</Column>
 					<Column demandPopin="true" minScreenWidth="Tablet">
-						<Text text="{i18n>branchCode}" tooltip="{i18n>branchCode}"/>
+						<Text text="{i18n>MSbranchCode}" tooltip="{i18n>branchCode}"/>
 					</Column>
 					<Column demandPopin="true">
 						<Text text="{i18n>MVgender}" tooltip="{i18n>MVgender}"/>
