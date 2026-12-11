@@ -7,46 +7,50 @@
         title="Compare Packages"
         contentWidth="90%"
         contentHeight="70%"
+        stretch="{device>/system/phone}"
         resizable="true"
         draggable="true"
+        class="compareDialog"
     >
 
         <content>
-            <VBox class="sapUiSmallMargin">
+            <VBox>
+                <VBox class="compareDialogSelection">
+                    <Title
+                        text="Select Packages to Compare"
+                        level="H4"
+                        wrapping="true"
+                        class="sapUiTinyMarginBottom"
+                    />
 
-                <Title
-                    text="Select Packages to Compare"
-                    level="H4"
-                    class="sapUiTinyMarginBottom"
-                />
-
-                <!-- Package Selection -->
-                <HBox
-                    items="{comparisonModel>/allPackages}"
-                    wrap="Wrap"
-                    class="sapUiSmallMarginBottom"
-                >
-                    <items>
-                        <CheckBox
-                            text="{comparisonModel>PackageName}"
-                            selected="{comparisonModel>Checked}"
-                            select="onToggleComparePackage"
-                            class="sapUiSmallMarginEnd"
-                        />
-                    </items>
-                </HBox>
+                    <!-- Package Selection -->
+                    <HBox
+                        items="{comparisonModel>/allPackages}"
+                        wrap="Wrap"
+                    >
+                        <items>
+                            <CheckBox
+                                text="{comparisonModel>PackageName}"
+                                selected="{comparisonModel>Checked}"
+                                select="onToggleComparePackage"
+                                class="sapUiSmallMarginEnd tealCheckBox"
+                            />
+                        </items>
+                    </HBox>
+                </VBox>
 
                 <!-- Dynamic Comparison Table -->
                 <ScrollContainer
-                    width="100%"
+                    width="auto"
                     height="100%"
                     horizontal="true"
                     vertical="true"
+                    class="sapUiSmallMargin"
                 >
                     <Table
                         id="comparisonTable"
                         width="100%"
-                        fixedLayout="true"
+                        fixedLayout="false"
                         growing="true"
                     />
                 </ScrollContainer>

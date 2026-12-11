@@ -3257,9 +3257,10 @@ _buildComparisonTable: function () {
 
         oTable.addColumn(
             new sap.m.Column({
-                width: oColumn.key === "Application" ? "15rem" : "12rem",
+                hAlign: oColumn.key === "Application" ? "Left" : "Center",
                 header: new sap.m.Text({
-                    text: oColumn.label
+                    text: oColumn.label,
+                    wrapping: true
                 })
             })
         );

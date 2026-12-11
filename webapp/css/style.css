@@ -4124,7 +4124,9 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
 }
 
 .packageFeatureDialog.sapMDialog .sapMDialogTitleGroup .sapMHeader-CTX,
-.packageFeatureSummary {
+.compareDialog.sapMDialog .sapMDialogTitleGroup .sapMHeader-CTX,
+.packageFeatureSummary,
+.compareDialogSelection {
   background: linear-gradient(to right, #00b7c7, #008b96) !important;
 }
 
@@ -16193,6 +16195,67 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
   z-index: 999;
   border-radius: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.compareDialogSelection {
+  padding: 1rem;
+}
+
+.compareDialog.sapMDialog .sapMDialogTitleGroup .sapMTitle,
+.compareDialogSelection .sapMTitle,
+.compareDialogSelection .tealCheckBox .sapMCbLabel {
+  color: #fff;
+}
+
+@media (min-width: 43.01rem) {
+  .compareDialog.sapMDialog:not(.sapMDialogPhone) .sapMTitle {
+    font-size: 1.5rem;
+  }
+
+  .compareDialog:not(.sapMDialogPhone) :is(
+    .tealCheckBox .sapMCbLabel,
+    .sapMListTbl .sapMText,
+    .sapMListTbl .sapMListTblCellNoData,
+    .subscribeBtn .sapMBtnInner
+  ) {
+    font-size: 1.125rem;
+  }
+}
+
+.compareDialogSelection .tealCheckBox .sapMCbBg {
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.compareDialog .sapMScrollCont > .sapMScrollContScroll {
+  width: 100%;
+}
+
+.compareDialog .sapMListTbl .sapMText {
+  overflow-wrap: anywhere;
+}
+
+.compareDialog .sapMListTbl .sapMListTblRow > .sapMListTblCell {
+  padding-inline: clamp(0.125rem, 0.75%, 0.5rem);
+}
+
+.compareDialog .sapMListTbl .sapMColumnHeader {
+  padding-inline: 0;
+}
+
+@media (max-width: 43rem) {
+  .compareDialog .sapMListTblHeaderCell {
+    vertical-align: bottom;
+  }
+
+  .compareDialog .sapMListTblHeaderCell .sapMText {
+    white-space: nowrap;
+  }
+
+  .compareDialog .sapMListTblHeaderCell ~ .sapMListTblHeaderCell .sapMText {
+    writing-mode: vertical-rl;
+    text-orientation: sideways;
+    transform: rotate(180deg);
+  }
 }
 
 /* Main Price Block */
