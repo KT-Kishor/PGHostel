@@ -36,7 +36,7 @@
                                 id="MS_id_BranchCode"
 								width="100%"
 								items="{BranchModel>/}"
-								placeholder="{i18n>selectBranch}"
+								placeholder="{i18n>SelectPropertyName}"
 								selectedKey=""
 								showSecondaryValues="true"
 								showClearIcon="true">

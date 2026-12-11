@@ -7729,7 +7729,7 @@
             doc.text(`Email: ${company.EmailID || ""}`, 20, contactY + 5);
 
             doc.text(
-                sBranchGSTIN ? `GST: ${sBranchGSTIN}` : "GST: Not Applicable",
+                `GST: ${sBranchGSTIN || "\u2014"}`,
                 20,
                 contactY + 10
             );
