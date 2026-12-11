@@ -4092,6 +4092,14 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   flex-direction: column;
   box-sizing: border-box;
   max-height: 90vh !important;
+  max-height: 90dvh !important;
+}
+
+@media (max-width: 43rem) {
+  .packageFeatureDialog.sapMDialog {
+    min-width: 0 !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
 }
 
 .packageFeatureDialog.sapMDialog > header,

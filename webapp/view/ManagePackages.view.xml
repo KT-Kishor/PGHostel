@@ -40,7 +40,7 @@
             </VBox>
             <HBox class="sapUiSmallMargin" visible="{packageFeatureComparison>/activating}" justifyContent="SpaceBetween" alignItems="Start" wrap="NoWrap">
                 <VBox width="48%">
-                    <Label text="{i18n>packagePriority}" labelFor="packageFeaturePriority" required="true"/>
+                    <Label text="{i18n>packagePriority}" labelFor="packageFeaturePriority" required="true" wrapping="true" width="100%"/>
                     <Select id="packageFeaturePriority" width="100%" forceSelection="false"
                         selectedKey="{packageFeatureComparison>/selectedPriority}" items="{packageFeatureComparison>/availablePriorities}"
                         enabled="{= (%{packageFeatureComparison>/availablePriorities} || []).length > 0 }">
@@ -50,7 +50,7 @@
                         visible="{= !(%{packageFeatureComparison>/availablePriorities} || []).length }"/>
                 </VBox>
                 <VBox width="48%">
-                    <Label text="{i18n>packagePreferred}" labelFor="packageFeatureTier" required="true"/>
+                    <Label text="{i18n>packagePreferred}" labelFor="packageFeatureTier" required="true" wrapping="true" width="100%"/>
                     <Select id="packageFeatureTier" width="100%" forceSelection="false"
                         selectedKey="{packageFeatureComparison>/selectedTier}" items="{packageFeatureComparison>/availableTiers}"
                         enabled="{= (%{packageFeatureComparison>/availableTiers} || []).length > 0 }" change=".onPackageFeatureTierChange">
