@@ -80,6 +80,7 @@ sap.ui.define([
                     CreatedBy: _createdBy, RoleName: _roleName, Features: _features, ...oPackage
                 }) => ({
                     ...oPackage,
+                    PackagePriority: String(oPackage.PackagePriority ?? "").trim() ? Number(oPackage.PackagePriority) : null,
                     IsActive: Number(oPackage.IsActive) === 1,
                     IsFreeTrialAvailable: Number(oPackage.IsFreeTrialAvailable) === 1
                 })));
@@ -138,7 +139,7 @@ sap.ui.define([
         onManagePackageFeatures: function () {
             const aSelected = this._getSelectedPackages();
             if (aSelected.length !== 1) {
-                MessageToast.show(this._text("selectOnlyOne"));
+                MessageToast.show(this._text("packageSelectOne"));
                 return;
             }
             return this._openPackageFeaturesDialog(aSelected[0], false);
@@ -167,7 +168,7 @@ sap.ui.define([
                     this.byId("packageFeatureComparisonDialog").open();
                 }
             } catch {
-                MessageToast.show(this._text(bActivating ? "packageLoadFailed" : "technicalError"));
+                MessageToast.show(this._text(bActivating ? "packageLoadFailed" : "packageFeatureLoadFailed"));
             }
         },
 
@@ -193,7 +194,7 @@ sap.ui.define([
                 oModel.setProperty("/package/PreferredPackage", sPreferredPackage);
             } catch {
                 oModel.setProperty("/selectedTier", "");
-                MessageToast.show(this._text("technicalError"));
+                MessageToast.show(this._text("packageFeatureLoadFailed"));
             }
         },
 
@@ -376,7 +377,7 @@ sap.ui.define([
         onEditPackage: function () {
             const aSelected = this._getSelectedPackages();
             if (aSelected.length !== 1) {
-                MessageToast.show(this._text(aSelected.length ? "pleaseselectonlyonerowtoedit" : "MSediterr"));
+                MessageToast.show(this._text("packageSelectOne"));
                 return;
             }
             const oPackage = aSelected[0];
@@ -451,7 +452,7 @@ sap.ui.define([
                 });
                 this._oPackageDialog.open();
             } catch {
-                MessageToast.show(this._text("technicalError"));
+                MessageToast.show(this._text("packageFormOpenFailed"));
             }
         },
 
@@ -464,6 +465,10 @@ sap.ui.define([
                 this.byId("FreeTrialDays").setValueState("None");
             } else if (oField === this.byId("DiscountType")) {
                 this.byId("DiscountValue").setValueState("None");
+                if (oField.getSelectedKey() === "None") {
+                    this.byId("DiscountValidFrom").setValueState("None");
+                    this.byId("DiscountValidTo").setValueState("None");
+                }
             }
         },
 
@@ -593,7 +598,7 @@ sap.ui.define([
                     MessageToast.show(this._text(sResult));
                 } else if (sResult === "packagePriorityValidation") {
                     this.byId("PackagePriority").setSelectedKey("").setValue("").setValueState("Error").focus();
-                    MessageToast.show(this._text("mandatoryFieldsError"));
+                    MessageToast.show(this._text("packageValidationFailed"));
                 } else if (sResult === "packageTierNoLongerAvailable") {
                     this.byId("PreferredPackage").setSelectedKey("").setValue("").setValueState("Error").focus();
                     MessageToast.show(this._text(sResult));
@@ -610,10 +615,7 @@ sap.ui.define([
             const fnHasDiscount = () => ["Percentage", "Flat"].includes(fnKey("DiscountType"));
             const fnIsDate = sDate => /^\d{4}-\d{2}-\d{2}$/.test(sDate) &&
                 new Date(`${sDate}T00:00:00Z`).toJSON()?.slice(0, 10) === sDate;
-            const fnValidateDate = (oField, sMessage) => {
-                const sDate = oField.getValue();
-                return this._setPackageFieldValidity(oField, sDate ? fnIsDate(sDate) : !fnHasDiscount(), sMessage);
-            };
+            const fnValidateDate = (oField, sMessage) => this._setPackageFieldValidity(oField, fnIsDate(oField.getValue()), sMessage);
             const fnValidateComboBox = oField => this._validatePackageComboBox(oField);
 
             const aChecks = [
@@ -627,8 +629,11 @@ sap.ui.define([
                 ["FreeTrialDays", oField => fnKey("IsFreeTrialAvailable") !== "1" || this._validatePackageDays(oField)],
                 ["DiscountType", fnValidateComboBox],
                 ["DiscountValue", oField => !fnHasDiscount() || this._validatePackageAmount(oField, fnKey("DiscountType"))],
-                ["DiscountValidFrom", oField => fnValidateDate(oField, "packageDiscountStartDateValidation")],
+                ["DiscountValidFrom", oField => !fnHasDiscount() || fnValidateDate(oField, "packageDiscountStartDateValidation")],
                 ["DiscountValidTo", oField => {
+                    if (!fnHasDiscount()) {
+                        return true;
+                    }
                     if (!fnValidateDate(oField, "packageDiscountEndDateValidation")) {
                         return false;
                     }
@@ -641,7 +646,7 @@ sap.ui.define([
                 const oField = this.byId(sField);
                 if (!fnValidate(oField)) {
                     oField.focus();
-                    MessageToast.show(this._text("mandatoryFieldsError"));
+                    MessageToast.show(this._text("packageValidationFailed"));
                     return null;
                 }
             }
@@ -677,7 +682,7 @@ sap.ui.define([
             }
             const aSelected = this._getSelectedPackages();
             if (aSelected.length !== 1) {
-                MessageToast.show(this._text("selectOnlyOne"));
+                MessageToast.show(this._text("packageSelectOne"));
                 return;
             }
             const oPackage = aSelected[0];
@@ -756,7 +761,7 @@ sap.ui.define([
                 .filter(oItem => oItem.isA("sap.m.ColumnListItem"))
                 .map(oItem => oItem.getBindingContext("packages").getObject());
             if (!aPackages.length) {
-                MessageToast.show(this._text("MSnodata"));
+                MessageToast.show(this._text("noPackagesFound"));
                 return;
             }
 
@@ -837,7 +842,7 @@ sap.ui.define([
                         }
                     }, "Packages.xlsx");
                 });
-                MessageToast.show(this._text("MSdownloadedsuccess"));
+                MessageToast.show(this._text("packageDownloaded"));
             } catch {
                 MessageToast.show(this._text("packageDownloadFailed"));
             }

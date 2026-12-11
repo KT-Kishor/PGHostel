@@ -132,7 +132,7 @@
             </fb:FilterBar>
             <Table id="packagesTable" sticky="ColumnHeaders,HeaderToolbar" mode="MultiSelect" rememberSelections="false"
                 autoPopinMode="true" popinLayout="GridSmall" noDataText="{i18n>noPackagesFound}"
-                items="{path: 'packages>/items', sorter: [{path: 'IsActive', descending: true, group: true}, {path: 'PackageName'}],
+                items="{path: 'packages>/items', sorter: [{path: 'IsActive', descending: true, group: true}, {path: 'PackagePriority'}, {path: 'PackageName'}],
                     groupHeaderFactory: '.getStatusGroupHeader'}" updateFinished=".onPackagesUpdated">
                 <headerToolbar>
                     <OverflowToolbar>

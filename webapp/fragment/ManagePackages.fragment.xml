@@ -55,9 +55,11 @@
                         maxLength="{= %{packageForm>/DiscountType} === 'Flat' ? 8 : 0 }" liveChange=".onPackageAmountLiveChange"
                         enabled="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
                     <Label text="{i18n>packageDiscountValidFrom}" labelFor="DiscountValidFrom" required="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
-                    <DatePicker id="DiscountValidFrom" value="{packageForm>/DiscountValidFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                    <DatePicker id="DiscountValidFrom" value="{packageForm>/DiscountValidFrom}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"
+                        enabled="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
                     <Label text="{i18n>packageDiscountValidTo}" labelFor="DiscountValidTo" required="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
-                    <DatePicker id="DiscountValidTo" value="{packageForm>/DiscountValidTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"/>
+                    <DatePicker id="DiscountValidTo" value="{packageForm>/DiscountValidTo}" valueFormat="yyyy-MM-dd" displayFormat="dd/MM/yyyy"
+                        enabled="{= %{packageForm>/DiscountType} === 'Percentage' || %{packageForm>/DiscountType} === 'Flat' }"/>
                 </f:content>
             </f:SimpleForm>
         </l:Grid>
