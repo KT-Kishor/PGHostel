@@ -1133,11 +1133,16 @@ sap.ui.define([
                 endDate.setDate(endDate.getDate() + 1);
                 const unitText = "Fix"; // default unit
 
+                   var GSTvalue = this.getView().byId("GSTValue").getValue()
+                if (GSTvalue === "0") {
+                    GSTvalue = ""
+                }
+
                 const newItem = {
                     IndexNo: this.IndexNo,
                     Particulars: "",
-                    SAC: "996322",
-                    GSTCalculation: (currency === "INR") ? "YES" : "",
+                    SAC:  GSTvalue ? "996322" : "-",
+                    GSTCalculation: (GSTvalue && currency === "INR") ? "YES" : "NO",
                     StartDate: this.Formatter.formatDate(startDate),
                     EndDate: this.Formatter.formatDate(endDate),
                     UnitText: unitText,
