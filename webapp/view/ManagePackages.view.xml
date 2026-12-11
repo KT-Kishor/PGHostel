@@ -26,9 +26,10 @@
                 <Button text="{i18n>close}" press=".onClosePackageText" class="myUnifiedBtn"/>
             </endButton>
         </Dialog>
-        <Dialog id="packageFeatureComparisonDialog" title="{i18n>packageManageFeatures}" contentWidth="42rem" contentHeight="91vh"
-            stretch="{device>/system/phone}" draggable="true" resizable="true" horizontalScrolling="false" afterClose=".onPackageDialogClosed">
-            <VBox class="sapUiSmallMargin">
+        <Dialog id="packageFeatureComparisonDialog" title="{i18n>packageManageFeatures}" contentWidth="42rem"
+            draggable="true" resizable="true" horizontalScrolling="false"
+            class="packageFeatureDialog" afterClose=".onPackageDialogClosed">
+            <VBox class="packageFeatureSummary sapUiSmallMarginBottom">
                 <ObjectIdentifier title="{packageFeatureComparison>/package/PackageName}"
                     text="{= %{packageFeatureComparison>/package/PreferredPackage} ? %{i18n>packagePreferred} + ': ' + %{packageFeatureComparison>/package/PreferredPackage} : '' }"/>
                 <HBox wrap="Wrap" class="sapUiTinyMarginTop">

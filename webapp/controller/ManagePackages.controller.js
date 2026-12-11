@@ -132,7 +132,7 @@ sap.ui.define([
                 FeatureID: oFeature.FeatureID,
                 Application: oFeature.Application,
                 Enabled: Number(oFeature[sPreferredPackage]) === 1,
-                Column: iIndex < 14 ? "Left" : "Right"
+                Column: iIndex < 11 ? "Left" : "Right"
             }));
         },
 
@@ -148,7 +148,8 @@ sap.ui.define([
         _openPackageFeaturesDialog: async function (oPackage, bActivating) {
             const sPreferredPackage = bActivating ? "" : String(oPackage.PreferredPackage ?? "").trim();
             if (!bActivating && !PACKAGE_TIERS.some(oTier => oTier.key === sPreferredPackage)) {
-                MessageToast.show(this._text("packageFeatureTierRequired"));
+                const sMessage = Number(oPackage.IsActive) === 0 ? "packageActivateBeforeFeatureEdit" : "packageFeatureTierRequired";
+                MessageToast.show(this._text(sMessage));
                 return;
             }
 
