@@ -18,7 +18,7 @@
             <!-- Visible only when PageModeModel>/IsApplySubscription  -->
             <!-- ==================================================== -->
             <VBox
-                class="sapUiMediumMargin"
+                class="subscriptionPackages"
                 visible="{PageModeModel>/IsApplySubscription}"
             >
                 <!-- TITLE + BUTTON -->
@@ -44,29 +44,19 @@
                 <MessageStrip visible="{PageModeModel>/IsUpgradeMode}" 
                   class="sapUiSmallMarginBottom Messagestripcolor" 
                  text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue}.toFixed(2) + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }"/>
-                <!-- FLEX -->
-       
+                <!-- PACKAGE CARD GRID -->
+
 <FlexBox
-    wrap="Wrap"
-    justifyContent="Start"
-    alignItems="Stretch"
+    class="subscriptionPackageGrid"
     renderType="Bare"
     items="{path: 'packageModel>/'}">
 
     <items>
         <VBox
-            width="450px"
             minHeight="420px"
             justifyContent="SpaceBetween"
-            class="packageCard sapUiSmallMarginBottom"
+            class="packageCard"
             visible="{= !(${packageModel>PackageName} === 'Basic Package' &amp;&amp; ${packageModel>SubscribedTagText} === 'Expired')}">
-
-            <layoutData>
-                <FlexItemData
-                    growFactor="0"
-                    shrinkFactor="0"
-                    baseSize="450px"/>
-            </layoutData>
 
             <!-- PACKAGE CONTENT -->
             <VBox>
@@ -75,14 +65,16 @@
                 <VBox class="packageHeader">
                     <HBox
                         justifyContent="SpaceBetween"
-                        alignItems="Start">
+                        alignItems="Start"
+                        wrap="Wrap">
 
                         <Title
                             text="{= ${packageModel>PackageName} === 'Basic Package' ? 'Free Package' : ${packageModel>PackageName}}"
                             level="H3"
+                            wrapping="true"
                             class="sapUiTinyMarginBottom"/>
 
-                        <HBox alignItems="Center">
+                        <HBox alignItems="Center" wrap="Wrap">
 
                             <!-- TRIAL BADGE -->
                             <HBox
@@ -158,7 +150,7 @@
 
                                 <Text
                                     text="{packageModel>}"
-                                    wrapping="false"/>
+                                    wrapping="true"/>
 
                             </HBox>
                         </items>
@@ -179,7 +171,8 @@
     <!-- HEADER -->
     <HBox
         justifyContent="SpaceBetween"
-        alignItems="Center">
+        alignItems="Center"
+        wrap="Wrap">
 
         <Title
             text="Price Details"
@@ -285,6 +278,7 @@
     <HBox
         justifyContent="SpaceBetween"
         alignItems="Center"
+        wrap="Wrap"
         class="totalPriceRow">
 
         <VBox>
@@ -312,15 +306,16 @@
           <HBox
     justifyContent="Start"
     alignItems="Center"
+    wrap="Wrap"
     renderType="Bare"
-    class="">
+    class="packageActions">
 
     <!-- COMPARE BUTTON -->
     <Button
         text="{parts: [{path: 'packageModel>PackageID'}, {path: 'compareModel>/items'}], formatter: '.getCompareButtonText'}"
         width="48%"
         type="Emphasized"
-        class="subscribeBtn sapUiTinyMarginEnd"
+        class="subscribeBtn"
         press="onAddToCompare"
         />
 
@@ -331,7 +326,7 @@
     width="48%"
     type="Emphasized"
     press="onSubscribe"
-    class="subscribeBtn sapUiTinyMarginEnd"
+    class="subscribeBtn"
     visible="{= 
      ${packageModel>CanStartFreeTrial}
         &amp;&amp; !${SubscriptionCheckModel>/HasPaidSubscription} }"/>

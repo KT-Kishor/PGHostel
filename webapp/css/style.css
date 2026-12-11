@@ -15962,6 +15962,63 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
   overflow: hidden;
 }
 
+.subscriptionPackages {
+    margin: 2rem;
+}
+
+.subscriptionPackageGrid.sapMFlexBox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+@media (min-width: 640px) {
+    .subscriptionPackageGrid.sapMFlexBox {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1023px) {
+    .subscriptionPackages {
+        margin: 1rem;
+    }
+
+    /* Keep the last card's actions clear of the floating compare button. */
+    .subscriptionPackages:has(~ .compareFloatingBtn.sapMBtn) {
+        padding-block-end: 3.5rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .subscriptionPackageGrid.sapMFlexBox {
+        grid-template-columns: repeat(3, minmax(0, 450px));
+    }
+}
+
+.subscriptionPackageGrid > .packageCard {
+    width: auto;
+    max-width: none;
+    margin-right: 0;
+}
+
+.subscriptionPackageGrid .priceBlock {
+    padding-inline: clamp(0.75rem, 7%, 30px);
+}
+
+.subscriptionPackageGrid .packageActions {
+    gap: 0.25rem 0.5rem;
+}
+
+.subscriptionPackageGrid .packageActions > .sapMBtn {
+    flex: 1 1 max-content;
+    max-width: 100%;
+}
+
+@media (max-width: 400px) {
+    .subscriptionPackageGrid .packageActions > .sapMBtn {
+        flex-basis: 100%;
+    }
+}
 
 .packageHeader {
   background: linear-gradient(135deg, #0ea5b7, #1296b0);
