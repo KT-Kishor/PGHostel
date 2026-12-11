@@ -938,7 +938,8 @@ sap.ui.define([
                     const hoursPerDay = Number(totalHour) || 1;
                     const totalHours = hoursPerDay * diffDays;
 
-                    baseDuration = totalHours + (totalHours === 1 ? " Hour" : " Hours");
+                    baseDuration = `${hoursPerDay} ${hoursPerDay === 1 ? "Hour" : "Hours"} × ${diffDays} ${diffDays === 1 ? "Day" : "Days"}`;
+
                 } else if (unit === "unit price" || unit === "package price") {
                     baseDuration = "";
                 } else if (unit === "fix") {
@@ -1005,7 +1006,8 @@ sap.ui.define([
                         const hoursPerDay = Number(totalHour) || 1;
                         const totalHours = hoursPerDay * diffDays;
 
-                        return totalHours + (totalHours === 1 ? " Hour" : " Hours");
+                        return `${hoursPerDay} ${hoursPerDay === 1 ? "Hour" : "Hours"} × ${diffDays} ${diffDays === 1 ? "Day" : "Days"}`;
+
                     }
 
                     if (unit === "unit price") {
@@ -1050,8 +1052,10 @@ sap.ui.define([
                         return `${qty} Unit × ${diffDays} Days (${totalUnits}Units)`;
                     }
 
-                    if (unit === "unit price" || unit === "package price") {
+                    if ((unit === "unit price" || unit === "package price") && ChargeType !=="entire booking"){
                         return `${qty} Units`;
+                    }else if(ChargeType ==="entire booking"){
+                        return `1 Unit`;
                     }
 
                     if (unit === "per day") {
@@ -3315,10 +3319,9 @@ sap.ui.define([
                             const row = [
                                 index + 1,
                                 item.Particulars,
-                                item.StartDate || "",
-                                item.EndDate || "",
+                                `${item.StartDate || ""}\n${item.EndDate || ""}`,
                                 Formatter.fromatNumber(item.GrossPrice) || "0.00",
-                                item.UnitText,
+                                `${item.UnitText || ""}\n(${item.DurationText || ""})`,
                                 item.Discount || "0.00",
                                 Formatter.fromatNumber(item.Total) || "0.00"
                             ];
@@ -3331,9 +3334,9 @@ sap.ui.define([
                         });
 
                     const head = showSAC ? [
-                        ['Sl.No.', 'Particulars', 'SAC', 'Start Date', 'End Date', 'Gross Price', 'Unit', 'Discount', 'Total']
+                        ['Sl.No.', 'Particulars', 'SAC', 'Start /\nEnd Date', 'Gross Price', 'Unit', 'Discount', 'Total']
                     ] : [
-                        ['Sl.No.', 'Particulars', 'Start Date', 'End Date', 'Gross Price', 'Unit', 'Discount', 'Total']
+                        ['Sl.No.', 'Particulars', 'Start /\nEnd Date', 'Gross Price', 'Unit', 'Discount', 'Total']
                     ];
 
                     doc.autoTable({
@@ -3372,7 +3375,7 @@ sap.ui.define([
                                     halign: 'right'
                                 },
                                 5: {
-                                    halign: 'right'
+                                    halign: 'center'
                                 },
                                 6: {
                                     halign: 'right'
@@ -3388,7 +3391,7 @@ sap.ui.define([
                                     halign: 'right'
                                 },
                                 4: {
-                                    halign: 'right'
+                                    halign: 'center'
                                 },
                                 5: {
                                     halign: 'right'
@@ -3975,9 +3978,9 @@ sap.ui.define([
 
                     //  ITEMS TABLE WITH DISCOUNT COLUMN 
                     const head = showSAC ? [
-                        ['Sl.No.', 'Particulars', 'SAC', 'Start Date', 'End Date', 'Gross Price', 'Unit', 'Discount', 'Total']
+                        ['Sl.No.', 'Particulars', 'SAC', 'Start /\nEnd Date', 'Gross Price', 'Unit', 'Discount', 'Total']
                     ] : [
-                        ['Sl.No.', 'Particulars', 'Start Date', 'End Date', 'Gross Price', 'Unit', 'Discount', 'Total']
+                        ['Sl.No.', 'Particulars', 'Start /\nEnd Date', 'Gross Price', 'Unit', 'Discount', 'Total']
                     ];
 
                     const body = [...aInvoiceItems]
@@ -3992,10 +3995,9 @@ sap.ui.define([
                             const row = [
                                 i + 1,
                                 item.Particulars,
-                                item.StartDate || "",
-                                item.EndDate || "",
+                                `${item.StartDate || ""}\n${item.EndDate || ""}`,
                                 Formatter.fromatNumber(item.GrossPrice),
-                                item.UnitText,
+                                `${item.UnitText || ""}\n(${item.DurationText || ""})`,
                                 item.Discount || "0.00", // Discount
                                 Formatter.fromatNumber(item.adjustedTotal)      // Adjusted Total
                             ];
@@ -4028,16 +4030,16 @@ sap.ui.define([
                             1: { halign: 'left' },
                             ...(showSAC ? {
                                 2: { halign: 'center' }, // SAC
-                                3: { halign: 'right' },  // Start Date
+                                3: { halign: 'center' },  // Start Date
                                 4: { halign: 'right' },  // End Date
-                                5: { halign: 'right' },  // Gross Price
+                                5: { halign: 'center' },  // Gross Price
                                 6: { halign: 'right' },  // Unit Text
                                 7: { halign: 'right' },  // Discount
                                 8: { halign: 'right' }   // Total
                             } : {
                                 2: { halign: 'center' }, // Start Date
                                 3: { halign: 'right' },  // End Date
-                                4: { halign: 'right' },  // Gross Price
+                                4: { halign: 'center' },  // Gross Price
                                 5: { halign: 'right' },  // Unit Text
                                 6: { halign: 'right' },  // Discount
                                 7: { halign: 'right' }   // Total
@@ -4382,10 +4384,9 @@ sap.ui.define([
                             const row = [
                                 index + 1,
                                 item.Particulars,
-                                Formatter.formatDate(item.StartDate),
-                                Formatter.formatDate(item.EndDate),
+                                `${Formatter.formatDate(item.StartDate) || ""}\n${Formatter.formatDate(item.EndDate) || ""}`,
                                 Formatter.fromatNumber(item.GrossPrice),
-                                item.UnitText,
+                                `${item.UnitText || ""}\n(${item.DurationText || ""})`,
                                 item.Discount || "0.00",
                                 Formatter.fromatNumber(item.Total)
                             ];
@@ -4399,9 +4400,9 @@ sap.ui.define([
 
 
                         const head = showSAC ? [
-                            ['Sl.No.', 'Particulars', 'SAC', 'Start Date', 'End Date', 'Gross Price', 'Unit', 'Discount', 'Total']
+                            ['Sl.No.', 'Particulars', 'SAC', 'Start /\nEnd Date', 'Gross Price', 'Unit', 'Discount', 'Total']
                         ] : [
-                            ['Sl.No.', 'Particulars', 'Start Date', 'End Date', 'Gross Price', 'Unit', 'Discount', 'Total']
+                            ['Sl.No.', 'Particulars', 'Start /\nEnd Date', 'Gross Price', 'Unit', 'Discount', 'Total']
                         ];
 
                         doc.autoTable({
@@ -4432,13 +4433,13 @@ sap.ui.define([
                                         halign: 'center'
                                     },
                                     3: {
-                                        halign: 'right'
+                                        halign: 'center'
                                     },
                                     4: {
                                         halign: 'right'
                                     },
                                     5: {
-                                        halign: 'right'
+                                        halign: 'center'
                                     },
                                     6: {
                                         halign: 'right'
@@ -4454,7 +4455,7 @@ sap.ui.define([
                                         halign: 'right'
                                     },
                                     4: {
-                                        halign: 'right'
+                                        halign: 'center'
                                     },
                                     5: {
                                         halign: 'right'

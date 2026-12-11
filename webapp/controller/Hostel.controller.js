@@ -5184,6 +5184,7 @@ sap.ui.define(
           }
           // Dialog was destroyed â€“ afterClose won't fire, so resume slider directly
           this._startHomeImageSlider();
+          this.getOwnerComponent().getModel("mainModel")?.setData({})
         } catch (err) {
           MessageToast.show(
             err.message || "Invalid credentials, please try again",

@@ -4169,7 +4169,7 @@ HM_ConfirmRoom: async function (oEvent) {
 
                     ID.CouponCode = "";
                     ID.CouponCount = "";
-                    ID.Discount = "";
+                    ID.Discount = "0.00";
 
 
               
@@ -4227,7 +4227,7 @@ HM_ConfirmRoom: async function (oEvent) {
             StartDate: ID.StartDate.split("/").reverse().join("-"),
             EndDate: ID.EndDate.split("/").reverse().join("-"),
             MemberID: ID.MemberID || "",
-            Discount:ID.Discount || "0",
+            Discount:ID.Discount || "0.00",
             Guests: ID.MemberID ? ID.MemberID.split(",").length : 1,
             RentPrice: ID.GrandTotal || 0,
             PropertyName: ID.BranchName || "",
