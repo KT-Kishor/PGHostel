@@ -1431,6 +1431,13 @@ sap.ui.define([
         return;
       }
 
+      // If the footer overflow menu we opened is no longer relevant, close it.
+      var oOverflowToolbar = this._findOverflowToolbar(oAnchor);
+      if (this._oTourOverflowToolbar && oOverflowToolbar !== this._oTourOverflowToolbar) {
+        this._closeTourOverflow();
+      }
+      if (oOverflowToolbar) { oAnchor._bTourOverflow = true; }
+
       var fnOpen = function () {
         if (!that._oGuidePopover) {
           that.loadFragment({
@@ -1455,17 +1462,30 @@ sap.ui.define([
         }
       };
 
-      if (!oAnchor.getDomRef()) {
-        var oDelegate = {
-          onAfterRendering: function () {
-            oAnchor.removeEventDelegate(oDelegate);
-            fnOpen();
-          }
-        };
-        oAnchor.addEventDelegate(oDelegate);
-      } else {
+      if (oAnchor.getDomRef()) {
         fnOpen();
+        return;
       }
+
+      // Hide the currently open popover so the new step's text is not shown at
+      // the previous step's position while we wait for this control to render.
+      if (this._oGuidePopover) {
+        this._setPopoverVisible(this._oGuidePopover, false);
+      }
+
+      // Control may be parked in an OverflowToolbar menu (footer buttons on
+      // narrow screens). Open that menu, then retry this same step.
+      if (this._openTourOverflowFor(oAnchor)) {
+        return;
+      }
+
+      var oDelegate = {
+        onAfterRendering: function () {
+          oAnchor.removeEventDelegate(oDelegate);
+          fnOpen();
+        }
+      };
+      oAnchor.addEventDelegate(oDelegate);
     },
 
 
@@ -1493,6 +1513,99 @@ sap.ui.define([
       } else {
         fnProceed();
       }
+    },
+
+    // ─── TOUR: is the anchor inside the page footer? ─────────────────────────────
+    // Footer controls sit outside the scroll container, so they must never go
+    // through the normal center-scroll path (that is what lifted the footer).
+    // Overflowed footer buttons live inside the toolbar's overflow popover, so
+    // treat them the same way (flagged when the tour opens the overflow menu).
+    _isFooterAnchor: function (oAnchor) {
+      if (oAnchor && oAnchor._bTourOverflow) { return true; }
+      var oDom = oAnchor && oAnchor.getDomRef && oAnchor.getDomRef();
+      return !!(oDom && oDom.closest && oDom.closest(".sapMPageFooter"));
+    },
+
+    // ─── TOUR: find the OverflowToolbar that hosts a control (if any) ───────────
+    _findOverflowToolbar: function (oControl) {
+      var oParent = oControl && oControl.getParent && oControl.getParent();
+      while (oParent) {
+        if (oParent.isA && oParent.isA("sap.m.OverflowToolbar")) { return oParent; }
+        oParent = oParent.getParent && oParent.getParent();
+      }
+      return null;
+    },
+
+    // Locate the generated overflow ("…") button control inside a toolbar.
+    _getToolbarOverflowButton: function (oToolbar) {
+      if (!oToolbar) { return null; }
+      if (typeof oToolbar._getOverflowButton === "function") {
+        return oToolbar._getOverflowButton();
+      }
+      var oDom = oToolbar.getDomRef && oToolbar.getDomRef();
+      return oDom && oDom.querySelector(".sapMTBOverflowButton");
+    },
+
+    // Open / close the toolbar's overflow popover via UI5 internals. DOM clicks
+    // are unreliable because overflowed controls move into a lazily rendered
+    // popover, so the control API is used instead.
+    _setTourOverflowOpen: function (oToolbar, bOpen) {
+      if (!oToolbar || typeof oToolbar._getPopover !== "function") { return false; }
+      var oPopover = oToolbar._getPopover();
+      if (!oPopover) { return false; }
+      if (bOpen) {
+        if (!oPopover.isOpen()) {
+          var oOverflowBtn = this._getToolbarOverflowButton(oToolbar);
+          if (typeof oToolbar._getBestPopoverPlacement === "function") {
+            oPopover.setPlacement(oToolbar._getBestPopoverPlacement());
+          }
+          oPopover.openBy(oOverflowBtn || oToolbar);
+        }
+      } else if (oPopover.isOpen()) {
+        oPopover.close();
+      }
+      return true;
+    },
+
+    // Open the footer overflow menu so a parked button gets a DOM node, then
+    // re-render the same step. Returns true when a retry was scheduled.
+    _openTourOverflowFor: function (oControl) {
+      var oToolbar = this._findOverflowToolbar(oControl);
+      if (!oToolbar) { return false; }
+
+      // Only attempt once per step to avoid a retry loop.
+      if (this._iOverflowOpenedFor === this._iTourIndex) { return false; }
+      this._iOverflowOpenedFor = this._iTourIndex;
+
+      oControl._bTourOverflow = true;
+      if (!this._setTourOverflowOpen(oToolbar, true)) { return false; }
+      this._oTourOverflowToolbar = oToolbar;
+
+      // Poll until the overflowed control has a DOM node in the opened menu,
+      // then render this step anchored to it (max ~2s).
+      var that = this;
+      var iAttempts = 0;
+      var fnRetry = function () {
+        if (oControl.getDomRef() || iAttempts >= 8) {
+          that._showTourStep(that._iTourIndex);
+          return;
+        }
+        iAttempts++;
+        setTimeout(fnRetry, 250);
+      };
+      setTimeout(fnRetry, 250);
+      return true;
+    },
+
+    // Close the overflow menu the tour opened (so it does not linger).
+    _closeTourOverflow: function () {
+      var oToolbar = this._oTourOverflowToolbar;
+      this._oTourOverflowToolbar = null;
+      this._iOverflowOpenedFor = null;
+      if (!oToolbar) { return; }
+      try {
+        this._setTourOverflowOpen(oToolbar, false);
+      } catch (e) { /* ignore */ }
     },
 
     // ─── MOBILE: open invisible → measure → pin top or bottom → ONE scroll → reveal
@@ -1525,7 +1638,7 @@ sap.ui.define([
       // both sit in the page footer, so the default centering-scroll would
       // lift the footer. Route them through the last-step handler instead.
       var bIsLastTwo = (this._iTourIndex >= this._aTourSteps.length - 2);
-      if (bIsLastTwo) {
+      if (bIsLastTwo || this._isFooterAnchor(oAnchor)) {
         this._openLastMobileStep(oPopover, oAnchor);
         return;
       }
@@ -1540,6 +1653,25 @@ sap.ui.define([
         window.scrollBy({ top: scrollTopTarget, behavior: "instant" });
       }
       this._positionTourSpotlight();
+
+      // If the page could not scroll this tile up (e.g. it is the last tile in
+      // the content), there is no room below for a Bottom popover — only the
+      // header would be visible. Jump to the very end of the page first so the
+      // last tile (and footer) are fully visible, then anchor above the tile.
+      var rectAfterScroll = aDom.getBoundingClientRect();
+      var iSpaceBelow = vh - rectAfterScroll.bottom;
+      var iSpaceAbove = rectAfterScroll.top;
+      if (iSpaceBelow < vh * 0.45 && iSpaceAbove > iSpaceBelow) {
+        if (oScroll) {
+          oScroll.scrollTo({ top: oScroll.scrollHeight, behavior: "instant" });
+        } else {
+          var iDocH = document.documentElement.scrollHeight || document.body.scrollHeight;
+          window.scrollTo({ top: iDocH, behavior: "instant" });
+        }
+        this._positionTourSpotlight();
+        this._forceOpenLastPopover(oPopover, oAnchor);
+        return;
+      }
 
       oPopover.attachEventOnce("afterOpen", function () {
         var oDom = oPopover.getDomRef();
@@ -1637,7 +1769,7 @@ sap.ui.define([
       // upward. Instead place the popover on Top without any scrolling, exactly
       // like the mobile last-step path.
       var bIsLast = (this._iTourIndex === this._aTourSteps.length - 1);
-      if (bIsLast) {
+      if (bIsLast || this._isFooterAnchor(oAnchor)) {
         oPopover.setContentWidth("360px");
         this._forceOpenLastPopover(oPopover, oAnchor);
         return;
@@ -1688,6 +1820,27 @@ sap.ui.define([
         }
       }
       oPopover._bTourHidden = !bVisible;
+
+      // Keep keyboard focus on the primary (Next / Finish) button so pressing
+      // Enter advances the tour without needing a click.
+      if (bVisible) {
+        setTimeout(function () {
+          if (!oPopover.isOpen()) { return; }
+          var oFooter = oPopover.getFooter && oPopover.getFooter();
+          var aRight = oFooter && oFooter.getContentRight && oFooter.getContentRight();
+          var oNextBtn = aRight && aRight.length ? aRight[aRight.length - 1] : null;
+          if (oNextBtn && oNextBtn.focus && oNextBtn.getDomRef()) {
+            oNextBtn.focus();
+            return;
+          }
+          var oPopoverDom = oPopover.getDomRef();
+          var oBtnDom = oPopoverDom && (
+            oPopoverDom.querySelector(".tourGuideFooter .sapMBarRight .sapMBtn") ||
+            oPopoverDom.querySelector(".sapMBarRight .sapMBtn")
+          );
+          if (oBtnDom) { oBtnDom.focus(); }
+        }, 0);
+      }
     },
 
     // ─── TOUR: Scroll anchor to center (desktop) ─────────────────────────────────
@@ -1814,6 +1967,7 @@ sap.ui.define([
       if (this._oTourSpotlight) {
         this._oTourSpotlight.style.display = "none";
       }
+      this._closeTourOverflow();
       this._oTourCurrentAnchor = null;
       if (this._fnTourReposition) {
         window.removeEventListener("scroll", this._fnTourReposition, true);

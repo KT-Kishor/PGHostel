@@ -215,7 +215,7 @@
 						<TileContent unit="{i18n>managebugs}">
 							<ImageContent src="sap-icon://alert"/>
 						</TileContent>
-					</GenericTile>
+					</GenericTile> 
                     	<GenericTile
                     id="id12roomTile_Sub"
                     class="sapUiTinyMargin glassTile"
@@ -451,6 +451,7 @@
                 </layoutData>
             </Button>
          <Button
+            id="idLanguageBtn"
             text="{i18n>Language}"
             press=".onLanguagePress"
             class="myUnifiedBtn"

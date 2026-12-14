@@ -10,11 +10,10 @@
         contentHeight="auto"
         contentWidth="auto"
         contentMinWidth="280px"
-     
+        initialFocus="nextButtonId"
         beforeClose="onBeforePopoverClose">  
          <!-- 
          title="{guideModel>/currentStep/title}"
-        initialFocus="nextButtonId"
          -->
 
         <customHeader>
@@ -53,7 +52,7 @@
                         text="{= ${guideModel>/isLast} ? ${i18n>tour_finish} : ${i18n>next} }"
                         press="onNextTourStep"
                         class="myUnifiedBtn"
-                        icon="{= ${guideModel>/isLast} ? 'sap-icon://accept' : 'sap-icon://navigation-right-arrow' }"/>
+                        icon="{= ${guideModel>/isLast} ? 'sap-icon://accept' : '' }"/>
                 </contentRight>
             </Bar>
         </footer>
