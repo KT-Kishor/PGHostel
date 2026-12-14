@@ -749,6 +749,7 @@ _addDaysToDate: function (oDate, iDays) {
             // If Subscription itself stores its own DurationDays, use oOldSub.DurationDays instead.
             let iOldDuration = Number(oOldPkg.DurationDays) || 1;
             let fOldAmount = Number(oOldSub.FinalAmount) || 0;
+
             let fDailyRate = fOldAmount / iOldDuration;
 
             let fUnusedValue = (Math.round(fDailyRate * iRemainingDays * 100) ) / 100;
@@ -1121,6 +1122,7 @@ _activateSubscription: async function (
 
             return y + "-" + m + "-" + d;
         };
+        var mobileNo=this.getView().getModel("CompanyDetailsModel").getData()[0].mobileNo 
 
         var oPayload = {
             data: {
@@ -1139,6 +1141,8 @@ _activateSubscription: async function (
                 EmailID: this.LoginModel.getProperty("/EmailID") || "",
                 Update: false,
                 LoginRole: this.selectedPackage.PreferredPackage || "",
+                mobileNo: mobileNo,
+                TrialDays: `${iTrialDays} Days`
             }
         };
 
@@ -1256,7 +1260,8 @@ _activateSubscription: async function (
                                                fileName: "Subscription.pdf",
                                                mimeType: "application/pdf",
                                                content: pdfBase64
-                                                };       
+                                                };      
+                                    PaymentPayload.data.InvNo=this.Res_no 
 
                          await that.ajaxCreateWithJQuery("SubscriptionPayment", PaymentPayload);
                               that._hideBusy();
@@ -1342,7 +1347,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         }
 
         var Res_no = await this._getFinancialNumber(oSubscription);
-
+         this.Res_no=Res_no
         // Other invoice details
         const sBranchName = this.sBranchName || "StayVriksha";
 
@@ -2254,9 +2259,12 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 (fNewPrice - (Number(oUpgrade.UnusedValue) || 0)) * 100
             ) / 100
         );
+        if(fAmountPayable <= 0){
+        var finalamount=Number(oUpgrade.UnusedValue)
 
-        var finalamount=fNewPrice
-
+        }else{
+          var finalamount=fNewPrice
+        }
 
         fAmountPayable = Number(fAmountPayable).toFixed(2);
         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
@@ -2486,7 +2494,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
 
         /* UPGRADE: CALCULATE PAYABLE AMOUNT, CHARGE (IF ANY), THEN UPDATE THE EXISTING ROW */
       
-onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finalamount, iTrialDays) {
+onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finalamount,iTrialDays) {
     this._showBusy();
 
     try {
@@ -2530,7 +2538,8 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
             IsTrial: bIsFreeTrial ? 1 : 0,
             FinalAmount:finalamount,
             SubscriptionStatus: fAmountPayable > 0 ? "Pending" : "Active",
-            PaymentStatus: fAmountPayable > 0 ? "Pending" : "Success"
+            PaymentStatus: fAmountPayable > 0 ? "Pending" : "Success",
+            RemainingTrialDays:iRemainingTrialDays
         };
 
         this._hideBusy();
@@ -2547,6 +2556,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
     {
         title: "Success",
         actions: [sap.m.MessageBox.Action.OK],
+        styleClass: "myUnifiedBtn",
         onClose: function () {
             this.getOwnerComponent().getRouter().navTo("TilePage");
         }.bind(this)
@@ -2646,6 +2656,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         /* UPDATE THE EXISTING SUBSCRIPTION ROW (NOT A NEW ONE) + LOG PAYMENT */
         _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
 
+           var mobileNo=this.getView().getModel("CompanyDetailsModel").getData()[0].mobileNo 
             var oBody = {
                 data: {
                     PackageID: oPayload.PackageID,
@@ -2661,7 +2672,9 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
                     EmailID: this.LoginModel.getProperty("/EmailID") || "",
                     LoginRole: this.selectedPackage.PreferredPackage || "",
                     FinalAmount:oPayload.FinalAmount,
-                    Update: true
+                    Update: true,
+                    mobileNo: mobileNo,
+                    TrialDays: `${oPayload.RemainingTrialDays} Days`
                 },
                   filters: {
                     SubscriptionID: oPayload.SubscriptionID
@@ -2698,6 +2711,8 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
                                                mimeType: "application/pdf",
                                                content: pdfBase64
                                                 };  
+                            oPaymentPayload.data.InvNo=this.Res_no 
+
                 await this.ajaxCreateWithJQuery("SubscriptionPayment", oPaymentPayload);
             }
         },

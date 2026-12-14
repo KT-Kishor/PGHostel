@@ -52,6 +52,8 @@ sap.ui.define([
                  || this.LoginModel.getProperty("/Role")==="Branch Manager"){
                    await this.SubscriptionReadCall();
                       }
+            this.closeBusyDialog();
+
             this.getView().removeStyleClass("blur-background");
              this.getView().setModel(
                 new JSONModel({
@@ -70,7 +72,6 @@ sap.ui.define([
                 Email: ""
             });
             this.getView().setModel(model, "RaiseBugModel")
-            this.closeBusyDialog();
         },
           _featureToTileMap: {
             "Manage Branch": "Manage Branch",
