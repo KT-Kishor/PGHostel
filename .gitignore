@@ -1,8 +1,8 @@
 node_modules/
 dist/
 .scp/
-Makefile*.mta
 .env
+Makefile*.mta
 mta_archives
 mta-*
 resources
