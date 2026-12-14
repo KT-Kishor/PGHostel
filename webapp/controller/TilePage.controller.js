@@ -41,18 +41,19 @@ sap.ui.define([
 
         _onRouteMatched: async function () {
             this.getView().addStyleClass("blur-background");
-            this.getBusyDialog()
             var LoginFUnction = await this.commonLoginFunction("TilePage");
             if (!LoginFUnction) return;
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
               this.LoginModel=this.getView().getModel("LoginModel");
+              this.getBusyDialog()
+
                await this.AppVisibilityReadCall();
 
               if (this.LoginModel.getProperty("/Role")==="Admin" || this.LoginModel.getProperty("/Role")==="Front Office Employee"
                  || this.LoginModel.getProperty("/Role")==="Branch Manager"){
                    await this.SubscriptionReadCall();
                       }
-            this.closeBusyDialog();
+           await this.closeBusyDialog();
 
             this.getView().removeStyleClass("blur-background");
              this.getView().setModel(

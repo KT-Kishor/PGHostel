@@ -1261,7 +1261,7 @@ _activateSubscription: async function (
                                                mimeType: "application/pdf",
                                                content: pdfBase64
                                                 };      
-                                    PaymentPayload.data.InvNo=this.Res_no 
+                                    PaymentPayload.data.InvNo=that.Res_no 
 
                          await that.ajaxCreateWithJQuery("SubscriptionPayment", PaymentPayload);
                               that._hideBusy();
@@ -2548,6 +2548,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         if (fAmountPayable <= 0) {
 
             await this._finalizeUpgrade(this.upgradePayload, null);
+            this._hideBusy();
 
           sap.m.MessageBox.success(
     bIsFreeTrial

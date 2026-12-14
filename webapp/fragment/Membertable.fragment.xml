@@ -40,7 +40,6 @@
                     noDataText="{i18n>Nosavedmembersavailable}"
                     growing="true"
                     growingScrollToLoad="true"
-                    updateFinished="onMemberDialogTableUpdateFinished"
                     selectionChange="onMemberSelectionChange"
                 >
                     <columns>

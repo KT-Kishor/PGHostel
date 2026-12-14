@@ -11577,46 +11577,65 @@ var aDocs =
                 this.closeBusyDialog();
             }
         },
-        onMemberSelectionChange: function (oEvent) {
+     onMemberSelectionChange: function (oEvent) {
 
-            var oTable = oEvent.getSource();
+    var oTable = oEvent.getSource();
 
-            // Selected rows count
-            var iSelectedCount = oTable.getSelectedItems().length;
+    var aDocuments = this.getView()
+        .getModel("CustomerData")
+        .getData() || {};
 
-            // CustomerData model count
-            var aDocuments = this.getView()
-                .getModel("CustomerData")
-                .getData() || [];
+    var facilities = Number(
+        (aDocuments.AllSelectedFacilities || [])
+            .filter(item => item.FacilityChargeType === "Extra Bed")
+            .at(-1)?.quantity || 0
+    );
 
-   var facilities = Number(
-    aDocuments.AllSelectedFacilities
-        .filter(item => item.FacilityChargeType === "Extra Bed")
-        .at(-1)?.quantity || 0
-);
+    var Extrabed = facilities > 0 ? facilities : 0;
 
-    var Extrabed;
-    if(facilities > 0){
-      Extrabed = facilities
+    var iCustomerCount;
+
+    if (
+        aDocuments.PropertyType === "Hostel" ||
+        aDocuments.PropertyType === "PG"
+    ) {
+        iCustomerCount = 1 + Extrabed;
+    } else {
+        iCustomerCount =
+            Number(aDocuments.NoOfPersons || 0) + Extrabed;
     }
-               if(aDocuments.PropertyType==="Hostel" || aDocuments.PropertyType==="PG"){
-                var iCustomerCount = Extrabed ? 1 + Extrabed : 1;
-               }else{
-                var iCustomerCount = Extrabed ? aDocuments.NoOfPersons + Extrabed : aDocuments.NoOfPersons;
-               }
 
-            // Check limit
-            if (iSelectedCount > iCustomerCount) {
+    var iSelectedCount = oTable.getSelectedItems().length;
 
-                sap.m.MessageToast.show(
-                    this.i18nModel.getText("maxMembersSelection", [iCustomerCount])
-                );
+    // Check maximum selection
+    if (iSelectedCount > iCustomerCount) {
 
-                // Unselect latest selected row
-                var oItem = oEvent.getParameter("listItem");
-                oTable.setSelectedItem(oItem, false);
+        var oItem = oEvent.getParameter("listItem");
+        var bSelectAll = oEvent.getParameter("selectAll");
+
+        if (bSelectAll || !oItem) {
+
+            // Header Select All: retain only maximum allowed members
+            var aSelectedItems = oTable.getSelectedItems();
+
+            for (var i = iCustomerCount; i < aSelectedItems.length; i++) {
+                oTable.setSelectedItem(aSelectedItems[i], false);
             }
-        },
+
+        } else {
+
+            // Individual selection: unselect latest member
+            oTable.setSelectedItem(oItem, false);
+        }
+
+        sap.m.MessageToast.show(
+            this.i18nModel.getText(
+                "maxMembersSelection",
+                [iCustomerCount]
+            )
+        );
+    }
+},
         onCloseMemberSelectionDialog: function () {
             this.UD_Dialog.close();
         },
