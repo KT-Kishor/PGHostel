@@ -682,11 +682,6 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     descKey: "tour_desc_welcome"
                 },
                 {
-                    id: "idMyBookingBtn",
-                    headerKey: "tour_title_mybookings",
-                    descKey: "tour_desc_mybookings"
-                },
-                {
                     id: "idLogBtn",
                     headerKey: "logoutTooltip",
                     descKey: "tour_desc_logout"
@@ -698,19 +693,24 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     descKey: "tour_desc_vendor"
                 },
                 {
+                    id: "managePackagesTile",
+                    headerKey: "managePackages",
+                    descKey: "tour_desc_packages"
+                },
+                {
                     id: "idSupportTile",
                     headerKey: "supportVendor",
                     descKey: "tour_desc_support"
                 },
                 {
-                    id: "idRaiseBug",
-                    headerKey: "BugDetails",
-                    descKey: "tour_desc_bug"
-                },
-                {
                     id: "idmanageAds",
                     headerKey: "manageAds",
                     descKey: "tour_desc_ads"
+                },
+                {
+                    id: "idRaiseBugDevTile",
+                    headerKey: "BugDetails",
+                    descKey: "tour_desc_bug"
                 },
                 // ── Category 2: Setup & Configuration ────────────────────────────
                 {
@@ -761,6 +761,16 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     descKey: "tour_desc_staff"
                     // No viewOnlyRoles — staff tile is fully hidden for Front OfficeEmployee (not shown)
                 },
+                {
+                    id: "idRaiseBug",
+                    headerKey: "BugDetails",
+                    descKey: "tour_desc_bug"
+                },
+                {
+                    id: "id12roomTile_Sub",
+                    headerKey: "tour_title_subscription",
+                    descKey: "tour_desc_subscription"
+                },
                 // ── Category 3: Operations ────────────────────────────────────────
                 {
                     id: "idBookForYourself",
@@ -777,6 +787,11 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     id: "id4roomTile",
                     headerKey: "invoiceDetails",
                     descKey: "tour_desc_invoice"
+                },
+                {
+                    id: "idinvoiceTile",
+                    headerKey: "additionalInvoice",
+                    descKey: "tour_desc_additionalInvoice"
                 },
                 {
                     id: "id8roomTile",
@@ -835,9 +850,29 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 },
                 // ── Footer ───────────────────────────────────────────────────────
                 {
+                    id: "idMyBookingBtn",
+                    headerKey: "tour_title_mybookings",
+                    descKey: "tour_desc_mybookings"
+                },
+                {
+                    id: "idLanguageBtn",
+                    headerKey: "Language",
+                    descKey: "tour_desc_language"
+                },
+                {
+                    id: "AdminusermanualLink",
+                    headerKey: "userManualTitle",
+                    descKey: "tour_desc_userManual"
+                },
+                {
                     id: "idRaiseBugFooterBtn",
                     headerKey: "raisebug",
                     descKey: "tour_desc_raisebug"
+                },
+                {
+                    id: "idResetPasswordFooterBtn",
+                    headerKey: "resetPasswords",
+                    descKey: "tour_desc_resetPassword"
                 }
             ];
 
@@ -863,13 +898,25 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 };
             });
 
-            // Only include tiles that are visible AND rendered in DOM
+            // Include visible tiles. Footer controls that are currently parked in
+            // an OverflowToolbar menu have no DOM yet, so keep them too — the tour
+            // opens the overflow menu on demand when it reaches them.
             this._aPendingTileSteps = aAllSteps.filter(function (step) {
                 var oControl = oView.byId(step.ui5Id);
-                return oControl &&
-                    oControl.getVisible &&
-                    oControl.getVisible() &&
-                    !!oControl.getDomRef();
+                if (!oControl || !oControl.getVisible || !oControl.getVisible()) {
+                    return false;
+                }
+                if (oControl.getDomRef()) {
+                    return true;
+                }
+                var oParent = oControl.getParent && oControl.getParent();
+                while (oParent) {
+                    if (oParent.isA && oParent.isA("sap.m.OverflowToolbar")) {
+                        return true;
+                    }
+                    oParent = oParent.getParent && oParent.getParent();
+                }
+                return false;
             });
         },
         _launchTileSteps: function () {

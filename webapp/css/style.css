@@ -6120,6 +6120,48 @@ width: 44px !important;
 .sapUiTourOverlayActive {
     overflow: hidden !important;
 }
+
+/* Remove list-item focus ring inside dialogs and popovers (role guide list etc.) */
+.sapMDialog .sapMLIB:focus,
+.sapMDialog .sapMLIB:focus-visible,
+.sapMDialog .sapMLIB.sapMLIBFocused,
+.sapMDialog .sapMLIBFocusable:focus,
+.sapMDialog .sapMLIBFocusable:focus-visible,
+.sapMPopover .sapMLIB:focus,
+.sapMPopover .sapMLIB:focus-visible,
+.sapMPopover .sapMLIB.sapMLIBFocused,
+.sapMPopover .sapMLIBFocusable:focus,
+.sapMPopover .sapMLIBFocusable:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.sapMDialog .sapMLIB:focus::before,
+.sapMDialog .sapMLIB:focus::after,
+.sapMDialog .sapMLIB:focus-visible::before,
+.sapMDialog .sapMLIB:focus-visible::after,
+.sapMDialog .sapMLIB.sapMLIBFocused::before,
+.sapMDialog .sapMLIB.sapMLIBFocused::after,
+.sapMDialog .sapMLIBFocusable:focus::before,
+.sapMDialog .sapMLIBFocusable:focus::after,
+.sapMPopover .sapMLIB:focus::before,
+.sapMPopover .sapMLIB:focus::after,
+.sapMPopover .sapMLIB:focus-visible::before,
+.sapMPopover .sapMLIB:focus-visible::after,
+.sapMPopover .sapMLIB.sapMLIBFocused::before,
+.sapMPopover .sapMLIB.sapMLIBFocused::after,
+.sapMPopover .sapMLIBFocusable:focus::before,
+.sapMPopover .sapMLIBFocusable:focus::after,
+.sapMDialog .sapMLIBFocusElement,
+.sapMDialog .sapMLIBFocusElement::before,
+.sapMDialog .sapMLIBFocusElement::after,
+.sapMPopover .sapMLIBFocusElement,
+.sapMPopover .sapMLIBFocusElement::before,
+.sapMPopover .sapMLIBFocusElement::after {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
 /* .sapMPopover {
     box-shadow: 0 8px 24px rgba(236, 230, 230, 0.432);
 } */
