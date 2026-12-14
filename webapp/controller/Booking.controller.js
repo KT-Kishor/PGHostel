@@ -2306,7 +2306,6 @@
                         }).addStyleClass("myUnifiedBtn"),
                         this._oFacilityConfirmButton = new sap.m.Button({
                             text: fnFacilityText("confirmation"),
-                            type: "Emphasized",
                             enabled: "{= ${FacilitySelection>/editModeEnabled} && (!${FacilitySelection>/isExtraBed} || ${FacilitySelection>/availableQuantity} > 0) }",
                             press: this.onFacilityDialogConfirm.bind(this)
                         }).addStyleClass("myUnifiedBtn")
