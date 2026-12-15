@@ -175,6 +175,16 @@
             "guideUrl": "customer_edit_and_cancel.pdf",
             "excludeRoles": ["ManageVendor", "Front Office Employee", "Housekeeping", "Branch Manager", "SuperAdmin"],
             "showWhenNoRole": true
+        },
+        {
+            "titleKey": "topic_subscription_title",
+            "metaKey": "cardMetaDemoPdf",
+            "descKey": "topic_subscription_desc",
+            "icon": "sap-icon://crm-sales",
+            "videoUrl": "Videos/Subscription.mp4",
+            "guideUrl": "Subscription.pdf",
+            "excludeRoles": [],
+            "showWhenNoRole": true
         }
     ]
 }
