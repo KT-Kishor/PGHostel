@@ -68,7 +68,7 @@
                     class="sapUiTinyMargin glassTile"
                     header="{i18n>managePackages}"
                     press=".TileV_onpressManagePackages"
-                    visible="{= ${TileVisibility>/ManageVendor} !== 0 &amp;&amp; %{LoginModel>/Role} === 'SuperAdmin' }"
+                    visible="{= ${TileVisibility>/ManageVendor} !== 0 &amp;&amp; (%{LoginModel>/Role} === 'SuperAdmin' || %{LoginModel>/Role} === 'ManageVendor') }"
                 >
 						<TileContent unit="{i18n>packageDetails}">
 							<ImageContent src="sap-icon://product" />
