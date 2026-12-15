@@ -9166,6 +9166,93 @@ text-transform: none !important;
 	min-width: 0 !important;
 }
 
+/* ===== Left rail: one teal surface for the index and the advertisements ===== */
+/* Same treatment as the rooms tab's filter rail: a single rounded teal panel
+   with the sections inside separated by spacing instead of their own frames. */
+.umPage .umSidebarSurface {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.75rem;
+	background: linear-gradient(135deg, #00b7c7, #008b96);
+	border-radius: 0.6rem;
+}
+
+/* The index panel drops its own frame so it reads as part of the surface. */
+.umPage .umSidebarSurface .tocPanel {
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+
+.umPage .umSidebarSurface .tocPanel > .sapMPanelContent,
+.umPage .umSidebarSurface .tocBody {
+	background: transparent !important;
+	border-radius: 0 !important;
+	padding: 0;
+}
+
+/* Header: the label is inset to line up with the entries, and the divider marks
+   where the list starts, so the index needs no box of its own. */
+.umPage .umSidebarSurface .tocPanel .sapMPanelWrappingDiv,
+.umPage .umSidebarSurface .tocPanel .sapMPanelWrappingDivExpanded,
+.umPage .umSidebarSurface .tocPanel .sapMPanelWrappingDivTb {
+	background: transparent !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.umPage .umSidebarSurface .tocPanel .sapMPanelHdr {
+	background: transparent !important;
+}
+
+.umPage .umSidebarSurface .tocPanel .sapMPanelWrappingDiv > .sapMPanelHdr {
+	padding-left: 10px !important;
+	padding-right: 40px;
+	padding-bottom: 0.5rem !important;
+	font-size: 1rem;
+}
+
+/* The toggle sits inside the surface padding, so it moves to its right edge. */
+.umPage .umSidebarSurface .tocPanel .sapMPanelWrappingDiv > .sapUiIcon {
+	right: 2px !important;
+}
+
+.umPage .umSidebarSurface .tocList {
+	padding-top: 0.35rem;
+}
+
+/* Advertisements, divided from the index by spacing and a hairline instead of
+   another teal panel. */
+.umPage .umSidebarSurface .umAdWrap {
+	margin-top: 1.5rem;
+	padding-top: 1rem;
+	border-top: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.umPage .umSidebarSurface .umAdTitle {
+	margin: 0 0 1.5rem 2px;
+	color: #ffffff !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+}
+
+/* The picture keeps its white card so the advert reads apart from the teal. */
+.umPage .umSidebarSurface .umAdWrap .adPanel {
+	width: 100%;
+	max-width: 100%;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 12px !important;
+	box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12) !important;
+	box-sizing: border-box;
+}
+
+/* The second panel keeps the same gap the rooms rail gives its pair. */
+.umPage .umSidebarSurface .umAdWrap .vrAdPanelGap {
+	margin-top: 0.75rem !important;
+}
+
 /* ===== Card ===== */
 .umCard {
 	background: var(--um-surface);

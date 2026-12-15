@@ -48,7 +48,7 @@ _onRouteMatched: async function  (oEvent) {
   const oLoginModel = this.getOwnerComponent().getModel("LoginModel");
               const sRole = oLoginModel.getProperty("/Role");
 
-               var oArgs = oEvent.getParameter("arguments");
+               var oArgs = oEvent.getParameter("arguments") || {};
 
     // Get values from route
     this._sFlag = oArgs.flag;
@@ -500,7 +500,12 @@ _transformAdvertisementData: function (aAdvertisements) {
     const aCarouselItems = [];
     const that = this;
 
-    aAdvertisements.forEach(function (oAd) {
+    aAdvertisements.forEach(function (oAd, iAdIndex) {
+        // The rail holds two panels, so the advertisements alternate between
+        // them: the panel bindings filter on this, which keeps each picture in
+        // exactly one panel.
+        const sPositionParity = (iAdIndex + 1) % 2 === 0 ? "Even" : "Odd";
+
         // Extract photos from Photo1, Photo2, Photo3, etc.
         for (let i = 1; i <= 3; i++) {
             const sPhotoField = `Photo${i}`;
@@ -516,6 +521,7 @@ _transformAdvertisementData: function (aAdvertisements) {
                         image: sImageSrc,
                         title: oAd[sNameField] || `Advertisement ${i}`,
                         url: oAd.URL,
+                        positionParity: sPositionParity,
                         originalAd: oAd
                     });
                 }
@@ -551,8 +557,18 @@ _setupAdvertisementModel: function (aCarouselItems) {
         return;
     }
 
+    // The two panels divide the pictures by parity, so each panel needs its own
+    // count: a panel with a single picture has nothing to slide and is hidden
+    // when it has none.
+    const iEvenCount = aCarouselItems.filter(function (oItem) {
+        return oItem.positionParity === "Even";
+    }).length;
+    const iOddCount = aCarouselItems.length - iEvenCount;
+
     const oAdvertisementModel = new JSONModel({
         Advertisements: aCarouselItems,
+        EvenAdvertisementCount: iEvenCount,
+        OddAdvertisementCount: iOddCount,
         currentPage: 0,
         itemsPerPage: 1
     });
@@ -564,7 +580,7 @@ _setupAdvertisementModel: function (aCarouselItems) {
         this._fitToc();
     }.bind(this), 0);
 
-    if (aCarouselItems.length > 1) {
+    if (iEvenCount > 1 || iOddCount > 1) {
         this._startAdvertisementCarouselAutoSlide();
     } else {
         // A previous visit may have left a loop running for pictures that are
@@ -574,11 +590,38 @@ _setupAdvertisementModel: function (aCarouselItems) {
 },
 
 _startAdvertisementCarouselAutoSlide: function () {
-    const oCarousel = this.byId("AdvertisementCarousel");
+    const oView = this.getView();
+    const oAdvertisementModel = oView && oView.getModel("AdvertisementModel");
 
-    // The carousel is rendered after the first binding pass, so the start waits
-    // for it. The attempts are capped so a closed page cannot keep retrying.
-    if (!oCarousel || oCarousel.getPages().length <= 1) {
+    // Only a panel with more than one picture has something to slide.
+    const aCarouselConfigs = [
+        {
+            id: "AdvertisementCarousel",
+            count: oAdvertisementModel ? oAdvertisementModel.getProperty("/EvenAdvertisementCount") || 0 : 0
+        },
+        {
+            id: "AdvertisementCarouselOdd",
+            count: oAdvertisementModel ? oAdvertisementModel.getProperty("/OddAdvertisementCount") || 0 : 0
+        }
+    ].filter(function (oConfig) {
+        return oConfig.count > 1;
+    });
+
+    if (!aCarouselConfigs.length) {
+        this._stopAdvertisementCarouselAutoSlide();
+        return;
+    }
+
+    // The carousels are rendered after the first binding pass, so the start
+    // waits for them. The attempts are capped so a closed page cannot keep
+    // retrying.
+    const aCarousels = aCarouselConfigs.map(function (oConfig) {
+        return this.byId(oConfig.id);
+    }, this).filter(function (oCarousel) {
+        return oCarousel && oCarousel.getPages().length > 1;
+    });
+
+    if (aCarousels.length !== aCarouselConfigs.length) {
         this._iAdCarouselRetries = (this._iAdCarouselRetries || 0) + 1;
 
         if (this._iAdCarouselRetries > 40 || !this.getView()) {
@@ -591,7 +634,7 @@ _startAdvertisementCarouselAutoSlide: function () {
     this._iAdCarouselRetries = 0;
 
     // The pictures are rendered by now, so the index is refitted above the
-    // panel's final height.
+    // panels' final height.
     this._fitToc();
 
     this._stopAdvertisementCarouselAutoSlide();
@@ -603,29 +646,41 @@ _startAdvertisementCarouselAutoSlide: function () {
         this._iAdCarouselResumeTimer = setTimeout(() => {
             this._iAdCarouselResumeTimer = null;
 
-            if (oCarousel && !oCarousel.bIsDestroyed && oCarousel.getPages().length > 1) {
+            if (aCarousels.some(function (oCarousel) {
+                return !oCarousel.bIsDestroyed && oCarousel.getPages().length > 1;
+            })) {
                 this._startAdvertisementCarouselAutoSlide();
             }
         }, 3000);
     };
 
     // Attach events and store references so they are detached on the next start
-    ['touchstart', 'mousedown'].forEach(event => {
-        const handler = fnPauseResume.bind(this);
-        oCarousel.attachBrowserEvent(event, handler);
-        this._adCarouselPauseResumeHandlers.push({
-            element: oCarousel,
-            event: event,
-            fn: handler
+    aCarousels.forEach(oCarousel => {
+        ['touchstart', 'mousedown'].forEach(event => {
+            const handler = fnPauseResume.bind(this);
+            oCarousel.attachBrowserEvent(event, handler);
+            this._adCarouselPauseResumeHandlers.push({
+                element: oCarousel,
+                event: event,
+                fn: handler
+            });
         });
     });
 
+    // Both panels advance together, so the two columns of ads stay in step.
     this._adCarouselInterval = setInterval(() => {
-        if (oCarousel && !oCarousel.bIsDestroyed) {
-            oCarousel.next();
-        } else {
+        const aAlive = aCarousels.filter(function (oCarousel) {
+            return !oCarousel.bIsDestroyed;
+        });
+
+        if (!aAlive.length) {
             this._stopAdvertisementCarouselAutoSlide();
+            return;
         }
+
+        aAlive.forEach(function (oCarousel) {
+            oCarousel.next();
+        });
     }, 3000);
 },
 
@@ -1165,10 +1220,18 @@ _fitToc: function () {
     var iGap = 8;
 
     // The advertisement panel shares this sticky column and sits under the
-    // index, so the list stops above it instead of overlapping it.
+    // index, so the list stops above it instead of overlapping it. The space
+    // the ad block leaves above itself is measured too, because the rail
+    // separates the two sections with a divider rather than a fixed margin
+    // class.
     var oAdWrap = this.byId("umAdWrap");
     var oAdDom = oAdWrap && oAdWrap.getVisible() ? oAdWrap.getDomRef() : null;
-    var iAdHeight = oAdDom ? oAdDom.getBoundingClientRect().height + 12 : 0;
+    var iAdHeight = 0;
+    if (oAdDom) {
+        var oAdRect = oAdDom.getBoundingClientRect();
+        var oBodyRect = oBodyDom.getBoundingClientRect();
+        iAdHeight = oAdRect.height + Math.max(0, oAdRect.top - oBodyRect.bottom);
+    }
 
     var iByFooter = iFooterTop - iTop - iChrome - iGap - iAdHeight;
 

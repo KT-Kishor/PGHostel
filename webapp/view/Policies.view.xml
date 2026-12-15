@@ -75,7 +75,6 @@
                                expanded="true"
                                headerText="{i18n>policyOnThisPage}"
                                expand=".onTocToggle"
-                               collapse=".onTocToggle"
                                width="100%">
                             <VBox class="tocBody" id="tocBody">
                                 <VBox id="tocList" class="tocList"

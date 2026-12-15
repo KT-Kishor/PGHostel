@@ -66,67 +66,105 @@
 					<!-- The same panel as on the policy page: it lists the topics
 					     that are on screen and scrolls to the one that is picked. -->
 					<VBox class="tocCol" id="umTocCol">
-						<Panel id="umTocPanel"
-							   class="tocPanel"
-							   expandable="true"
-							   expanded="true"
-							   headerText="{i18n>policyOnThisPage}"
-							   expand=".onTocToggle"
-							   collapse=".onTocToggle"
-							   width="100%">
-							<VBox class="tocBody" id="umTocBody">
-								<VBox id="umTocList" class="tocList"
-									  items="{umIndex>/items}">
-									<Link text="{umIndex>title}"
-										  class="tocLink _link"
-										  press=".onTocPress">
-										<customData>
-											<core:CustomData key="target"
-															 value="{umIndex>target}"
-															 writeToDom="true"/>
-										</customData>
-									</Link>
-								</VBox>
-								<Text text="{i18n>noTopicsMatch}"
-									  class="umTocEmpty"
-									  visible="{umIndex>/empty}"/>
-							</VBox>
-						</Panel>
-
-						<!-- ===== Advertisements, same panel and auto-slide as on the
-						     booking page, kept under the index in this column ===== -->
-						<VBox id="umAdWrap" class="umAdWrap sapUiMediumMarginTop">
-							<Title
-								text="{i18n>advertisements}"
-								class="umAdTitle"
-							/>
-							<Panel
-								class="adPanel panelbracket"
-							>
-								<VBox class="sapUiTinyMargin">
-									<Carousel
-										id="AdvertisementCarousel"
-										height="215px"
-										showPageIndicator="false"
-										arrowsPlacement="Content"
-										loop="true"
-										pages="{
-											path: 'AdvertisementModel>/Advertisements',
-											templateShareable: false
-										}"
-									>
-										<pages>
-											<Image
-												src="{AdvertisementModel>image}"
-												alt="{AdvertisementModel>title}"
-												width="100%"
-												height="100%"
-												press="onAdvertisementImagePress"
-											/>
-										</pages>
-									</Carousel>
+						<!-- The index and the advertisements share one teal surface,
+						     the same treatment the rooms tab gives its filter rail:
+						     the sections inside are separated by spacing instead of
+						     carrying their own frames. -->
+						<VBox id="umSidebarSurface" class="umSidebarSurface">
+							<Panel id="umTocPanel"
+								   class="tocPanel"
+								   expandable="true"
+								   expanded="true"
+								   headerText="{i18n>policyOnThisPage}"
+								   expand=".onTocToggle"
+								   width="100%">
+								<VBox class="tocBody" id="umTocBody">
+									<VBox id="umTocList" class="tocList"
+										  items="{umIndex>/items}">
+										<Link text="{umIndex>title}"
+											  class="tocLink _link"
+											  press=".onTocPress">
+											<customData>
+												<core:CustomData key="target"
+																 value="{umIndex>target}"
+																 writeToDom="true"/>
+											</customData>
+										</Link>
+									</VBox>
+									<Text text="{i18n>noTopicsMatch}"
+										  class="umTocEmpty"
+										  visible="{umIndex>/empty}"/>
 								</VBox>
 							</Panel>
+
+							<!-- ===== Advertisements, same panels and auto-slide as on the
+							     rooms tab: the rail has room for a second panel, so each
+							     panel shows the alternating ads and never repeats the
+							     other one's pictures ===== -->
+							<VBox id="umAdWrap" class="umAdWrap">
+								<Title
+									text="{i18n>advertisements}"
+									class="umAdTitle"
+								/>
+								<Panel
+									class="adPanel"
+									visible="{= ${AdvertisementModel>/EvenAdvertisementCount} > 0 }"
+								>
+									<VBox class="sapUiTinyMargin">
+										<Carousel
+											id="AdvertisementCarousel"
+											height="215px"
+											showPageIndicator="false"
+											arrowsPlacement="Content"
+											loop="true"
+											pages="{
+												path: 'AdvertisementModel>/Advertisements',
+												filters: [{ path: 'positionParity', operator: 'EQ', value1: 'Even' }],
+												templateShareable: false
+											}"
+										>
+											<pages>
+												<Image
+													src="{AdvertisementModel>image}"
+													alt="{AdvertisementModel>title}"
+													width="100%"
+													height="100%"
+													press="onAdvertisementImagePress"
+												/>
+											</pages>
+										</Carousel>
+									</VBox>
+								</Panel>
+								<Panel
+									class="adPanel vrAdPanelGap"
+									visible="{= ${AdvertisementModel>/OddAdvertisementCount} > 0 }"
+								>
+									<VBox class="sapUiTinyMargin">
+										<Carousel
+											id="AdvertisementCarouselOdd"
+											height="215px"
+											showPageIndicator="false"
+											arrowsPlacement="Content"
+											loop="true"
+											pages="{
+												path: 'AdvertisementModel>/Advertisements',
+												filters: [{ path: 'positionParity', operator: 'EQ', value1: 'Odd' }],
+												templateShareable: false
+											}"
+										>
+											<pages>
+												<Image
+													src="{AdvertisementModel>image}"
+													alt="{AdvertisementModel>title}"
+													width="100%"
+													height="100%"
+													press="onAdvertisementImagePress"
+												/>
+											</pages>
+										</Carousel>
+									</VBox>
+								</Panel>
+							</VBox>
 						</VBox>
 					</VBox>
 

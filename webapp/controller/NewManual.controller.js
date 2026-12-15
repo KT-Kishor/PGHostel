@@ -1,232 +1,158 @@
 sap.ui.define([
-	 "./BaseController",
-	"sap/ui/model/json/JSONModel",
-	"sap/ui/model/Filter",
-	"sap/ui/model/FilterOperator",
-	"sap/m/Dialog",
-	"sap/m/Button",
-	"sap/m/MessageToast",
-    "sap/ui/core/Fragment",
-    "../model/formatter",
-
-], function (BaseController, JSONModel, Filter, FilterOperator, Dialog, Button,  MessageToast, Fragment,Formatter) {
+	"./UserManual.controller",
+	"sap/ui/model/json/JSONModel"
+], function (UserManual, JSONModel) {
 	"use strict";
 
-	return BaseController.extend("sap.ui.com.project1.controller.NewManual", {
-        Formatter: Formatter,
+	/**
+	 * The admin manual is the same page as the customer manual: the same banner,
+	 * the same teal index rail with the advertisements, and the same cards. It
+	 * only differs in where it is opened from, where its navigation returns to,
+	 * and in keeping all advertisements in a single panel, because its index is
+	 * long and leaves no room for a second one.
+	 */
+	return UserManual.extend("sap.ui.com.project1.controller.NewManual", {
 
 		onInit: function () {
-             this.getOwnerComponent().getRouter().getRoute("RouteNewManual").attachMatched(this._onRouteMatched, this);
-			   var oModel = new JSONModel();
+			this.getOwnerComponent()
+				.getRouter()
+				.getRoute("RouteNewManual")
+				.attachMatched(this._onRouteMatched, this);
 
-            oModel.loadData(
-                sap.ui.require.toUrl("sap/ui/com/project1/model/UserManual.json")
-            );
-			this.getView().setModel(oModel, "manual");
-        
-
-             this.getView().setModel(new JSONModel({
-                title: ""
-            }), "dialog");
-		},
-_onRouteMatched: async function  (oEvent) {
-    var LoginFUnction = await this.commonLoginFunction();
-     if (!LoginFUnction) return;
-  const oLoginModel = this.getOwnerComponent().getModel("LoginModel");
-              const sRole = oLoginModel.getProperty("/Role");
-          
-			this._applyFilters();
-},
-	 onBack:function(){
-  this.getOwnerComponent().getRouter().navTo("TilePage");
-
-  },
-  isCardVisible: function (aExcludeRoles, sRole) {
-			if (!aExcludeRoles || !aExcludeRoles.length) {
-				return true;
+			// Same phone default as the manual: the index starts collapsed so the
+			// reader lands on the cards and opens the list from its header. This
+			// runs before the view's first render, so the collapsed state is what
+			// paints.
+			if (this._isSingleColumnLayout()) {
+				var oPanel = this.byId("umTocPanel");
+				if (oPanel) {
+					this._bIndexCollapsedByDefault = true;
+					oPanel.setProperty("expanded", false, true);
+				}
 			}
-			return aExcludeRoles.indexOf(sRole) === -1;
 		},
 
-      _applyFilters: function (sSearchQuery) {
-			var oGrid = this.byId("cardGrid");
-			var oBinding = oGrid.getBinding("items");
-			if (!oBinding) {
+		/**
+		 * This page has always been gated by the shared login check, so the gate
+		 * runs first and the manual's own load follows once it passes.
+		 */
+		_onRouteMatched: async function (oEvent) {
+			var bLoggedIn = await this.commonLoginFunction();
+
+			if (!bLoggedIn) {
 				return;
 			}
- 
-			if (sSearchQuery) {
-				oBinding.filter(new Filter({
-					filters: [
-						new Filter("title", FilterOperator.Contains, sSearchQuery)
-					],
-					and: false
-				}));
-			} else {
-				oBinding.filter([]);
+
+			return UserManual.prototype._onRouteMatched.call(this, oEvent);
+		},
+
+		/**
+		 * One panel, all advertisements: the counts the shared model exposes are
+		 * kept because the manual's own bindings may read them, but the carousel
+		 * slides over the whole list instead of a parity group.
+		 */
+		_setupAdvertisementModel: function (aCarouselItems) {
+			if (!this.getView()) {
+				return;
 			}
- 
-			var bEmpty = oBinding.getLength() === 0;
-			this.byId("emptyState").setVisible(bEmpty);
-			oGrid.setVisible(!bEmpty);
+
+			var iEvenCount = aCarouselItems.filter(function (oItem) {
+				return oItem.positionParity === "Even";
+			}).length;
+
+			this.getView().setModel(new JSONModel({
+				Advertisements: aCarouselItems,
+				EvenAdvertisementCount: iEvenCount,
+				OddAdvertisementCount: aCarouselItems.length - iEvenCount,
+				currentPage: 0,
+				itemsPerPage: 1
+			}), "AdvertisementModel");
+
+			// The panel takes space under the index, so the index height is
+			// refitted once the pictures have rendered.
+			window.setTimeout(function () {
+				this._fitToc();
+			}.bind(this), 0);
+
+			if (aCarouselItems.length > 1) {
+				this._startAdvertisementCarouselAutoSlide();
+			} else {
+				// A previous visit may have left a loop running for pictures that
+				// are no longer there.
+				this._stopAdvertisementCarouselAutoSlide();
+			}
 		},
 
-			onSearch: function (oEvent) {
-			var sQuery = oEvent.getParameter("newValue");
-			this._applyFilters(sQuery);
+		_startAdvertisementCarouselAutoSlide: function () {
+			var oCarousel = this.byId("AdvertisementCarousel");
+
+			// The carousel is rendered after the first binding pass, so the start
+			// waits for it. The attempts are capped so a closed page cannot keep
+			// retrying.
+			if (!oCarousel || oCarousel.getPages().length <= 1) {
+				this._iAdCarouselRetries = (this._iAdCarouselRetries || 0) + 1;
+
+				if (this._iAdCarouselRetries > 40 || !this.getView()) {
+					return;
+				}
+
+				setTimeout(function () {
+					this._startAdvertisementCarouselAutoSlide();
+				}.bind(this), 300);
+				return;
+			}
+			this._iAdCarouselRetries = 0;
+
+			// The pictures are rendered by now, so the index is refitted above the
+			// panel's final height.
+			this._fitToc();
+
+			this._stopAdvertisementCarouselAutoSlide();
+
+			var fnPauseResume = function () {
+				this._stopAdvertisementCarouselAutoSlide();
+
+				// Resume after 3 seconds of inactivity
+				this._iAdCarouselResumeTimer = setTimeout(function () {
+					this._iAdCarouselResumeTimer = null;
+
+					if (oCarousel && !oCarousel.bIsDestroyed && oCarousel.getPages().length > 1) {
+						this._startAdvertisementCarouselAutoSlide();
+					}
+				}.bind(this), 3000);
+			}.bind(this);
+
+			// Attach events and store references so they are detached on the next
+			// start.
+			["touchstart", "mousedown"].forEach(function (sEvent) {
+				var fnHandler = fnPauseResume;
+				oCarousel.attachBrowserEvent(sEvent, fnHandler);
+				this._adCarouselPauseResumeHandlers.push({
+					element: oCarousel,
+					event: sEvent,
+					fn: fnHandler
+				});
+			}.bind(this));
+
+			this._adCarouselInterval = setInterval(function () {
+				if (oCarousel && !oCarousel.bIsDestroyed) {
+					oCarousel.next();
+				} else {
+					this._stopAdvertisementCarouselAutoSlide();
+				}
+			}.bind(this), 3000);
 		},
 
-onViewDemo: function (oEvent) {
+		onBack: function () {
+			this.getOwnerComponent().getRouter().navTo("TilePage");
+		},
 
-    var oContext = oEvent.getSource().getBindingContext("manual");
-
-    if (!oContext) {
-        sap.m.MessageToast.show(this.getView().getModel("i18n").getResourceBundle().getText("videoInformationNot"));
-        return;
-    }
-
-    var sVideoUrl = oContext.getProperty("videoUrl");
-    var sTitle = oContext.getProperty("title");
-
-    console.log("Selected video:", sVideoUrl);
-
-    this.getView()
-        .getModel("dialog")
-        .setProperty("/title", sTitle);
-
-    if (!this._oVideoDialog) {
-
-        Fragment.load({
-            id: this.getView().getId(),
-            name: "sap.ui.com.project1.fragment.NewManual",
-            controller: this
-
-        }).then(function (oDialog) {
-
-            this._oVideoDialog = oDialog;
-
-            this.getView().addDependent(oDialog);
-
-            oDialog.open();
-
-            // Wait for rendering
-            setTimeout(function () {
-                this._loadVideo(sVideoUrl);
-            }.bind(this), 500);
-
-        }.bind(this));
-
-    } else {
-
-        this._oVideoDialog.open();
-
-        setTimeout(function () {
-            this._loadVideo(sVideoUrl);
-        }.bind(this), 500);
-    }
-},
-_loadVideo: function (sVideoUrl) {
-
-    var oHTML = Fragment.byId(
-        this.getView().getId(),
-        "videoFrameHtml_Manual"
-    );
-
-    if (!oHTML) {
-        console.error("HTML control not found");
-        return;
-    }
-
-    var oDomRef = oHTML.getDomRef();
-
-    if (!oDomRef) {
-        console.error("HTML DOM not found");
-        return;
-    }
-
-    var oVideo = oDomRef.querySelector("video");
-    var oSource = oDomRef.querySelector("source");
-
-    if (!oVideo || !oSource) {
-        console.error("Video/source element not found");
-        return;
-    }
-
-    // Build URL
-    var sFullVideoUrl = sap.ui.require.toUrl(
-        "sap/ui/com/project1/" + sVideoUrl
-    );
-
-    console.log("Final video URL:", sFullVideoUrl);
-
-    // Set source
-    oSource.src = sFullVideoUrl;
-
-    // Reload video
-    oVideo.load();
-
-    // Play
-    oVideo.play()
-        .then(function () {
-
-            console.log("Video started successfully");
-
-        })
-        .catch(function (oError) {
-
-            console.warn(
-                "Video autoplay blocked:",
-                oError
-            );
-
-        });
-},
-onCloseVideoDialog: function () {
-
-    if (this._oVideoDialog) {
-        this._oVideoDialog.close();
-    }
-},
-onVideoDialogClose: function () {
-
-    var oPlayer = document.getElementById(
-        this.getView().getId() + "--umPlayer"
-    );
-
-    if (oPlayer) {
-
-        oPlayer.pause();
-
-        oPlayer.removeAttribute("src");
-
-        oPlayer.load();
-    }
-},
-
-		onDownloadGuide: function (oEvent) {
-
-    var oButton = oEvent.getSource();
-
-    var sFileName = oButton.data("pdfFile");
-
-    if (!sFileName) {
-        MessageToast.show(this.getView().getModel("i18n").getResourceBundle().getText("pdfFileNot"));
-        return;
-    }
-
-    var sPdfUrl = sap.ui.require.toUrl(
-        "sap/ui/com/project1/Documents/" + sFileName
-    );
-
-    var oLink = document.createElement("a");
-
-    oLink.href = sPdfUrl;
-    oLink.download = sFileName;
-
-    document.body.appendChild(oLink);
-    oLink.click();
-    document.body.removeChild(oLink);
-},
-
+		/**
+		 * Breadcrumb step of the banner. This page is opened from the tile page,
+		 * so that is where Home leads.
+		 */
+		onCrumbHome: function () {
+			this.getOwnerComponent().getRouter().navTo("TilePage");
+		}
 	});
 });
