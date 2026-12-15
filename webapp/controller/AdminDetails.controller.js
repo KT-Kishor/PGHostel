@@ -9703,46 +9703,6 @@ onDocumentDelete: function (oEvent) {
             const watermarkImage = await getBase64Image(watermarkPath);
             const LogoImage = await getBase64Image(logoPath);
 
-            // Watermark function
-            const addWatermark = () => {
-
-                const pageWidth = doc.internal.pageSize.getWidth();
-                const pageHeight = doc.internal.pageSize.getHeight();
-
-                const imgWidth = 90;
-                const imgHeight = 90;
-
-                const x = (pageWidth - imgWidth) / 2;
-                const y = (pageHeight - imgHeight) / 2;
-
-                // Transparent watermark (works in newer jsPDF)
-                if (doc.saveGraphicsState) {
-                    doc.saveGraphicsState();
-                }
-
-                if (doc.setGState) {
-                    doc.setGState(new doc.GState({
-                        opacity: 0.08
-                    }));
-                }
-
-                doc.addImage(
-                    watermarkImage,
-                    "PNG",
-                    x,
-                    y,
-                    imgWidth,
-                    imgHeight
-                );
-
-                if (doc.restoreGraphicsState) {
-                    doc.restoreGraphicsState();
-                }
-            };
-
-            // Add watermark to first page
-            addWatermark();
-
             const currency = (data.Currency || "INR").trim();
             let currentY = 15;
 
@@ -9755,7 +9715,6 @@ onDocumentDelete: function (oEvent) {
             const checkNewPage = (requiredSpace = 20) => {
                 if (currentY + requiredSpace > 280) {
                     doc.addPage();
-                    addWatermark();
                     currentY = 20;
                     return true;
                 }
@@ -10349,6 +10308,7 @@ onDocumentDelete: function (oEvent) {
             doc.setTextColor(ACCENT_COLOR[0], ACCENT_COLOR[1], ACCENT_COLOR[2]);
             doc.text("Premium Hospitality Experience", 195, currentY + 5, { align: "right" });
 
+            // Apply the watermark once after all PDF pages have been created.
             const totalPages = doc.getNumberOfPages();
 
             for (let i = 1; i <= totalPages; i++) {
