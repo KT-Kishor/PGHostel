@@ -451,6 +451,7 @@ sap.ui.define([
                     DiscountValidTo: String(oValues.DiscountValidTo ?? "").slice(0, 10),
                     editing: bEditing
                 });
+                this._syncPackageDependentFields();
                 this._oPackageDialog.open();
             } catch {
                 MessageToast.show(this._text("packageFormOpenFailed"));
@@ -459,18 +460,34 @@ sap.ui.define([
 
         onPackageDropdownChange: function (oEvent) {
             const oField = oEvent.getSource();
-            if (!this._validatePackageComboBox(oField)) {
-                return;
-            }
-            if (oField === this.byId("IsFreeTrialAvailable") && oField.getSelectedKey() !== "1") {
-                this.byId("FreeTrialDays").setValueState("None");
-            } else if (oField === this.byId("DiscountType")) {
-                this.byId("DiscountValue").setValueState("None");
-                if (oField.getSelectedKey() === "None") {
-                    this.byId("DiscountValidFrom").setValueState("None");
-                    this.byId("DiscountValidTo").setValueState("None");
+            if (oField === this.byId("IsFreeTrialAvailable") || oField === this.byId("DiscountType")) {
+                this._syncPackageDependentFields();
+                if (oField === this.byId("DiscountType")) {
+                    this.byId("DiscountValue").setValueState("None");
                 }
             }
+            this._validatePackageComboBox(oField);
+        },
+
+        _syncPackageDependentFields: function () {
+            if (this.byId("IsFreeTrialAvailable").getSelectedKey() !== "1") {
+                this._clearPackageFields("FreeTrialDays");
+            }
+            if (!["Percentage", "Flat"].includes(this.byId("DiscountType").getSelectedKey())) {
+                this._clearPackageFields("DiscountValue", "DiscountValidFrom", "DiscountValidTo");
+            }
+        },
+
+        _clearPackageFields: function (...aFields) {
+            const oModel = this.getModel("packageForm");
+            aFields.forEach(sField => {
+                const oField = this.byId(sField);
+                oField.setValue("");
+                oField.setValueState("None");
+                if (oModel.getProperty(`/${sField}`) !== "") {
+                    oModel.setProperty(`/${sField}`, "");
+                }
+            });
         },
 
         onPackageTextLiveChange: function (oEvent) {
