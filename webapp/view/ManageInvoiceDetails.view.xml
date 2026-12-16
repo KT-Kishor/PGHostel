@@ -499,7 +499,7 @@
                                     <m:Table
                                         id="CID_id_TableInvoiceItem"
                                         sticky="ColumnHeaders,HeaderToolbar"
-                                        mode="MultiSelect"
+                                        mode="{= ${visiablityPlay>/hideItemCheckbox} ? 'None' : 'MultiSelect' }"
                                         autoPopinMode="true"
                                         contextualWidth="Auto"
                                         items="{path: 'ManageInvoiceItemModel>/ManageInvoiceItem'}"

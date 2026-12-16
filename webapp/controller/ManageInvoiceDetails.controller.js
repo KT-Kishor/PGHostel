@@ -138,6 +138,7 @@ sap.ui.define([
                     Edit: true,
                     IncomeTax: true,
                     fromMyBookings: false,
+                    hideItemCheckbox: false,
                     minDate: LastInvoiceDate
                 }), "visiablityPlay");
                 oView.setModel(new JSONModel({ AllReceivedAmount: 0, AllDueAmount: 0 }), "InvoicePayment");
@@ -154,6 +155,10 @@ sap.ui.define([
                 // toggles (edit / save / refresh) can never bring a button back.
                 var bFromMyBookings = this.sourceView === "MyBookings";
                 this.visiablityPlay.setProperty("/fromMyBookings", bFromMyBookings);
+                this.visiablityPlay.setProperty(
+                    "/hideItemCheckbox",
+                    bFromMyBookings || this.sourceView === "Customerinvoice"
+                );
                 this.visiablityPlay.setProperty("/effRole", bFromMyBookings ? "Customer" : loginModel.getProperty("/Role"));
                 this.visiablityPlay.setProperty("/Edit", false);
                 this.visiablityPlay.setProperty("/MultiEmail", false);
@@ -379,14 +384,6 @@ sap.ui.define([
                         new JSONModel(oBookingData.commentData[0]),
                         "BookinglocalModel"
                     );
-                    if (this.sourceView === "Customerinvoice") {
-                        var oTable = this.byId("CID_id_TableInvoiceItem");
-                        oTable.setMode("None");
-                    }
-
-
-
-
                     // this.getView().setModel(oBookingModel, "BookinglocalModel");
                 } catch (error) {
                     MessageToast.show(error.responseText || "Failed to Load Invoice Data.");
