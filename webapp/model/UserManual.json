@@ -203,6 +203,16 @@
             "guideUrl": "Subscription.pdf",
             "excludeRoles": [],
             "showWhenNoRole": true
+        },
+        {
+            "titleKey": "topic_manageProfile_title",
+            "metaKey": "cardMetaDemoPdf",
+            "descKey": "topic_manageProfile_desc",
+            "icon": "sap-icon://person-placeholder",
+            "videoUrl": "Videos/ManageProfile.mp4",
+            "guideUrl": "ManageProfile.pdf",
+            "excludeRoles": ["ManageVendor", "Front Office Employee", "Housekeeping", "Branch Manager", "SuperAdmin"],
+            "showWhenNoRole": true
         }
     ]
 }
