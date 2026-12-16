@@ -10,6 +10,24 @@
             "excludeRoles": ["Front Office Employee", "Admin", "Housekeeping", "Branch Manager", "Customer"]
         },
         {
+            "titleKey": "topic_managePackages_title",
+            "metaKey": "cardMetaDemoPdf",
+            "descKey": "topic_managePackages_desc",
+            "icon": "sap-icon://product",
+            "videoUrl": "Videos/ManagePackage.mp4",
+            "guideUrl": "ManagePackage.pdf",
+            "excludeRoles": ["Admin", "Branch Manager", "Front Office Employee", "Housekeeping", "ManageVendor", "Customer", "DevEmployee"]
+        },
+        {
+            "titleKey": "topic_statusPasswords_title",
+            "metaKey": "cardMetaDemoPdf",
+            "descKey": "topic_statusPasswords_desc",
+            "icon": "sap-icon://key",
+            "videoUrl": "Videos/Status & Passwords.mp4",
+            "guideUrl": "Status & Passwords.pdf",
+            "excludeRoles": ["Admin", "Branch Manager", "Front Office Employee", "Housekeeping", "ManageVendor", "Customer", "DevEmployee"]
+        },
+        {
             "titleKey": "topic_branchManagement_title",
             "metaKey": "cardMetaDemoPdf",
             "descKey": "topic_branchManagement_desc",
