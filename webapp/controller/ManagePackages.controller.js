@@ -806,6 +806,8 @@ sap.ui.define([
                 ...aPackages.map(oPackage => {
                     const oRow = {
                         ...oPackage,
+                        DiscountValidFrom: this.Formatter.formatDateString(oPackage.DiscountValidFrom),
+                        DiscountValidTo: this.Formatter.formatDateString(oPackage.DiscountValidTo),
                         IsFreeTrialAvailable: this._text(oPackage.IsFreeTrialAvailable ? "yes" : "no"),
                         DiscountType: this.formatDiscountType(oPackage.DiscountType)
                     };

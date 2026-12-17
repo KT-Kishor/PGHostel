@@ -76,6 +76,18 @@
 					</GenericTile>
 
                     <GenericTile
+                    id="subscriptionHistoryTile"
+                    class="sapUiTinyMargin glassTile"
+                    header="{i18n>subscriptionHistory}"
+                    press=".TileV_onpressSubscriptionHistory"
+                    visible="{= ${TileVisibility>/ManageVendor} !== 0 &amp;&amp; ${LoginModel>/Role} !== 'DevEmployee' }"
+                >
+						<TileContent unit="{i18n>subscriptionHistoryDetails}">
+							<ImageContent src="sap-icon://history" />
+						</TileContent>
+					</GenericTile>
+
+                    <GenericTile
                     id="idSupportTile"
                     visible="{= ${TileVisibility>/ManageVendor}!== 0 || ${LoginModel>/Role} === 'DevEmployee' }"
                     class="sapUiTinyMargin glassTile"

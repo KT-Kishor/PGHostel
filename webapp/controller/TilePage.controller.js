@@ -3121,6 +3121,10 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
             this.getRouter().navTo("RouteManagePackages");
         },
 
+        TileV_onpressSubscriptionHistory: function () {
+            this.getRouter().navTo("RouteSubscriptionHistory");
+        },
+
         onRPResetPasswordPress: async function () {
             var oModel = this.getView().getModel("RPModel");
             if (!oModel) {

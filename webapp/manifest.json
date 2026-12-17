@@ -563,6 +563,13 @@
           "target": [
             "TargetManagePackages"
           ]
+        },
+        {
+          "name": "RouteSubscriptionHistory",
+          "pattern": "SubscriptionHistory",
+          "target": [
+            "TargetSubscriptionHistory"
+          ]
         }
       ],
       "targets": {
@@ -656,6 +663,13 @@
           "clearControlAggregation": false,
           "viewId": "ManagePackages",
           "viewName": "ManagePackages"
+        },
+        "TargetSubscriptionHistory": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "SubscriptionHistory",
+          "viewName": "SubscriptionHistory"
         },
         "TargetBookRoom": {
           "viewType": "XML",
