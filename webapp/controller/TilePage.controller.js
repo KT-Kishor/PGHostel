@@ -12,7 +12,124 @@ sap.ui.define([
         onInit: function () {
             this.getView().addStyleClass("blur-background");
             this._initGuideStateModel();
+            this._initFooterLanguageModel();
+            this._initMobileLanguagePicker();
+            
             this.getOwnerComponent().getRouter().getRoute("TilePage").attachMatched(this._onRouteMatched, this);
+        },
+
+        _initMobileLanguagePicker: function () {
+            if (!sap.ui.Device.system.phone) {
+                return;
+            }
+
+            var oLanguageCombo = this.byId("idLanguageBtn");
+
+            if (!oLanguageCombo || oLanguageCombo._bTpftMobilePickerBound) {
+                return;
+            }
+
+            oLanguageCombo._bTpftMobilePickerBound = true;
+
+            oLanguageCombo.addEventDelegate({
+                onAfterRendering: function () {
+                    this._preventMobileLanguageKeyboard(oLanguageCombo);
+                }.bind(this),
+                ontap: function () {
+                    this._openMobileLanguagePopover(oLanguageCombo);
+                }.bind(this)
+            });
+
+            oLanguageCombo.open = function () {
+                this._openMobileLanguagePopover(oLanguageCombo);
+                return oLanguageCombo;
+            }.bind(this);
+
+            this._preventMobileLanguageKeyboard(oLanguageCombo);
+        },
+
+        _preventMobileLanguageKeyboard: function (oLanguageCombo) {
+            var oInput = oLanguageCombo.getFocusDomRef && oLanguageCombo.getFocusDomRef();
+
+            if (!oInput) {
+                return;
+            }
+
+            oInput.setAttribute("inputmode", "none");
+            oInput.readOnly = true;
+        },
+
+        _openMobileLanguagePopover: function (oLanguageCombo) {
+            if (!this._oMobileLanguagePopover) {
+                var aLanguages = [
+                    { key: "en", title: "English" },
+                    { key: "kn", title: "ಕನ್ನಡ" },
+                    { key: "hi", title: "हिन्दी" }
+                ];
+
+                this._oMobileLanguagePopover = new sap.m.Popover({
+                    showHeader: false,
+                    placement: sap.m.PlacementType.Top,
+                    horizontalScrolling: false,
+                    content: new sap.m.List({
+                        showSeparators: "None",
+                        mode: "None",
+                        items: aLanguages.map(function (oLanguage) {
+                            var oItem = new sap.m.StandardListItem({
+                                title: oLanguage.title,
+                                type: "Active",
+                                press: this.onMobileLanguageSelect.bind(this)
+                            });
+
+                            oItem.addCustomData(new sap.ui.core.CustomData({
+                                key: "locale",
+                                value: oLanguage.key
+                            }));
+
+                            return oItem;
+                        }, this)
+                    })
+                }).addStyleClass("tpftLangPopover");
+
+                this.getView().addDependent(this._oMobileLanguagePopover);
+            }
+
+            if (this._oMobileLanguagePopover.isOpen()) {
+                return;
+            }
+
+            this._oMobileLanguagePopover.openBy(oLanguageCombo);
+        },
+
+        onMobileLanguageSelect: function (oEvent) {
+            var aCustomData = oEvent.getSource().getCustomData() || [];
+            var sLocale = "";
+
+            aCustomData.forEach(function (oData) {
+                if (oData.getKey() === "locale") {
+                    sLocale = oData.getValue();
+                }
+            });
+
+            if (this._oMobileLanguagePopover) {
+                this._oMobileLanguagePopover.close();
+            }
+
+            this._applyTileFooterLanguage(sLocale);
+        },
+
+        onAfterRendering: function () {
+            this._initMobileLanguagePicker();
+        },
+
+        _initFooterLanguageModel: function () {
+            var sLocale = localStorage.getItem("selectedLanguage") || "en";
+            if (["en", "kn", "hi"].indexOf(sLocale) === -1) {
+                sLocale = "en";
+            }
+            this.getView().setModel(new JSONModel({
+                key: sLocale
+            }), "langageModel");
         },
 
         _initGuideStateModel: function () {
@@ -700,6 +817,11 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     descKey: "tour_desc_packages"
                 },
                 {
+                    id: "subscriptionHistoryTile",
+                    headerKey: "subscriptionHistory",
+                    descKey: "tour_desc_subscriptionHistory"
+                },
+                {
                     id: "idSupportTile",
                     headerKey: "supportVendor",
                     descKey: "tour_desc_support"
@@ -852,19 +974,27 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 },
                 // ── Footer ───────────────────────────────────────────────────────
                 {
+                    id: "tpftQuickLinksAcc",
+                    headerKey: "tpftSetup",
+                    descKey: "tour_desc_footerQuicklinks",
+                    highlightSelector: ".tpft-section"
+                },
+                {
+                    id: "tpftActivitiesAcc",
+                    headerKey: "tpftActivities",
+                    descKey: "tour_desc_footerActivities",
+                    highlightSelector: ".tpft-section"
+                },
+                {
+                    id: "tpftActionsAcc",
+                    headerKey: "tpftActions",
+                    descKey: "tour_desc_footerActions",
+                    highlightSelector: ".tpft-section"
+                },
+                {
                     id: "idMyBookingBtn",
                     headerKey: "tour_title_mybookings",
                     descKey: "tour_desc_mybookings"
-                },
-                {
-                    id: "idLanguageBtn",
-                    headerKey: "Language",
-                    descKey: "tour_desc_language"
-                },
-                {
-                    id: "AdminusermanualLink",
-                    headerKey: "userManualTitle",
-                    descKey: "tour_desc_userManual"
                 },
                 {
                     id: "idRaiseBugFooterBtn",
@@ -875,6 +1005,16 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     id: "idResetPasswordFooterBtn",
                     headerKey: "resetPasswords",
                     descKey: "tour_desc_resetPassword"
+                },
+                {
+                    id: "AdminusermanualLink",
+                    headerKey: "userManualTitle",
+                    descKey: "tour_desc_userManual"
+                },
+                {
+                    id: "idLanguageBtn",
+                    headerKey: "Language",
+                    descKey: "tour_desc_language"
                 }
             ];
 
@@ -896,16 +1036,28 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     ui5Id: config.id,
                     title: oBundle ? oBundle.getText(config.headerKey) : config.headerKey,
                     description: fnResolveDesc(config),
-                    media: ""
+                    media: "",
+                    highlightSelector: config.highlightSelector || ""
                 };
             });
 
-            // Include visible tiles. Footer controls that are currently parked in
-            // an OverflowToolbar menu have no DOM yet, so keep them too — the tour
-            // opens the overflow menu on demand when it reaches them.
+            // Include controls whose entire ancestor chain is visible. Controls parked
+            // in a visible OverflowToolbar may not have a DOM node yet; keep them so the
+            // tour can open the overflow menu on demand when it reaches them.
+            var fnIsVisible = function (oControl) {
+                var oCurrent = oControl;
+                while (oCurrent) {
+                    if (oCurrent.getVisible && !oCurrent.getVisible()) {
+                        return false;
+                    }
+                    oCurrent = oCurrent.getParent && oCurrent.getParent();
+                }
+                return true;
+            };
+
             this._aPendingTileSteps = aAllSteps.filter(function (step) {
                 var oControl = oView.byId(step.ui5Id);
-                if (!oControl || !oControl.getVisible || !oControl.getVisible()) {
+                if (!oControl || !fnIsVisible(oControl)) {
                     return false;
                 }
                 if (oControl.getDomRef()) {
@@ -3249,6 +3401,88 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 oConfirm.setValueState("None");
                 oConfirm.setType("Password");
                 oConfirm.setValueHelpIconSrc("sap-icon://show");
+            }
+        },
+
+        onTileFooterAccRendered: function () {
+            if (window._tpftAccordionInitialized) {
+                return;
+            }
+
+            window._tpftAccordionInitialized = true;
+
+            document.addEventListener("click", function (oEvent) {
+                var oBtn = oEvent.target.closest(".tpft-acc-btn");
+
+                if (!oBtn) {
+                    return;
+                }
+
+                if (window.matchMedia("(min-width: 1100px)").matches) {
+                    return;
+                }
+
+                var oSection = oBtn.closest(".tpft-section");
+
+                if (!oSection) {
+                    return;
+                }
+
+                oEvent.preventDefault();
+
+                var bOpen = !oSection.classList.contains("tpft-open");
+
+                oSection.classList.toggle("tpft-open", bOpen);
+
+                oBtn.setAttribute("aria-expanded", String(bOpen));
+            });
+        },
+
+        onTileFooterNfAccRendered: function () {
+            this.onTileFooterAccRendered();
+        },
+
+        onTileFooterLogoPress: function (oEvent) {
+            var oImage = oEvent.getSource();
+            var oCustomData = oImage.getCustomData() || [];
+            var sUrl = null;
+
+            oCustomData.forEach(function (oData) {
+                if (oData.getKey() === "url") {
+                    sUrl = oData.getValue();
+                }
+            });
+
+            if (sUrl) {
+                window.open(sUrl, "_blank", "noopener,noreferrer");
+            }
+        },
+
+        onTileFooterLanguageChange: function (oEvent) {
+            this._applyTileFooterLanguage(oEvent.getSource().getSelectedKey());
+        },
+
+        _applyTileFooterLanguage: function (sLocale) {
+            if (["en", "kn", "hi"].indexOf(sLocale) === -1) {
+                return;
+            }
+
+            sap.ui.getCore().getConfiguration().setLanguage(sLocale);
+            localStorage.setItem("selectedLanguage", sLocale);
+
+            var oResourceModel = new sap.ui.model.resource.ResourceModel({
+                bundleName: "sap.ui.com.project1.i18n.i18n",
+                bundleLocale: sLocale
+            });
+
+            this.getView().setModel(oResourceModel, "i18n");
+            this.getView().getModel("i18n").refresh(true);
+
+            var oLanguageModel = this.getView().getModel("langageModel");
+            if (oLanguageModel) {
+                oLanguageModel.setProperty("/key", sLocale);
+            } else {
+                this.getView().setModel(new JSONModel({ key: sLocale }), "langageModel");
             }
         },
 

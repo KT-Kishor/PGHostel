@@ -1,0 +1,185 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <VBox class="tpft-footer">
+
+        <HBox renderType="Bare" class="tpft-main">
+
+            <!-- ============ LEFT BRAND: KVRIKSHA ============ -->
+            <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-left">
+                <Image
+                    src="../image/Footerlogo.png"
+                    class="tpft-logo tpft-logo-link"
+                    alt="KVriksha logo"
+                    press=".onTileFooterLogoPress">
+                    <customData>
+                        <core:CustomData key="url" value="https://www.kalpavrikshatechnologies.com/"/>
+                    </customData>
+                </Image>
+
+                <HBox renderType="Bare" class="tpft-tag-row">
+                    <Link
+                        text="{i18n>devlopby}"
+                        href="https://www.kalpavrikshatechnologies.com/"
+                        target="_blank"
+                        wrapping="true"
+                        class="tpft-site-link tpft-tagline"/>
+                </HBox>
+
+                <HBox renderType="Bare" class="tpft-social" justifyContent="Center" alignItems="Center">
+                    <core:HTML content="&lt;a href='https://www.linkedin.com/company/kalpavriksha-technologies/' target='_blank' rel='noopener noreferrer' aria-label='LinkedIn'&gt;&lt;i class='fa-brands fa-linkedin-in'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML content="&lt;a href='https://www.youtube.com/@KalpavrikshaTechnologies' target='_blank' rel='noopener noreferrer' aria-label='YouTube'&gt;&lt;i class='fa-brands fa-youtube'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML content="&lt;a href='https://wa.me/919686145959?text=Hello%20Kalpavriksha%20Technologies' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp'&gt;&lt;i class='fa-brands fa-whatsapp'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML content="&lt;a href='https://www.whatsapp.com/channel/0029Vb9zvuvHAdNa1W6yDX1u' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp Channel'&gt;&lt;i class='fa-solid fa-bullhorn'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                </HBox>
+            </VBox>
+
+            <!-- ============ QUICK LINKS ============ -->
+            <VBox renderType="Bare" class="tpft-section">
+                <core:HTML
+                    id="tpftQuickLinksAcc"
+                    afterRendering=".onTileFooterAccRendered"
+                    content="&lt;button type='button' class='tpft-acc-btn' aria-expanded='false'&gt;&lt;i class='fas fa-layer-group tpft-acc-icon' aria-hidden='true'&gt;&lt;/i&gt;&lt;span&gt;{i18n>tpftSetup}&lt;/span&gt;&lt;i class='fas fa-chevron-down tpft-chev' aria-hidden='true'&gt;&lt;/i&gt;&lt;/button&gt;"/>
+
+                <VBox renderType="Bare" class="tpft-list">
+                    <Link text="{i18n>manageBedDetails}" press=".TileV_onpressbeddetails" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageBedType} !== 0 ? true : false }"/>
+                    <Link text="{i18n>tileManageRoomDetails}" press=".TileV_onpressroomdetails" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageRooms} !== 0 ? true : false }"/>
+                    <Link text="{i18n>manageExtraFacilities}" press=".TileV_onpressextrafacilities" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageFacility} !== 0 ? true : false }"/>
+                    <Link text="{i18n>maintainHostelFeatures}" press=".TileV_onpresshostelfeatures" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageAmenities} !== 0 ? true : false }"/>
+                    <Link text="{i18n>manageCouponDetails}" press=".TileV_onpressCouponDetails" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageCoupon} !== 0 ? true : false }"/>
+                    <Link text="{i18n>manageStaff}" press=".TileV_onpressManageStaff" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageStaff} !== 0 ? true : false }"/>
+                </VBox>
+            </VBox>
+
+            <!-- ============ ACTIVITIES ============ -->
+            <VBox renderType="Bare" class="tpft-section tpft-activities"
+                visible="{=
+                    ((${TileVisibility>/ManageComplainTracking} || 0) !== 0)
+                    || ((${TileVisibility>/RoomBooking} || 0) !== 0)
+                    || ((${TileVisibility>/ManageInvoice} || 0) !== 0)
+                    || ((${TileVisibility>/ManageCustomer} || 0) !== 0)
+                    || ((${TileVisibility>/ManageSecurityDeposit} || 0) !== 0)
+                    || ((${TileVisibility>/ManageDamage} || 0) !== 0)
+                }">
+                <core:HTML
+                    id="tpftActivitiesAcc"
+                    afterRendering=".onTileFooterAccRendered"
+                    content="&lt;button type='button' class='tpft-acc-btn' aria-expanded='false'&gt;&lt;i class='fas fa-calendar-check tpft-acc-icon' aria-hidden='true'&gt;&lt;/i&gt;&lt;span&gt;{i18n>tpftActivities}&lt;/span&gt;&lt;i class='fas fa-chevron-down tpft-chev' aria-hidden='true'&gt;&lt;/i&gt;&lt;/button&gt;"/>
+
+                <VBox renderType="Bare" class="tpft-list">
+                    <Link text="{i18n>bookForYourself}" press=".TileV_onpressBookForYourself" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageComplainTracking} !== 0 || ${TileVisibility>/RoomBooking} !== 0 || ${TileVisibility>/ManageInvoice} !== 0 }"/>
+                    <Link text="{i18n>manageCustomerDetails}" press=".TileV_onpressInbox" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageCustomer} !== 0 ? true : false }"/>
+                    <Link text="{i18n>invoiceDetails}" press=".TileV_onpressManageInvoice" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageInvoice} !== 0 ? true : false }"/>
+                    <Link text="{i18n>DepositHeader}" press=".TileV_onpressDeposit" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageSecurityDeposit} !== 0 ? true : false }"/>
+                    <Link text="{i18n>Complaintdetails}" press=".TileV_onpressComplaintdetails" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageComplainTracking} !== 0 ? true : false }"/>
+                    <Link text="{i18n>damageTracking}" press=".TileV_onpressdamage" wrapping="true" accessibleRole="Button"
+                        visible="{= ${TileVisibility>/ManageDamage} !== 0 ? true : false }"/>
+                </VBox>
+            </VBox>
+
+            <!-- ============ ACTIONS ============ -->
+            <VBox renderType="Bare" class="tpft-section">
+                <core:HTML
+                    id="tpftActionsAcc"
+                    afterRendering=".onTileFooterNfAccRendered"
+                    content="&lt;button type='button' class='tpft-acc-btn' aria-expanded='false'&gt;&lt;i class='fas fa-bolt tpft-acc-icon' aria-hidden='true'&gt;&lt;/i&gt;&lt;span&gt;{i18n>tpftActions}&lt;/span&gt;&lt;i class='fas fa-chevron-down tpft-chev' aria-hidden='true'&gt;&lt;/i&gt;&lt;/button&gt;"/>
+
+                <VBox renderType="Bare" class="tpft-list">
+                    <Link
+                        id="idMyBookingBtn"
+                        text="{i18n>tour_title_mybookings}"
+                        press=".onMyBookingsPress"
+                        accessibleRole="Button"
+                        wrapping="true"/>
+                    <Link
+                        id="idRaiseBugFooterBtn"
+                        text="{i18n>raisebug}"
+                        press=".onPressbugs"
+                        accessibleRole="Button"
+                        wrapping="true"
+                        visible="{= ${TileVisibility>/RaiseBug} !== 0 ? true : false }"/>
+                    <Link
+                        id="idResetPasswordFooterBtn"
+                        text="{i18n>resetPasswords}"
+                        press=".onResetPasswordPress"
+                        accessibleRole="Button"
+                        wrapping="true"
+                        visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"/>
+                </VBox>
+            </VBox>
+
+            <!-- ============ RIGHT BRAND: STAYVRIKSHA ============ -->
+            <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-right">
+                <Image
+                    src="../image/SVLogo.png"
+                    class="tpft-logo tpft-logo-sv"
+                    alt="StayVriksha logo"/>
+
+                <HBox renderType="Bare" class="tpft-tag-row">
+                    <Text text="{i18n>yourNewHomeAwayFromHome}" class="tpft-tagline" textAlign="Center"/>
+                </HBox>
+
+                <HBox renderType="Bare" class="tpft-social" justifyContent="Center" alignItems="Center">
+                    <core:HTML
+                        content="&lt;a href='https://www.instagram.com/StayVriksha/' target='_blank' rel='noopener noreferrer' aria-label='Instagram'&gt;&lt;i class='fab fa-instagram'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                </HBox>
+
+                <HBox renderType="Bare" class="tpft-right-links" justifyContent="Center" alignItems="Center">
+                    <Link
+                        id="TP_StepsGuideBtn"
+                        text="{i18n>stepsGuide}"
+                        visible="{tilePageView>/isStepsGuideVisible}"
+                        press=".onStartGuide"
+                        accessibleRole="Button"
+                        class="tpft-manual-link tpft-tagline"/>
+                    <Link
+                        id="AdminusermanualLink"
+                        text="{i18n>userManualTitle}"
+                        press=".onAdminUsermanualPress"
+                        accessibleRole="Button"
+                        class="tpft-manual-link tpft-tagline"/>
+                </HBox>
+            </VBox>
+        </HBox>
+
+        <!-- ============ BOTTOM BAR ============ -->
+        <HBox
+            renderType="Bare"
+            class="tpft-bottom"
+            width="100%"
+            justifyContent="SpaceBetween"
+            alignItems="Center">
+
+            <Text text="{i18n>2026StayVriksharightsreserved}" class="tpft-copy"/>
+
+            <HBox renderType="Bare" class="tpft-bottom-right" alignItems="Center" justifyContent="Center">
+                <HBox renderType="Bare" class="tpft-lang" alignItems="Center" justifyContent="Center">
+                    <core:Icon src="sap-icon://globe" size="1.25rem" class="tpft-lang-icon"/>
+                    <ComboBox
+                        id="idLanguageBtn"
+                        selectedKey="{langageModel>/key}"
+                        width="7rem"
+                        change=".onTileFooterLanguageChange"
+                        class="tpft-lang-combo">
+                        <core:Item key="en" text="English"/>
+                        <core:Item key="kn" text="ಕನ್ನಡ"/>
+                        <core:Item key="hi" text="हिन्दी"/>
+                    </ComboBox>
+                </HBox>
+            </HBox>
+        </HBox>
+
+    </VBox>
+</core:FragmentDefinition>

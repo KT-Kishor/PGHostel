@@ -1384,6 +1384,7 @@ sap.ui.define([
     initUniversalTour: function (aSteps) {
       this._aTourSteps = (aSteps || []).slice();
       this._iTourIndex = 0;
+      this._oAutoOpenedFooterSection = null;
       this._captureTourScroll();
       this._oTourCurrentAnchor = null;
       this._fnTourReposition = this._onTourReposition.bind(this);
@@ -1430,6 +1431,11 @@ sap.ui.define([
         this.onNextTourStep();
         return;
       }
+
+      // On mobile/tablet the TilePage footer links sit inside collapsed
+      // accordion sections. Open the target section before measuring or
+      // highlighting the anchor, and track it so cleanup can restore the UI.
+      this._prepareTourFooterAccordion(oAnchor);
 
       // If the footer overflow menu we opened is no longer relevant, close it.
       var oOverflowToolbar = this._findOverflowToolbar(oAnchor);
@@ -1515,15 +1521,135 @@ sap.ui.define([
       }
     },
 
+    // ─── TOUR: TilePage footer mobile accordion handling ─────────────────────────
+    _isMobileFooterAccordion: function () {
+      return !window.matchMedia || window.matchMedia("(max-width: 1099px)").matches;
+    },
+
+    _findTourFooterAccordion: function (oControl) {
+      var oDom = oControl && oControl.getDomRef && oControl.getDomRef();
+      if (!oDom || !oDom.closest) { return null; }
+      var oSection = oDom.closest(".tpft-section");
+      if (!oSection || !oSection.querySelector(".tpft-list")) { return null; }
+      return oSection;
+    },
+
+    _prepareTourFooterAccordion: function (oControl) {
+      if (!this._isMobileFooterAccordion()) { return; }
+
+      var oSection = this._findTourFooterAccordion(oControl);
+
+      if (this._oAutoOpenedFooterSection &&
+          this._oAutoOpenedFooterSection !== oSection) {
+        this._restoreFooterAccordion();
+      }
+
+      if (!oSection || oSection.classList.contains("tpft-open")) { return; }
+
+      oSection.classList.add("tpft-open");
+      var oBtn = oSection.querySelector(".tpft-acc-btn");
+      if (oBtn) { oBtn.setAttribute("aria-expanded", "true"); }
+      this._oAutoOpenedFooterSection = oSection;
+    },
+
+    _restoreFooterAccordion: function () {
+      var oSection = this._oAutoOpenedFooterSection;
+      this._oAutoOpenedFooterSection = null;
+      if (!oSection || !oSection.classList.contains("tpft-open")) { return; }
+      oSection.classList.remove("tpft-open");
+      var oBtn = oSection.querySelector(".tpft-acc-btn");
+      if (oBtn) { oBtn.setAttribute("aria-expanded", "false"); }
+    },
+
     // ─── TOUR: is the anchor inside the page footer? ─────────────────────────────
-    // Footer controls sit outside the scroll container, so they must never go
-    // through the normal center-scroll path (that is what lifted the footer).
-    // Overflowed footer buttons live inside the toolbar's overflow popover, so
-    // treat them the same way (flagged when the tour opens the overflow menu).
+    // Footer controls sit outside the scroll container, or inside the shared
+    // tpft footer at the end of the TilePage content. They must never go
+    // through the normal center-scroll path; instead scroll to the page end
+    // before showing the step. Overflowed footer buttons live inside the
+    // toolbar's overflow popover, so treat them the same way.
     _isFooterAnchor: function (oAnchor) {
       if (oAnchor && oAnchor._bTourOverflow) { return true; }
       var oDom = oAnchor && oAnchor.getDomRef && oAnchor.getDomRef();
-      return !!(oDom && oDom.closest && oDom.closest(".sapMPageFooter"));
+      return !!(oDom && oDom.closest && (
+        oDom.closest(".sapMPageFooter") || oDom.closest(".tpft-footer")
+      ));
+    },
+
+    _getTourScrollContainer: function (oAnchor) {
+      var oDom = oAnchor && oAnchor.getDomRef && oAnchor.getDomRef();
+      var oScroll = oDom && oDom.closest && (
+        oDom.closest(".sapMPageScrollCont") ||
+        oDom.closest(".sapMPageEnableScrolling") ||
+        oDom.closest(".sapMScrollCont") ||
+        oDom.closest(".sapUiScrollDelegate")
+      );
+      if (oScroll) { return oScroll; }
+      return document.querySelector(".Tilehome > section.sapMPageEnableScrolling") ||
+        document.querySelector(".sapMPageScrollCont") ||
+        document.querySelector(".sapMPageEnableScrolling");
+    },
+
+    // Pin the scroll position to the very end of the page so the footer controls
+    // (and their popover) are fully visible before the step opens.
+    _scrollTourToEnd: function (oAnchor, fnCallback) {
+      var oScroll = this._getTourScrollContainer(oAnchor);
+      if (oScroll) {
+        var iMax = Math.max((oScroll.scrollHeight || 0) - (oScroll.clientHeight || 0), 0);
+        oScroll.scrollTop = iMax;
+        if (typeof oScroll.scrollTo === "function") {
+          oScroll.scrollTo({ top: iMax, behavior: "instant" });
+        }
+      } else {
+        var iDocH = Math.max(
+          document.documentElement.scrollHeight || 0,
+          document.body ? document.body.scrollHeight : 0
+        );
+        if (iDocH) { window.scrollTo(0, iDocH); }
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (fnCallback) { fnCallback(); }
+        });
+      });
+    },
+
+    // ─── MOBILE: align the target footer section to the screen bottom ─────────────
+    // Footer steps (Setup / Activities / Actions and their links) need the whole
+    // section resting on the bottom edge of the viewport, leaving room above for
+    // the popover. If the section is taller than the screen, align its top instead.
+    _scrollTourSectionToBottom: function (oAnchor, fnCallback) {
+      var oAnchorDom = oAnchor && oAnchor.getDomRef && oAnchor.getDomRef();
+      var oTarget = this._getTourHighlightDom(oAnchor, oAnchorDom);
+      if (oTarget && oTarget.closest &&
+          !(oTarget.classList && oTarget.classList.contains("tpft-section"))) {
+        var oSection = oTarget.closest(".tpft-section");
+        if (oSection) { oTarget = oSection; }
+      }
+      var oScroll = this._getTourScrollContainer(oAnchor);
+      if (!oScroll || !oTarget || !oTarget.getBoundingClientRect) {
+        this._scrollTourToEnd(oAnchor, fnCallback);
+        return;
+      }
+      var rC = oScroll.getBoundingClientRect();
+      var rT = oTarget.getBoundingClientRect();
+      var iMax = Math.max((oScroll.scrollHeight || 0) - (oScroll.clientHeight || 0), 0);
+      var iCurrent = oScroll.scrollTop || 0;
+      var iDelta;
+      if (rT.height >= rC.height - 24) {
+        iDelta = rT.top - rC.top - 12;
+      } else {
+        iDelta = rT.bottom - rC.bottom + 8;
+      }
+      var iTargetTop = Math.min(Math.max(iCurrent + iDelta, 0), iMax);
+      oScroll.scrollTop = iTargetTop;
+      if (typeof oScroll.scrollTo === "function") {
+        oScroll.scrollTo({ top: iTargetTop, behavior: "instant" });
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (fnCallback) { fnCallback(); }
+        });
+      });
     },
 
     // ─── TOUR: find the OverflowToolbar that hosts a control (if any) ───────────
@@ -1696,15 +1822,18 @@ sap.ui.define([
 
     _openLastMobileStep: function (oPopover, oAnchor) {
       var that = this;
+      var fnOpen = function () {
+        that._scrollTourSectionToBottom(oAnchor, function () {
+          that._forceOpenLastPopover(oPopover, oAnchor);
+        });
+      };
 
       // Close popover first if open
       if (oPopover.isOpen()) {
-        oPopover.attachEventOnce("afterClose", function () {
-          that._forceOpenLastPopover(oPopover, oAnchor);
-        });
+        oPopover.attachEventOnce("afterClose", fnOpen);
         oPopover.close();
       } else {
-        that._forceOpenLastPopover(oPopover, oAnchor);
+        fnOpen();
       }
     },
 
@@ -1762,16 +1891,17 @@ sap.ui.define([
     _openDesktopStep: function (oPopover, oAnchor) {
       var that = this;
 
-      // LAST STEP (footer button): keep the footer where it is. The default
-      // desktop flow would (a) pick Left placement because the button sits on
-      // the far right — making the arrow point in from the popover's right edge
-      // — and (b) center-scroll via scrollIntoView, which lifts the footer
-      // upward. Instead place the popover on Top without any scrolling, exactly
-      // like the mobile last-step path.
+      // FOOTER / LAST STEP: place the popover on Top after scrolling the page
+      // to its end, so the footer control is fully visible and the popover
+      // does not get trapped above the viewport. The normal desktop flow
+      // would center-scroll via scrollIntoView, which can lift the footer
+      // upward or leave it off-screen for the last Language step.
       var bIsLast = (this._iTourIndex === this._aTourSteps.length - 1);
       if (bIsLast || this._isFooterAnchor(oAnchor)) {
         oPopover.setContentWidth("360px");
-        this._forceOpenLastPopover(oPopover, oAnchor);
+        this._scrollTourToEnd(oAnchor, function () {
+          that._forceOpenLastPopover(oPopover, oAnchor);
+        });
         return;
       }
 
@@ -1908,17 +2038,47 @@ sap.ui.define([
       });
       this._oTourCurrentAnchor = oControl || null;
       var oDomRef = oControl && oControl.getDomRef && oControl.getDomRef();
-      if (oDomRef) {
-        oDomRef.classList.add("sapUiTourHighlight");
+      var oHighlightDom = this._getTourHighlightDom(oControl, oDomRef);
+      if (oHighlightDom) {
+        oHighlightDom.classList.add("sapUiTourHighlight");
       }
+      this._oTourHighlightDom = oHighlightDom || null;
       this._positionTourSpotlight();
+    },
+
+    // Resolve the spotlight target for the current step. A step may declare a
+    // CSS highlightSelector (for example ".tpft-section") to cover a larger
+    // ancestor container instead of only the anchor control.
+    _getTourHighlightDom: function (oControl, oDomRef) {
+      if (!oDomRef || !oDomRef.closest) { return oDomRef; }
+      var oStep = this._aTourSteps && this._aTourSteps[this._iTourIndex];
+      var sSelector = oStep && oStep.highlightSelector;
+      if (sSelector) {
+        var oTarget = oDomRef.closest(sSelector);
+        if (oTarget) { return oTarget; }
+      }
+      // Fallback: heading anchors are the rendered `.tpft-acc-btn` node itself
+      // (the sap.ui.core.HTML control puts its id on the button). Always
+      // highlight the surrounding footer section so its link list is included.
+      var bHeadingButton = (oDomRef.classList && oDomRef.classList.contains("tpft-acc-btn")) ||
+        (oDomRef.closest && !!oDomRef.closest(".tpft-acc-btn")) ||
+        (oDomRef.querySelector && !!oDomRef.querySelector(".tpft-acc-btn"));
+      if (bHeadingButton) {
+        var oHeadingSection = oDomRef.closest(".tpft-section");
+        if (oHeadingSection) { return oHeadingSection; }
+      }
+      return oDomRef;
     },
 
     // Size/position the spotlight rect to the active control's bounding box
     _positionTourSpotlight: function () {
       var oSpot = this._getTourSpotlight();
       var oControl = this._oTourCurrentAnchor;
-      var oDomRef = oControl && oControl.getDomRef && oControl.getDomRef();
+      if (!oControl) {
+        oSpot.style.display = "none";
+        return;
+      }
+      var oDomRef = this._oTourHighlightDom || (oControl.getDomRef && oControl.getDomRef());
       if (!oDomRef) {
         oSpot.style.display = "none";
         return;
@@ -1961,6 +2121,8 @@ sap.ui.define([
     // ─── TOUR: Cleanup ────────────────────────────────────────────────────────────
     _cleanupTour: function () {
       document.body.classList.remove("sapUiTourOverlayActive");
+      this._restoreFooterAccordion();
+      this._oTourHighlightDom = null;
       document.querySelectorAll(".sapUiTourHighlight").forEach(function (el) {
         el.classList.remove("sapUiTourHighlight");
       });

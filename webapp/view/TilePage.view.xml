@@ -2,6 +2,7 @@
 	xmlns:mvc="sap.ui.core.mvc"
     displayBlock="true"
 	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
 	xmlns:layout="sap.ui.layout">
 	<Page
         id="idPageTile"
@@ -418,109 +419,9 @@
 					</GenericTile>
 				</FlexBox>
 			</VBox>
-			<Button
-            id="TP_StepsGuideBtn"
-            visible="{tilePageView>/isStepsGuideVisible}"
-            text="{i18n>stepsGuide}"
-            icon="sap-icon://learning-assistant"
-            press="onStartGuide"
-            class="guideButtonLarge myunifiedBtn"
-        />
+        <core:Fragment
+            fragmentName="sap.ui.com.project1.fragment.TilePageFooter"
+            type="XML"/>
 		</content>
-        <footer>
-    <OverflowToolbar>
-    <FlexBox class="profile-footer-scroll-text" alignItems="Center">
-  <items>
-    <FlexBox class="profile-footer-marquee" alignItems="Center"> 
-
-        <Image
-            src="../image/TransparentKTlogo.png"
-            width="30px"
-            height="30px"
-        />
-
-        <Link
-            text="{i18n>devlopby}"
-            href="https://kalpavrikshatechnologies.com/"
-            target="_blank"
-            class="customLinkWhiteBg"
-        />
-
-            </FlexBox>
-        </items>
-        </FlexBox>
-        <ToolbarSpacer />
-	        	<Button
-                id="idMyBookingBtn"
-                text="{i18n>tour_title_mybookings}"
-                press="onMyBookingsPress"
-                class="myUnifiedBtn"
-            >
-                <layoutData>
-                    <OverflowToolbarLayoutData
-                        priority="{= ${device>/system/phone} ? 'AlwaysOverflow' : 'High' }"
-                    />
-                </layoutData>
-            </Button>
-         <Button
-            id="idLanguageBtn"
-            text="{i18n>Language}"
-            press=".onLanguagePress"
-            class="myUnifiedBtn"
-        >
-            <layoutData>
-                <OverflowToolbarLayoutData
-                    priority="{= ${device>/system/phone} ? 'AlwaysOverflow' : 'High' }"
-                    closeOverflowOnInteraction="{= !${device>/system/phone} }"
-                />
-            </layoutData>
-        </Button>
-        <Button
-                id="AdminusermanualLink"
-                text="{i18n>userManualTitle}"
-                class="myUnifiedBtn"
-                press="onAdminUsermanualPress"
-            >
-                <layoutData>
-                    <OverflowToolbarLayoutData
-                        priority="{= ${device>/system/phone} ? 'AlwaysOverflow' : 'High' }"
-                    />
-                </layoutData>
-            </Button>
-
-        <Button
-                id="idRaiseBugFooterBtn"
-                text="{i18n>raisebug}"
-                tooltip="{i18n>raisebug}"
-            visible="true"
-            class="myUnifiedBtn "
-            press="onPressbugs"
-        >
-            <layoutData>
-                <OverflowToolbarLayoutData
-                    priority="{= ${device>/system/phone} ? 'AlwaysOverflow' : 'High' }"
-                />
-            </layoutData>
-        </Button>
-
-        <Button
-                id="idResetPasswordFooterBtn"
-                text="{i18n>resetPasswords}"
-                tooltip="{i18n>resetPasswordsTitle}"
-                visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"
-                class="myUnifiedBtn sapUiSmallMarginEnd"
-                press="onResetPasswordPress"
-        >
-            <layoutData>
-                <OverflowToolbarLayoutData
-                    priority="{= ${device>/system/phone} ? 'AlwaysOverflow' : 'High' }"
-                />
-            </layoutData>
-        </Button>
-
-         <!-- visible="{OBTNModel>/Submit}" -->
-
-    </OverflowToolbar>
-</footer>
 	</Page>
 </mvc:View>

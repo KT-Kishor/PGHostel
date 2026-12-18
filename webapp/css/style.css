@@ -3950,24 +3950,6 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
 /* .sapMBtnIcon{
   color: white !important;
 } */
-.guideButtonLarge {
-  position: fixed;
-  bottom: 60px;
-  right: 32px;
-  z-index: 1000;
-  height: 56px;
-  padding: 0 20px;
-  font-size: 16px;
-  font-weight: 600;
-  border-radius: 28px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-}
-
-.guideButtonLarge:hover {
-  /* transform: translateY(-2px) scale(0.9); */
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-}
-
 .highlightTile {
   box-shadow: 0 0 0 4px rgba(33, 150, 243, 0.6);
   border-radius: 12px;
@@ -4009,8 +3991,7 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   z-index: 1;
 }
 
-.myUnifiedBtn .sapMBtnInner,
-.guideButtonLarge .sapMBtnInner {
+.myUnifiedBtn .sapMBtnInner {
   background: linear-gradient(135deg, #00b7c7, #008b96) !important;
   color: white !important;
 
@@ -4040,31 +4021,23 @@ background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
     margin-top: 0px !important;
 }
 
-.myUnifiedBtn:hover .sapMBtnInner,
-.guideButtonLarge:hover .sapMBtnInner {
+.myUnifiedBtn:hover .sapMBtnInner {
   background: linear-gradient(135deg, #28c2d0, #14aab7) !important;
   color: white !important;
 }
 
 /* Remove SAPUI5 outer button background */
-.myUnifiedBtn.sapMBtn,
-.guideButtonLarge.sapMBtn {
+.myUnifiedBtn.sapMBtn {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 0 !important;
 }
 
-.myUnifiedBtn.sapMBtnActive .sapMBtnInner,
-.guideButtonLarge.sapMBtnActive .sapMBtnInner {
+.myUnifiedBtn.sapMBtnActive .sapMBtnInner {
   background: linear-gradient(135deg, #1fb7c5, #0f99a6) !important;
   color: white !important;
   transform: scale(1.1);
-}
-
-.guideButtonLarge .sapUiIcon {
-  color: #ffffff !important;
-  fill: #ffffff !important;
 }
 
 .myUnifiedBtn .sapMBtnIcon {
@@ -16720,4 +16693,1063 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 .sapSuiteUiCommonsChartContainer .sapMBtn.sapMBtnDisabled .sapMBtnInner {
     opacity: 0.5 !important;
     cursor: not-allowed !important;
+}
+
+/* ==========================================================================
+   TilePage Footer (isolated, tpft- prefixed classes)
+   Mobile / tablet (<=1099px): centered stack + accordion headings
+   Desktop (>=1100px): 5 column grid (Left brand | Quick | Activities | Actions | Right brand)
+   Wide (>=1500px): roomier spacing
+   ========================================================================== */
+
+.tpft-footer {
+    --tpft-accent: #ff8c18;
+    
+    --tpft-teal-light: #00b7c7;
+    --tpft-teal-deep: #007984;
+    --tpft-line: rgba(255, 255, 255, .25);
+    width: 100vw !important;
+    margin-left: calc(-50vw + 50%) !important;
+    margin-right: calc(-50vw + 50%) !important;
+    position: relative;
+    box-sizing: border-box;
+    padding: 32px 20px 0;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #00a7b5, #0092a0 60%, #00798a);
+    overflow: hidden;
+}
+
+.tpft-footer .sapMText,
+.tpft-footer .sapMLnk,
+.tpft-footer .sapMTitle {
+    color: #ffffff;
+    font-family: inherit;
+}
+
+/* ===================== MOBILE / TABLET (default) ===================== */
+
+.tpft-footer .tpft-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.tpft-footer .tpft-section {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tpft-footer .tpft-brand {
+    align-items: center;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.tpft-footer .tpft-logo {
+    display: block;
+    width: 150px;
+    max-width: 70%;
+    height: auto;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 6px;
+    box-sizing: border-box;
+}
+
+.tpft-footer .tpft-logo-sv {
+    width: 176px;
+}
+
+.tpft-footer .tpft-tag-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+}
+
+.tpft-footer .tpft-tagline {
+    color: #ffffff !important;
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: center;
+    margin-top: 8px;
+}
+
+.tpft-footer .tpft-address {
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: .92;
+    max-width: 320px;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.tpft-footer .tpft-site-link.sapMLnk {
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin-top: 6px;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.tpft-footer .tpft-site-link.sapMLnk:hover,
+.tpft-footer .tpft-site-link.sapMLnk:focus {
+    color: var(--tpft-accent) !important;
+    text-decoration: none;
+}
+
+/* accordion buttons */
+
+.tpft-footer .tpft-acc-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 10px;
+    background: #0092a0;
+    box-shadow: inset 0 0 14px rgba(0, 183, 199, .14);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tpft-footer .tpft-acc-btn:focus-visible {
+    outline: 2px solid var(--tpft-teal-light);
+    outline-offset: 2px;
+}
+
+.tpft-footer .tpft-acc-icon {
+    flex: 0 0 24px;
+    color: #ffffff;
+    font-size: 20px;
+    text-align: center;
+}
+
+.tpft-footer .tpft-acc-btn span {
+    flex: 1;
+}
+
+.tpft-footer .tpft-chev {
+    display: inline-block;
+    flex: 0 0 auto;
+    font-size: 13px;
+    transform-origin: center;
+    transition: transform .25s ease;
+}
+
+.tpft-footer .tpft-section.tpft-open .tpft-chev {
+    transform: rotate(180deg);
+}
+
+/* link lists hidden until section opened on mobile */
+
+.tpft-footer .tpft-list {
+    display: none;
+    padding: 6px 4px 6px 12px;
+}
+
+.tpft-footer .tpft-section.tpft-open .tpft-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.tpft-footer .tpft-list .sapMLnk {
+    position: relative;
+    display: block;
+    padding: 10px 0 10px 22px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25;
+    cursor: pointer;
+    touch-action: pan-y;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.tpft-footer .tpft-list .sapMLnk .sapMLnkText {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.tpft-footer .tpft-list .sapMLnk::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -4px;
+    border-right: 2px solid rgba(255, 255, 255, .85);
+    border-top: 2px solid rgba(255, 255, 255, .85);
+    transform: rotate(45deg);
+}
+
+.tpft-footer .tpft-list .sapMLnk:hover,
+.tpft-footer .tpft-list .sapMLnk:focus {
+    color: var(--tpft-accent) !important;
+    text-decoration: none !important;
+}
+
+.tpft-footer .tpft-list .sapMLnk:hover::before,
+.tpft-footer .tpft-list .sapMLnk:focus::before {
+    border-right-color: var(--tpft-accent);
+    border-top-color: var(--tpft-accent);
+}
+
+/* social icons row */
+
+.tpft-footer .tpft-social-row {
+    margin-top: 18px;
+}
+
+.tpft-footer .tpft-social {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tpft-footer .tpft-social a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .16);
+    box-shadow: inset 0 0 14px rgba(0, 183, 199, .14);
+    color: #ffffff;
+    font-size: 16px;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.tpft-footer .tpft-social a:hover {
+    background: rgba(255, 255, 255, .3);
+    transform: scale(1.06);
+}
+
+.tpft-footer .tpft-social a:focus-visible {
+    outline: 2px solid var(--tpft-teal-light);
+    outline-offset: 3px;
+}
+
+/* bottom bar */
+
+.tpft-footer .tpft-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    padding: 14px 0;
+    border-top: 1px solid var(--tpft-line);
+    box-sizing: border-box;
+    gap: 14px;
+}
+
+.tpft-footer .tpft-bottom .tpft-copy {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #ffffff !important;
+    opacity: .9;
+}
+
+.tpft-footer .tpft-bottom-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+.tpft-footer .tpft-manual-link.sapMLnk {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: #ffffff;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.tpft-footer .tpft-manual-link.sapMLnk:hover,
+.tpft-footer .tpft-manual-link.sapMLnk:focus {
+    color: var(--tpft-accent) !important;
+    text-decoration: none;
+}
+
+.tpft-footer .tpft-lang {
+    gap: 8px;
+}
+
+.tpft-footer .tpft-lang-icon {
+    color: #ffffff !important;
+}
+
+.tpft-footer .tpft-lang-combo .sapMSlt,
+.tpft-footer .tpft-lang-combo.sapMSlt {
+    background: #ffffff !important;
+    border-radius: 9px;
+}
+
+.tpft-footer .tpft-lang-combo .sapMSltLabel,
+.tpft-footer .tpft-lang-combo .sapMSltArrow {
+    color: #003b46 !important;
+}
+
+/* ===================== DESKTOP ===================== */
+
+@media (min-width: 1100px) {
+
+    .tpft-footer {
+        padding: 36px 40px 0;
+    }
+
+    .tpft-footer .tpft-main {
+        display: grid;
+        grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 250px;
+        gap: 0;
+        max-width: none;
+        margin: 0;
+    }
+
+    .tpft-footer .tpft-section {
+        padding: 0 40px;
+        min-width: 0;
+    }
+
+    .tpft-footer .tpft-section:first-child {
+        padding-left: 0;
+    }
+
+    .tpft-footer .tpft-section:last-child {
+        padding-right: 0;
+    }
+
+    .tpft-footer .tpft-section:not(.tpft-brand-left) {
+        border-left: 1px solid var(--tpft-line);
+    }
+
+    .tpft-footer .tpft-brand {
+        align-items: center;
+        text-align: center;
+        margin-bottom: 0;
+    }
+
+    .tpft-footer .tpft-logo {
+        width: 150px;
+        max-width: 100%;
+        margin: 0 auto 5px;
+    }
+
+    .tpft-footer .tpft-logo-sv {
+        width: 180px;
+    }
+
+    .tpft-footer .tpft-tagline {
+        font-size: 0.875rem;
+        font-weight: 400;
+        margin-top: 8px !important;
+        text-align: center;
+    }
+
+    /* headings: static, icon on top, non-clickable */
+
+    .tpft-footer .tpft-acc-btn {
+        display: block;
+        width: auto;
+        height: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .tpft-footer .tpft-acc-icon {
+        display: block;
+        margin-bottom: 10px;
+        text-align: left;
+        font-size: 26px;
+    }
+
+    .tpft-footer .tpft-acc-btn span {
+        display: block;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .tpft-footer .tpft-chev {
+        display: none;
+    }
+
+    /* lists always visible */
+
+    .tpft-footer .tpft-list {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        margin-top: 4px;
+    }
+
+    .tpft-footer .tpft-list .sapMLnk {
+        padding: 7px 0 7px 20px;
+        font-size: 0.875rem;
+    }
+
+    .tpft-footer .tpft-list .sapMLnk::before {
+        left: 2px;
+    }
+
+    .tpft-footer .tpft-social-row {
+        margin-top: 26px;
+    }
+
+    .tpft-footer .tpft-bottom {
+        margin-top: 24px;
+    }
+}
+
+/* ===================== WIDE SCREENS ===================== */
+
+@media (min-width: 1500px) {
+
+    .tpft-footer {
+        padding: 36px 72px 0;
+    }
+
+    .tpft-footer .tpft-main {
+        grid-template-columns: 290px repeat(3, minmax(0, 1fr)) 300px;
+    }
+
+    .tpft-footer .tpft-section {
+        padding: 0 32px;
+    }
+
+    .tpft-footer .tpft-section:first-child {
+        padding-left: 0;
+    }
+
+    .tpft-footer .tpft-section:last-child {
+        padding-right: 0;
+    }
+
+    .tpft-footer .tpft-logo {
+        width: 170px;
+    }
+
+    .tpft-footer .tpft-logo-sv {
+        width: 210px;
+    }
+}
+
+/* ===================== MOBILE / TABLET OVERRIDES ===================== */
+
+@media (max-width: 1099px) {
+
+    .tpft-footer {
+        padding: 32px 14px 0;
+        background: linear-gradient(135deg, #00a7b5, #0092a0 60%, #00798a);
+    }
+
+    .tpft-footer .tpft-main {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .tpft-footer .tpft-section {
+        width: 100%;
+    }
+
+    .tpft-footer .tpft-acc-btn {
+        width: 100%;
+    }
+
+    /* On mobile/tablet show controls first and copyright last (bottom of footer) */
+    .tpft-footer .tpft-bottom {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .tpft-footer .tpft-bottom .tpft-copy {
+        order: 2;
+        display: block;
+        visibility: visible;
+        width: 100%;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.5;
+        color: #ffffff !important;
+    }
+
+    .tpft-footer .tpft-bottom-right {
+        order: 1;
+        flex-wrap: wrap;
+    }
+
+    .tpft-footer .tpft-section .tpft-list {
+        display: none;
+    }
+
+    .tpft-footer .tpft-section.tpft-open .tpft-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tpft-footer .tpft-acc-btn .tpft-chev {
+        display: inline-block;
+        transition: transform .3s ease;
+        transform: rotate(0deg);
+    }
+
+    .tpft-footer .tpft-section.tpft-open .tpft-chev {
+        transform: rotate(180deg);
+    }
+
+    .tpft-footer .tpft-logo {
+        width: 230px;
+        max-width: 92%;
+    }
+
+    .tpft-footer .tpft-logo-sv {
+        width: 250px;
+        max-width: 92%;
+    }
+}
+
+/* ===================== SMALL MOBILE BOTTOM BAR ===================== */
+
+@media screen and (max-width: 600px) {
+
+    .tpft-footer .tpft-bottom {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 14px 0;
+        gap: 12px;
+    }
+
+    .tpft-footer .tpft-bottom .tpft-copy {
+        width: 100%;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.5;
+    }
+
+    .tpft-footer .tpft-bottom-right {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+
+/* Hide the legacy TilePage footer toolbar when present */
+.Tilehome .sapMPageFooter { display: none !important; }
+
+/* TilePage: when the legacy footer toolbar is hidden, reclaim the space
+   UI5 reserves for it (otherwise the scroll viewport shrinks). */
+.Tilehome.sapMPageWithFooter > section.sapMPageEnableScrolling,
+.Tilehome.sapMPageWithFooter > section {
+    bottom: 0 !important;
+}
+
+.Tilehome > section.sapMPageEnableScrolling {
+    bottom: 0 !important;
+    top: 45px;
+    height: auto !important;
+}
+
+/* Instagram icon now sits inside the right StayVriksha brand block */
+.tpft-footer .tpft-brand-right .tpft-social {
+    margin-top: 12px;
+}
+
+/* Step Guide is now a regular footer link (same class as User Manual) */
+
+/* Brand logos are clickable links to their respective websites */
+.tpft-footer .tpft-logo-link {
+    cursor: pointer;
+    transition: transform .2s ease;
+}
+
+.tpft-footer .tpft-logo-link:hover {
+    transform: scale(1.03);
+}
+
+/* Allow the "Developed by ..." link to wrap inside the left brand column */
+.tpft-footer .tpft-site-link.sapMLnk {
+    white-space: normal !important;
+    text-align: center;
+    max-width: 100%;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.tpft-footer .tpft-site-link.sapMLnk .sapMLnkText {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+}
+
+/* Match the "Developed by ..." link typography to the right tagline */
+.tpft-footer .tpft-site-link.tpft-tagline.sapMLnk {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.35;
+    margin-top: 8px;
+    color: #ffffff;
+    text-align: center;
+}
+
+@media (min-width: 1100px) {
+    .tpft-footer .tpft-site-link.tpft-tagline.sapMLnk {
+        font-size: 0.875rem;
+        font-weight: 400;
+        margin-top: 8px !important;
+    }
+}
+
+/* Match Steps Guide and User Manual link typography to the tagline */
+.tpft-footer .tpft-manual-link.tpft-tagline.sapMLnk {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #ffffff;
+    margin-top: 0;
+    text-align: center;
+}
+
+@media (min-width: 1100px) {
+    .tpft-footer .tpft-manual-link.tpft-tagline.sapMLnk {
+        font-size: 0.875rem;
+        font-weight: 400;
+        margin-top: 0 !important;
+    }
+}
+
+/* Remove SAPUI5 default blue active/focus background on footer manual links */
+.tpft-footer .tpft-manual-link.sapMLnk,
+.tpft-footer .tpft-manual-link.sapMLnk:hover,
+.tpft-footer .tpft-manual-link.sapMLnk:active,
+.tpft-footer .tpft-manual-link.sapMLnk:focus,
+.tpft-footer .tpft-manual-link.sapMLnk:focus-within,
+.tpft-footer .tpft-manual-link.sapMLnk:visited {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.tpft-footer .tpft-manual-link.sapMLnk .sapMLnkText,
+.tpft-footer .tpft-manual-link.sapMLnk::after {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    outline: none !important;
+}
+.tpft-footer .tpft-manual-link.sapMLnk.sapMLnkActive,
+.tpft-footer .tpft-manual-link.sapMLnk.sapMLnkActive .sapMLnkText {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: var(--tpft-accent) !important;
+}
+
+/* Social icons inside the left KVriksha brand block sit below the tagline/link */
+.tpft-footer .tpft-brand-left .tpft-social {
+    margin-top: 16px;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.tpft-footer .tpft-brand-left .tpft-social a {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 16px;
+}
+
+.tpft-footer .tpft-social a i {
+    line-height: 1;
+}
+
+/* Steps Guide and User Manual links now sit under the right brand/social block */
+.tpft-footer .tpft-right-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.tpft-footer .tpft-right-links .tpft-manual-link.tpft-tagline.sapMLnk {
+    margin-top: 0 !important;
+}
+
+/* Add spacing and a leading chevron to Steps Guide / User Manual links */
+.tpft-footer .tpft-right-links {
+    margin-top: 18px;
+    gap: 10px;
+}
+
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk {
+    position: relative;
+    padding-left: 20px;
+}
+
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -4px;
+    border-right: 2px solid rgba(255, 255, 255, .85);
+    border-top: 2px solid rgba(255, 255, 255, .85);
+    transform: rotate(45deg);
+}
+
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:hover::before,
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:focus::before {
+    border-right-color: var(--tpft-accent);
+    border-top-color: var(--tpft-accent);
+}
+
+/* Keep Steps Guide and User Manual side by side */
+.tpft-footer .tpft-right-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+}
+
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-right-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        width: 100%;
+    }
+}
+
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-right-links {
+        gap: 28px;
+    }
+}
+
+/* Center the copyright line on mobile / tablet */
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-bottom {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+
+    .tpft-footer .tpft-bottom .tpft-copy,
+    .tpft-footer .tpft-bottom .tpft-copy.sapMText {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        text-align: center !important;
+        justify-content: center !important;
+        white-space: normal !important;
+        line-height: 1.5 !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .tpft-footer .tpft-bottom .tpft-copy .sapMText {
+        text-align: center !important;
+        width: 100% !important;
+    }
+}
+
+/* Divider line between Steps Guide and User Manual */
+.tpft-footer .tpft-right-links {
+    gap: 46px;
+}
+
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:first-child::after {
+    content: "";
+    position: absolute;
+    right: -23px;
+    top: 50%;
+    width: 1px;
+    height: 16px;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, .45);
+}
+
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-right-links {
+        gap: 46px;
+    }
+}
+
+/* Divider line between Steps Guide and User Manual (override SAPUI5 ::after reset) */
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:first-child::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    right: -23px !important;
+    top: 50% !important;
+    width: 1px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: rgba(255, 255, 255, .55) !important;
+    box-shadow: none !important;
+    transform: translateY(-50%) !important;
+}
+
+/* Desktop: keep Steps Guide and User Manual side by side on one row */
+@media (min-width: 1100px) {
+    .tpft-footer .tpft-main {
+        grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 300px;
+    }
+
+    .tpft-footer .tpft-section:last-child {
+        padding-left: 24px;
+    }
+
+    .tpft-footer .tpft-right-links {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: 28px;
+    }
+
+    .tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk {
+        padding-left: 16px;
+        font-size: 0.875rem;
+    }
+
+    .tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:first-child::after {
+        right: -14px !important;
+    }
+}
+
+/* Steps Guide / User Manual: wide gap that shrinks on narrow screens */
+.tpft-footer .tpft-right-links {
+    --tpft-links-gap: clamp(30px, 7vw, 70px);
+    gap: var(--tpft-links-gap);
+}
+
+.tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:first-child::after {
+    right: calc(var(--tpft-links-gap) / -2) !important;
+    transform: translate(50%, -50%) !important;
+}
+
+@media (min-width: 1100px) {
+    .tpft-footer .tpft-right-links {
+        --tpft-links-gap: clamp(30px, 4vw, 70px);
+        gap: var(--tpft-links-gap);
+        flex-wrap: nowrap;
+    }
+
+    .tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:first-child::after {
+        right: calc(var(--tpft-links-gap) / -2) !important;
+        transform: translate(50%, -50%) !important;
+    }
+}
+
+/* Mobile/tablet: wider responsive gap (up to 70px, shrinks with viewport) */
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-right-links {
+        --tpft-links-gap: clamp(36px, 16vw, 70px);
+        gap: var(--tpft-links-gap);
+    }
+
+    .tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:first-child::after {
+        right: calc(var(--tpft-links-gap) / -2) !important;
+        transform: translate(50%, -50%) !important;
+    }
+}
+
+/* ===== TilePage footer: stick to bottom when content is shorter than viewport ===== */
+.Tilehome > section.sapMPageEnableScrolling {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.Tilehome > section.sapMPageEnableScrolling > * {
+    flex-shrink: 0;
+}
+
+.Tilehome > section.sapMPageEnableScrolling > .tpft-footer {
+    margin-top: auto !important;
+}
+
+/* ===== TilePage footer: redistribute desktop columns when Activities is hidden ===== */
+@media (min-width: 1100px) {
+    .tpft-footer .tpft-main {
+        grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 300px;
+    }
+
+    .tpft-footer .tpft-main:not(:has(.tpft-activities)) {
+        grid-template-columns: 240px repeat(2, minmax(0, 1fr)) 300px;
+    }
+}
+
+@media (min-width: 1500px) {
+    .tpft-footer .tpft-main {
+        grid-template-columns: 290px repeat(3, minmax(0, 1fr)) 300px;
+    }
+
+    .tpft-footer .tpft-main:not(:has(.tpft-activities)) {
+        grid-template-columns: 290px repeat(2, minmax(0, 1fr)) 300px;
+    }
+}
+
+/* Mobile/tablet bottom bar: copyright left, language selector right on ONE line */
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-bottom {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px !important;
+        text-align: left !important;
+    }
+
+    .tpft-footer .tpft-bottom .tpft-copy,
+    .tpft-footer .tpft-bottom .tpft-copy.sapMText {
+        order: 1 !important;
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto !important;
+        max-width: none !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        white-space: normal !important;
+        line-height: 1.4 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .tpft-footer .tpft-bottom .tpft-copy .sapMText {
+        text-align: left !important;
+        width: auto !important;
+    }
+
+    .tpft-footer .tpft-bottom-right {
+        order: 2 !important;
+        flex: 0 0 auto;
+        flex-direction: row !important;
+        justify-content: flex-end !important;
+        margin-left: auto !important;
+        gap: 0 !important;
+    }
+
+    .tpft-footer .tpft-bottom-right .tpft-lang {
+        margin-left: auto;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .tpft-footer .tpft-bottom {
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+
+    .tpft-footer .tpft-bottom-right {
+        flex-direction: row !important;
+    }
+
+    .tpft-footer .tpft-lang-combo {
+        width: 6rem !important;
+    }
+
+    .tpft-footer .tpft-lang-icon {
+        font-size: 1rem !important;
+        margin-right: 4px;
+    }
+}
+
+/* Mobile/tablet: shrink copyright text by 20% (13px -> 10.4px) */
+@media (max-width: 1099px) {
+    .tpft-footer .tpft-bottom .tpft-copy,
+    .tpft-footer .tpft-bottom .tpft-copy.sapMText,
+    .tpft-footer .tpft-bottom .tpft-copy .sapMText {
+        font-size: 9.4px !important;
+    }
+}
+
+/* TilePage footer language popover: match the language dropdown width */
+.sapMPopover.tpftLangPopover:not(.sapMComboBoxBasePicker) {
+    --tpft-lang-popover-w: 7rem;
+    max-width: var(--tpft-lang-popover-w) !important;
+    box-sizing: border-box;
+}
+
+.sapMPopover.tpftLangPopover:not(.sapMComboBoxBasePicker) .sapMPopoverWrapper {
+    width: var(--tpft-lang-popover-w) !important;
+    box-sizing: border-box;
+}
+
+.sapMPopover.tpftLangPopover:not(.sapMComboBoxBasePicker) .sapMPopoverCont {
+    width: var(--tpft-lang-popover-w) !important;
+    min-width: var(--tpft-lang-popover-w) !important;
+    max-width: var(--tpft-lang-popover-w) !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+}
+
+.sapMPopover.tpftLangPopover .sapMPopoverScroll {
+    width: 100% !important;
+    box-sizing: border-box;
+}
+
+.sapMPopover.tpftLangPopover .sapMList {
+    width: 100% !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+}
+
+.sapMPopover.tpftLangPopover .sapMLIB {
+    width: 100% !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    box-sizing: border-box;
+}
+
+.sapMPopover.tpftLangPopover .sapMSLITitleOnly {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+@media screen and (max-width: 600px) {
+    .sapMPopover.tpftLangPopover:not(.sapMComboBoxBasePicker) {
+        --tpft-lang-popover-w: 6rem;
+    }
 }
