@@ -2260,14 +2260,14 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 (fNewPrice - (Number(oUpgrade.UnusedValue) || 0)) * 100
             ) / 100
         );
-        if(fAmountPayable <= 0){
-            var finalamount = finalamount
+        if (fAmountPayable <= 0) {
+            var finalamount = Number(oUpgrade.UnusedValue)
 
-        }else{
-          var finalamount=fNewPrice
+        } else {
+            var finalamount = fNewPrice
         }
 
-        fAmountPayable = Number(fAmountPayable).toFixed(2);
+        fAmountPayable = oUpgrade.OldAmount === fNewPrice ? 0 : Number(fAmountPayable).toFixed(2);
         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
 
         var fnFormatDate = function (oDate) {
