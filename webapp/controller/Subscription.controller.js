@@ -310,7 +310,7 @@ _getPackages: async function () {
 
         var bHasPaidSubscription = aMySubs.some(function (oSub) {
             return (
-                Number(oSub.Amount) > 0 &&
+                Number(oSub.FinalAmount) > 0 &&
                 String(oSub.SubscriptionStatus || "").toLowerCase() === "active"
             );
         });
@@ -326,6 +326,7 @@ _getPackages: async function () {
         aMySubs.forEach(function (oSub) {
 
             var sPackageID = oSub.PackageID;
+            
 
             // Keep latest subscription record for each package
             if (!oMySubMap[sPackageID]) {
@@ -2260,7 +2261,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             ) / 100
         );
         if(fAmountPayable <= 0){
-        var finalamount=Number(oUpgrade.UnusedValue)
+            var finalamount = finalamount
 
         }else{
           var finalamount=fNewPrice
