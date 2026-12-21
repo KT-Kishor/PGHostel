@@ -33,6 +33,37 @@ sap.ui.define([
         const [day, month, year] = parts.map(Number);
         return new Date(year, month - 1, day); // JS months are 0-based
     }
+
+    function formatSupportDate(sDate) {
+        if (!sDate || String(sDate).startsWith("1899-11-30")) {
+            return "";
+        }
+        var oDateFormat = DateFormat.getDateInstance({
+            pattern: "dd/MM/yyyy"
+        });
+        return oDateFormat.format(new Date(sDate));
+    }
+
+    function joinSupportParts(aParts) {
+        return aParts.map(function (vValue) {
+            return String(vValue || "").trim();
+        }).filter(Boolean).join(" / ");
+    }
+
+    function joinSupportValues(aParts) {
+        return aParts.map(function (vValue) {
+            return String(vValue || "").trim();
+        }).filter(Boolean).join(" ");
+    }
+
+    function formatAssignedDisplay(sName, sEmail) {
+        sName = String(sName || "").trim();
+        sEmail = String(sEmail || "").trim();
+        if (!sName && !sEmail) return "";
+        if (!sName) return sEmail;
+        if (!sEmail || sEmail === sName) return sName;
+        return sName + " (" + sEmail + ")";
+    }
     return {
         formatDate: function (sDate) {
             if (sDate) {
@@ -702,12 +733,22 @@ formatDateTime: function (sDate) {
         // Merges the assigned employee's name and email into a single display
         // value: "UserName (EmailID)". Falls back to whichever part exists.
         formatAssignedNameAndEmail: function (sAssignedName, sAssignedTo) {
-            var sName = (sAssignedName || "").trim();
-            var sEmail = (sAssignedTo || "").trim();
-            if (!sName && !sEmail) return "";
-            if (!sName) return sEmail;
-            if (!sEmail || sEmail === sName) return sName;
-            return sName + " (" + sEmail + ")";
+            return formatAssignedDisplay(sAssignedName, sAssignedTo);
+        },
+
+        formatSupportRaisedBy: function (sRaisedBy, sEmail, sCreatedDate) {
+            return joinSupportValues([sRaisedBy, sEmail, formatSupportDate(sCreatedDate)]);
+        },
+
+        formatSupportAssigned: function (sAssignedName, sAssignedTo, sAssignedDate) {
+            return joinSupportValues([
+                formatAssignedDisplay(sAssignedName, sAssignedTo),
+                formatSupportDate(sAssignedDate)
+            ]);
+        },
+
+        joinSupportLabel: function () {
+            return joinSupportParts(Array.prototype.slice.call(arguments));
         },
 
 

@@ -27,6 +27,18 @@ sap.ui.define([
                     return this.getStyledGroupHeader(oGroup);
                 },
 
+        compareSupportStatus: function (sStatusA, sStatusB) {
+            var mOrder = { "open": 0, "assigned": 1, "resolved": 2 };
+            var a = (sStatusA || "").trim().toLowerCase();
+            var b = (sStatusB || "").trim().toLowerCase();
+            var iA = Object.prototype.hasOwnProperty.call(mOrder, a) ? mOrder[a] : 3;
+            var iB = Object.prototype.hasOwnProperty.call(mOrder, b) ? mOrder[b] : 3;
+            if (iA !== iB) {
+                return iA - iB;
+            }
+            return a.localeCompare(b);
+        },
+
         SP_onPressClear: function () {
             this.getView().byId("SP_id_RaisedBy").setSelectedKey("")
             this.getView().byId("SP_id_Status").setSelectedKey("")
