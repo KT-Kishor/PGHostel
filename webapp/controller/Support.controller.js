@@ -288,18 +288,15 @@ sap.ui.define([
             }
         },
 
-        // Loads employees once per session from HM_LoginUser (Role = DevEmployee)
-        // and exposes them as AssignEmployeeModel>/employees for the assign dialog.
+        // Loads employees fresh from HM_LoginUser (Role = DevEmployee,SuperAdmin)
+        // on every call and exposes them as AssignEmployeeModel>/employees for
+        // the assign dialog.
         _loadAssignEmployees: function () {
             var oView = this.getView();
 
-            if (this._bAssignEmployeesLoaded) {
-                return Promise.resolve();
-            }
-
             this.getBusyDialog();
 
-            return this.ajaxReadWithJQuery("HM_LoginUser", { Role: "DevEmployee,SuperAdmin" })
+            return this.ajaxReadWithJQuery("HM_LoginUser", { Role: "DevEmployee,SuperAdmin" }, false)
                 .then(function (oResponse) {
                     var aRows = Array.isArray(oResponse.data)
                         ? oResponse.data
@@ -335,7 +332,6 @@ sap.ui.define([
                     });
 
                     oView.setModel(new JSONModel({ employees: aEmployees, ticketId: "" }), "AssignEmployeeModel");
-                    this._bAssignEmployeesLoaded = true;
                 }.bind(this))
                 .catch(function (oError) {
                     console.error("Failed to load DevEmployee list from HM_LoginUser", oError);

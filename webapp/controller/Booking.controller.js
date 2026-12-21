@@ -190,7 +190,6 @@
                         ]), {
                             title: oBundle.getText("DateMismatch"),
                             actions: [sContinue, sSelectDates],
-                            emphasizedAction: sContinue,
                             styleClass: "myUnifiedBtn",
                             onClose: resolve
                         });
@@ -3670,7 +3669,6 @@
                         title: this.getView().getModel("i18n").getResourceBundle().getText("confirmOccupantChange"),
                         icon: MessageBox.Icon.WARNING,
                         actions: [MessageBox.Action.YES, MessageBox.Action.NO],
-                        emphasizedAction: MessageBox.Action.NO,
                         styleClass: "myUnifiedBtn",
                         contentWidth: "400px",
                         onClose: function (sAction) {
@@ -5770,7 +5768,6 @@
                     title: this.getView().getModel("i18n").getResourceBundle().getText("confirmRoomPlan"),
                     icon: MessageBox.Icon.WARNING,
                     actions: [MessageBox.Action.YES, MessageBox.Action.NO],
-                    emphasizedAction: MessageBox.Action.NO,
                     styleClass: "myUnifiedBtn",
                     contentWidth: "400px",
                     onClose: function (sAction) {
@@ -6066,7 +6063,6 @@
                     title: this.getView().getModel("i18n").getResourceBundle().getText("roomFullyBooked"),
                     icon: MessageBox.Icon.WARNING,
                     actions: [this.getView().getModel("i18n").getResourceBundle().getText("BK_goBack_"), this.getView().getModel("i18n").getResourceBundle().getText("actionCancel")],
-                    emphasizedAction: this.getView().getModel("i18n").getResourceBundle().getText("BK_goBack_"),
                     styleClass: "myUnifiedBtn",
                     contentWidth: "420px",
                     onClose: function (sAction) {
@@ -6114,7 +6110,6 @@
                             title: this.getView().getModel("i18n").getResourceBundle().getText("confirmOccupantDelete"),
                             icon: MessageBox.Icon.WARNING,
                             actions: [MessageBox.Action.YES, MessageBox.Action.NO],
-                            emphasizedAction: MessageBox.Action.NO,
                             styleClass: "myUnifiedBtn",
                             contentWidth: "400px",
                             onClose: function (sAction) {
@@ -6346,7 +6341,6 @@
                 icon: MessageBox.Icon.WARNING,
                 title: this.getView().getModel("i18n").getResourceBundle().getText("BK_couponRemoved_"),
                 actions: [MessageBox.Action.OK],
-                emphasizedAction: MessageBox.Action.OK,
                 contentWidth: "420px"
             });
 
@@ -8169,7 +8163,6 @@
                 this.getView().getModel("i18n").getResourceBundle().getText("reallyGoBack"),
                 {
                     actions: [MessageBox.Action.CANCEL, MessageBox.Action.OK],
-                    emphasizedAction: MessageBox.Action.OK,
                     styleClass: "myUnifiedBtn",
                     onClose: function (sAction) {
                         if (sAction !== MessageBox.Action.OK) {

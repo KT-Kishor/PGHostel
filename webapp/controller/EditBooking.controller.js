@@ -232,7 +232,6 @@ sap.ui.define([
                         title: this.getView().getModel("i18n").getResourceBundle().getText("verificationRequired"),
                         styleClass: "myUnifiedBtn",
                         actions: [MessageBox.Action.OK],
-                        emphasizedAction: MessageBox.Action.OK,
 
                         onClose: function () {
                             if (!this._oLoginAlertDialog) {
@@ -1834,7 +1833,6 @@ sap.ui.define([
                     title: this.getView().getModel("i18n").getResourceBundle().getText("roomNotAvailable"),
                     icon: MessageBox.Icon.WARNING,
                     actions: [this.getView().getModel("i18n").getResourceBundle().getText("BK_goBack_"), this.getView().getModel("i18n").getResourceBundle().getText("actionCancel")],
-                    emphasizedAction: this.getView().getModel("i18n").getResourceBundle().getText("BK_goBack_"),
                     styleClass: "myUnifiedBtn",
                     contentWidth: "420px",
                     onClose: function (sAction) {
@@ -1877,7 +1875,6 @@ sap.ui.define([
                     {
                         title: oI18n.getText("confirmBookingChangesTitle"),
                         actions: [sConfirmAction, sCancelAction],
-                        emphasizedAction: sConfirmAction,
                         styleClass: "myUnifiedBtn",
                         contentWidth: "400px",
                         onClose: function (sAction) {
@@ -1972,7 +1969,6 @@ sap.ui.define([
                     styleClass: "myUnifiedBtn",
                     contentWidth: "470px",
                     actions: [MessageBox.Action.OK],
-                    emphasizedAction: MessageBox.Action.OK,
                     onClose: function () {
                         // Reload the current edit page so it re-reads the booking
                         // and reflects the latest status instead of navigating away.
@@ -4621,7 +4617,6 @@ sap.ui.define([
                 sMessage,
                 {
                     actions: [MessageBox.Action.CANCEL, MessageBox.Action.OK],
-                    emphasizedAction: MessageBox.Action.OK,
                     styleClass: "myUnifiedBtn",
                     onClose: function (sAction) {
                         if (sAction !== MessageBox.Action.OK) {
