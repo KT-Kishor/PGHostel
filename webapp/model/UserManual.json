@@ -19,6 +19,15 @@
             "excludeRoles": ["Admin", "Branch Manager", "Front Office Employee", "Housekeeping", "ManageVendor", "Customer", "DevEmployee"]
         },
         {
+            "titleKey": "topic_customerSupport_title",
+            "metaKey": "cardMetaDemoPdf",
+            "descKey": "topic_customerSupport_desc",
+            "icon": "sap-icon://headset",
+            "videoUrl": "Videos/CustomerSupport.mp4",
+            "guideUrl": "CustomerSupport.pdf",
+            "excludeRoles": ["Admin", "Branch Manager", "Front Office Employee", "Housekeeping", "ManageVendor", "Customer", "DevEmployee", "Vendor", "Vendor Manager", "Marketing", "Staff"]
+        },
+        {
             "titleKey": "topic_statusPasswords_title",
             "metaKey": "cardMetaDemoPdf",
             "descKey": "topic_statusPasswords_desc",

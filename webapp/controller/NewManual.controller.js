@@ -33,6 +33,31 @@ sap.ui.define([
 		},
 
 		/**
+		 * Adds the Customer Support section to the admin manual only, placed
+		 * before Status & Passwords. Visibility is limited to SuperAdmin.
+		 */
+		_mergeExtraManualTopics: function (oManualModel) {
+			var aTopics = oManualModel.getProperty("/topics") || [];
+			var iInsertAt = aTopics.findIndex(function (oTopic) {
+				return oTopic && oTopic.titleKey === "topic_statusPasswords_title";
+			});
+
+			aTopics.splice(iInsertAt === -1 ? aTopics.length : iInsertAt, 0, {
+				titleKey: "topic_customerSupport_title",
+				metaKey: "cardMetaDemoPdf",
+				descKey: "topic_customerSupport_desc",
+				icon: "sap-icon://headset",
+				videoUrl: "Videos/CustomerSupport.mp4",
+				guideUrl: "CustomerSupport.pdf",
+				allowedRoles: ["SuperAdmin"],
+				excludeRoles: []
+			});
+
+			oManualModel.setProperty("/topics", aTopics);
+			return oManualModel;
+		},
+
+		/**
 		 * This page has always been gated by the shared login check, so the gate
 		 * runs first and the manual's own load follows once it passes.
 		 */
