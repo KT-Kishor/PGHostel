@@ -152,7 +152,8 @@
 										{ path: 'manual>excludeRoles' },
 										{ path: 'LoginModel>/Role' },
 										{ path: 'manual>showWhenNoRole' },
-										{ path: 'manual>matchesSearch' }
+										{ path: 'manual>matchesSearch' },
+										{ path: 'manual>allowedRoles' }
 									],
 									formatter: '.isCardVisible'
 								}">
