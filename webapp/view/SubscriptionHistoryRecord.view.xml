@@ -1,0 +1,120 @@
+<mvc:View
+    controllerName="sap.ui.com.project1.controller.SubscriptionHistoryRecord"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form"
+    displayBlock="true"
+    height="100%"
+    busyIndicatorDelay="0"
+>
+    <Page id="idSubscriptionHistoryRecordPage" class="service-background" showHeader="true">
+        <headerContent>
+            <core:Fragment fragmentName="sap.ui.com.project1.fragment.Header" type="XML"/>
+        </headerContent>
+        <content>
+            <VBox class="sapUiSmallMargin">
+                <Panel
+                    id="subscriptionRecordHeaderPanel"
+                    headerText="{i18n>subscriptionDetails}"
+                    class="customPanelHeader sapUiSmallMarginBottom"
+                    expandable="false"
+                    expanded="true"
+                >
+                    <f:SimpleForm
+                        id="subscriptionRecordDetailsForm"
+                        editable="true"
+                        layout="ColumnLayout"
+                        labelSpanXL="3"
+                        labelSpanL="3"
+                        labelSpanM="4"
+                        labelSpanS="12"
+                        adjustLabelSpan="false"
+                        emptySpanXL="0"
+                        emptySpanL="0"
+                        emptySpanM="0"
+                        emptySpanS="0"
+                        columnsXL="2"
+                        columnsL="2"
+                        columnsM="1"
+                        columnsS="1"
+                    >
+                        <f:content>
+                            <Label text="{i18n>subscriptionID}"/>
+                            <Input id="idSHRecordSubscriptionID" value="{subscriptionHistoryRecord>/SubscriptionID}" editable="false" class="sapUiSmallMarginBottom"/>
+
+                            <Label text="{i18n>name}"/>
+                            <Input id="idSHRecordName" value="{subscriptionHistoryRecord>/Name}" editable="false" class="sapUiSmallMarginBottom"/>
+
+                            <Label text="{i18n>email}"/>
+                            <Input id="idSHRecordEmail" value="{subscriptionHistoryRecord>/Email}" editable="false" class="sapUiSmallMarginBottom"/>
+
+                            <Label text="{i18n>latestPackage}"/>
+                            <Input id="idSHRecordLatestPackage" value="{subscriptionHistoryRecord>/LatestPackage}" editable="false" class="sapUiSmallMarginBottom"/>
+                        </f:content>
+                    </f:SimpleForm>
+                </Panel>
+
+                <Table
+                    id="subscriptionHistoryRecordTable"
+                    sticky="ColumnHeaders,HeaderToolbar"
+                    autoPopinMode="true"
+                    popinLayout="GridSmall"
+                    growing="true"
+                    growingThreshold="20"
+                    growingScrollToLoad="true"
+                    noDataText="{i18n>noSubscriptionHistoryFound}"
+                    items="{
+                        path: 'subscriptionHistoryRecord>/items',
+                        sorter: { path: 'DateTimeSort', descending: true }
+                    }"
+                >
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="{i18n>subscriptionHistory} ({subscriptionHistoryRecord>/count})"/>
+                        </OverflowToolbar>
+                    </headerToolbar>
+                    <columns>
+                        <Column importance="High" width="6%" demandPopin="true" minScreenWidth="Tablet">
+                            <Text text="{i18n>slNo}"/>
+                        </Column>
+                        <Column importance="High" width="16%" demandPopin="true" minScreenWidth="Tablet">
+                            <Text text="{i18n>packageName}"/>
+                        </Column>
+                        <Column importance="High" width="14%" demandPopin="true" minScreenWidth="Tablet">
+                            <Text text="{i18n>DateTime}"/>
+                        </Column>
+                        <Column importance="Medium" width="18%" demandPopin="true" minScreenWidth="Tablet">
+                            <Text text="{i18n>Comment}"/>
+                        </Column>
+                        <Column importance="Medium" width="12%" demandPopin="true" minScreenWidth="Tablet">
+                            <Text text="{i18n>paymentInfo}"/>
+                        </Column>
+                        <Column importance="High" width="10%" demandPopin="true" minScreenWidth="Tablet">
+                            <Text text="{i18n>status}"/>
+                        </Column>
+                    </columns>
+                    <items>
+                        <ColumnListItem>
+                            <cells>
+                                <Text text="{subscriptionHistoryRecord>SlNo}"/>
+                                <Text text="{subscriptionHistoryRecord>PackageName}"/>
+                                <Text text="{path: 'subscriptionHistoryRecord>DateTime', formatter: '.Formatter.formatDateTime'}"/>
+                                <Text text="{subscriptionHistoryRecord>Comment}"/>
+                                <Link text="{i18n>view}" press="onViewPaymentInfo" class="tealTextLink"/>
+                                <ObjectStatus
+                                    text="{subscriptionHistoryRecord>Status}"
+                                    state="{path: 'subscriptionHistoryRecord>Status', formatter: '.formatStatusState'}"
+                                    inverted="false"
+                                />
+                            </cells>
+                        </ColumnListItem>
+                    </items>
+                </Table>
+            </VBox>
+        </content>
+        <footer>
+            <core:Fragment fragmentName="sap.ui.com.project1.fragment.AppFooter" type="XML"/>
+        </footer>
+    </Page>
+</mvc:View>

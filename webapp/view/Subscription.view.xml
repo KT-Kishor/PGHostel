@@ -32,6 +32,11 @@
                         level="H2"
                         class="trialPackageTitle"
                     />
+                    <Button
+                        text="{i18n>subscriptionHistoryButton}"
+                        press="onSubscriptionHistory"
+                        class="myUnifiedBtn insuranceBuyBtn insuranceIconGap healthInsuranceFooterButton"
+                    />
                     <!-- <Button
                         text="Add Package"
                         visible="{= ${LoginModel>/Role} === 'Admin' &amp;&amp; !${PageModeModel>/IsUpgradeMode} }"

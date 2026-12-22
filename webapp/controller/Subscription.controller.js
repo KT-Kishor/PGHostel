@@ -2267,7 +2267,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             var finalamount = fNewPrice
         }
 
-        fAmountPayable = oUpgrade.OldAmount === fNewPrice ? 0 : Number(fAmountPayable).toFixed(2);
+        fAmountPayable = Number(fAmountPayable).toFixed(2);
         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
 
         var fnFormatDate = function (oDate) {
@@ -3020,6 +3020,10 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
         //    NAVIGATION
         onNavBack: function () { 
             this.getOwnerComponent().getRouter().navTo("TilePage");
+        },
+
+        onSubscriptionHistory: function () {
+            this.getOwnerComponent().getRouter().navTo("RouteSubscriptionHistoryDetails");
         },
 
         onHome: function () {

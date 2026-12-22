@@ -1,0 +1,134 @@
+<mvc:View
+    controllerName="sap.ui.com.project1.controller.SubscriptionHistoryDetails"
+    xmlns="sap.m"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:fb="sap.ui.comp.filterbar"
+    displayBlock="true"
+    height="100%"
+    busyIndicatorDelay="0"
+>
+    <Page id="idSubscriptionHistoryDetailsPage" class="service-background">
+        <headerContent>
+            <core:Fragment fragmentName="sap.ui.com.project1.fragment.Header" type="XML"/>
+        </headerContent>
+        <content>
+            <fb:FilterBar
+                id="SHD_FilterBar"
+                useToolbar="false"
+                showFilterConfiguration="false"
+                showClearOnFB="true"
+                search=".onFilterChange"
+                clear=".onClearFilters"
+                class="filterBarTheme"
+            >
+                <fb:filterGroupItems>
+                    <fb:FilterGroupItem name="SubscriptionID" groupName="Group" label="{i18n>subscriptionID}" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox
+                                id="SHD_subscriptionIdFilter"
+                                width="100%"
+                                showClearIcon="true"
+                                placeholder="{i18n>subscriptionIDPlaceholder}"
+                                items="{path: 'subscriptionHistoryDetailsSubscriptions>/'}"
+                            >
+                                <core:Item key="{subscriptionHistoryDetailsSubscriptions>SubscriptionID}" text="{subscriptionHistoryDetailsSubscriptions>SubscriptionID}"/>
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                    <fb:FilterGroupItem name="PackageName" groupName="Group" label="{i18n>packageName}" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox
+                                id="SHD_packageFilter"
+                                width="100%"
+                                showClearIcon="true"
+                                placeholder="{i18n>packageSearchPlaceholder}"
+                                items="{path: 'subscriptionHistoryDetailsPackages>/'}"
+                            >
+                                <core:Item key="{subscriptionHistoryDetailsPackages>PackageName}" text="{subscriptionHistoryDetailsPackages>PackageName}"/>
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                    <fb:FilterGroupItem name="Status" groupName="Group" label="{i18n>status}" visibleInFilterBar="true">
+                        <fb:control>
+                            <ComboBox id="SHD_statusFilter" width="100%" showClearIcon="true" placeholder="{i18n>SelectStatus}">
+                                <core:Item key="Downgraded" text="{i18n>statusDowngraded}"/>
+                                <core:Item key="Upgraded" text="{i18n>statusUpgraded}"/>
+                                <core:Item key="Subscribed" text="{i18n>statusSubscribed}"/>
+                                <core:Item key="Free Trial" text="{i18n>statusFreeTrial}"/>
+                            </ComboBox>
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                    <fb:FilterGroupItem name="DateTime" groupName="Group" label="{i18n>date}" visibleInFilterBar="true">
+                        <fb:control>
+                            <DateRangeSelection
+                                id="SHD_dateRange"
+                                valueFormat="yyyy-MM-dd"
+                                displayFormat="dd/MM/yyyy"
+                            />
+                        </fb:control>
+                    </fb:FilterGroupItem>
+                </fb:filterGroupItems>
+            </fb:FilterBar>
+            <Table
+                id="subscriptionHistoryDetailsTable"
+                sticky="ColumnHeaders,HeaderToolbar"
+                autoPopinMode="true"
+                popinLayout="GridSmall"
+                noDataText="{i18n>noSubscriptionHistoryFound}"
+                items="{
+                    path: 'subscriptionHistoryDetails>/items',
+                    sorter: { path: 'DateTimeSort', descending: true }
+                }"
+            >
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <Title text="{i18n>subscriptionHistory} ({subscriptionHistoryDetails>/count})"/>
+                        <ToolbarSpacer/>
+                        <Button
+                            text="{i18n>download}"
+                            tooltip="{i18n>download}"
+                            press="onDownloadSubscriptionHistory"
+                            class="myUnifiedBtn"
+                        />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column importance="High" width="18%" demandPopin="true" minScreenWidth="Tablet">
+                        <Text text="{i18n>subscriptionID}"/>
+                    </Column>
+                    <Column importance="High" width="20%" demandPopin="true" minScreenWidth="Tablet">
+                        <Text text="{i18n>currentPackageName}"/>
+                    </Column>
+                    <Column importance="High" width="18%" demandPopin="true" minScreenWidth="Tablet">
+                        <Text text="{i18n>DateTime}"/>
+                    </Column>
+                    <Column importance="Medium" width="32%" demandPopin="true" minScreenWidth="Tablet">
+                        <Text text="{i18n>latestComment}"/>
+                    </Column>
+                    <Column importance="High" width="12%" demandPopin="true" minScreenWidth="Tablet">
+                        <Text text="{i18n>latestStatus}"/>
+                    </Column>
+                </columns>
+                <items>
+                    <ColumnListItem type="Navigation" press="onPressSubscriptionRow">
+                        <cells>
+                            <Text text="{subscriptionHistoryDetails>SubscriptionID}"/>
+                            <Text text="{subscriptionHistoryDetails>PackageName}"/>
+                            <Text text="{path: 'subscriptionHistoryDetails>DateTime', formatter: '.Formatter.formatDateTime'}"/>
+                            <Text text="{subscriptionHistoryDetails>Comment}"/>
+                            <ObjectStatus
+                                text="{subscriptionHistoryDetails>Status}"
+                                state="{path: 'subscriptionHistoryDetails>Status', formatter: '.formatStatusState'}"
+                                inverted="false"
+                            />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+        <footer>
+            <core:Fragment fragmentName="sap.ui.com.project1.fragment.AppFooter" type="XML"/>
+        </footer>
+    </Page>
+</mvc:View>

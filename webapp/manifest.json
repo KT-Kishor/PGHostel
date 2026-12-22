@@ -570,6 +570,20 @@
           "target": [
             "TargetSubscriptionHistory"
           ]
+        },
+        {
+          "name": "RouteSubscriptionHistoryDetails",
+          "pattern": "SubscriptionHistoryDetails",
+          "target": [
+            "TargetSubscriptionHistoryDetails"
+          ]
+        },
+        {
+          "name": "RouteSubscriptionHistoryRecord",
+          "pattern": "SubscriptionHistoryRecord/{SubscriptionID}",
+          "target": [
+            "TargetSubscriptionHistoryRecord"
+          ]
         }
       ],
       "targets": {
@@ -670,6 +684,20 @@
           "clearControlAggregation": false,
           "viewId": "SubscriptionHistory",
           "viewName": "SubscriptionHistory"
+        },
+        "TargetSubscriptionHistoryDetails": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "SubscriptionHistoryDetails",
+          "viewName": "SubscriptionHistoryDetails"
+        },
+        "TargetSubscriptionHistoryRecord": {
+          "viewType": "XML",
+          "transition": "slide",
+          "clearControlAggregation": false,
+          "viewId": "SubscriptionHistoryRecord",
+          "viewName": "SubscriptionHistoryRecord"
         },
         "TargetBookRoom": {
           "viewType": "XML",
