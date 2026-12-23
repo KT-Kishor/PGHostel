@@ -183,10 +183,7 @@ sap.ui.define([
                                     ).toUpperCase(),
 
                                 Unit:
-                                    oItem.Unit ||
-                                    oItem.UnitText ||
-                                    "Fix",
-
+                                    oItem.Unit,
                                 StartDate: sStartDate,
                                 EndDate: sEndDate,
 

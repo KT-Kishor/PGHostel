@@ -525,12 +525,12 @@
                         class="sendMail myUnifiedBtn"
                         visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 &amp;&amp; !${InvoiceUIModel>/IsEditing}}"
                     /> 
-                        <!-- &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin'  -->
+                        
                     <m:Button
                         text="Edit"
                         press="CID_onPressEdit"
                         class="sendMail myUnifiedBtn"
-                        visible="{= !${InvoiceUIModel>/IsEditing} }"
+                        visible="{= !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin' }"
 
 
                     />

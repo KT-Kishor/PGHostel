@@ -64,13 +64,13 @@
 						<fb:control>
 							<ComboBox
                                 id="PO_id_Status"
-                                items="{PaymentModel>/}"
+                                items="{CompanyInvoiceStatus>/}"
                                 showClearIcon="true"
                                 change="onStatusChange"
                             >
 								<core:ListItem
-                                    key="{PaymentModel>Status}"
-                                    text="{PaymentModel>Status}"
+                                    key="{CompanyInvoiceStatus>InvoiceStatus}"
+                                    text="{CompanyInvoiceStatus>InvoiceStatus}"
                                 />
 							</ComboBox>
 						</fb:control>

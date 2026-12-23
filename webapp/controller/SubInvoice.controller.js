@@ -42,10 +42,14 @@ sap.ui.define([
         pattern: "yyyy-MM-dd"
     });
 
-    const filters = {
+    var filters = {
         StartDate: oDateFormat.format(StartDate),
         EndDate: oDateFormat.format(EndDate)
     };
+
+    if(this.getView().getModel("LoginModel").getData().Role!=="SuperAdmin"){
+       filters.UserID=this.getView().getModel("LoginModel").getData().UserID
+    }
 
     this.getBusyDialog();
 
@@ -100,7 +104,9 @@ PO_onPressClear: function () {
     if (Status) {
         filters.Status = Status;
     }
-
+    if(this.getView().getModel("LoginModel").getData().Role!=="SuperAdmin"){
+        filters.UserID=this.getView().getModel("LoginModel").getData().UserID
+    }
     if (StartDate && EndDate) {
         filters.StartDate = oDateFormat.format(StartDate);
         filters.EndDate = oDateFormat.format(EndDate);
