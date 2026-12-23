@@ -288,9 +288,8 @@ sap.ui.define([
 
             this.getRouter().navTo("RouteSubscriptionInvoiceDetails", {
                 sPath: encodeURIComponent(sInvNo),
-                from: "SubscriptionHistoryRecord",
-                SubscriptionID: encodeURIComponent(btoa(sSubscriptionId)),
-                UserID: encodeURIComponent(btoa(sUserID))
+                UserID: sUserID,
+                from: "SubscriptionHistoryRecord"
             });
         },
 

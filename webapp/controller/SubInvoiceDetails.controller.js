@@ -53,6 +53,8 @@ sap.ui.define([
                 const oArguments = oEvent.getParameter("arguments") || {};
 
                 var nUserID=oArguments.UserID
+                this.from=oArguments.from
+
 
                 const sInvoiceNo = decodeURIComponent(
                     oArguments.sPath || ""
@@ -3222,11 +3224,20 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             // =====================================================
 
             onNavBack: function () {
-
-                this.getOwnerComponent()
+                var SubscriptionID=this.getView().getModel("InvoiceTotalModel").getData().SubscriptionID
+              if(this.from==="Invoice"){
+              this.getOwnerComponent()
                     .getRouter()
                     .navTo("RouteSubscriptionInvoice");
-            },
+            }else{
+                   this.getOwnerComponent()
+                    .getRouter()
+                    .navTo("RouteSubscriptionHistoryRecord",{
+                      SubscriptionID:encodeURIComponent(btoa(SubscriptionID))
+                    });
+            }
+              },
+               
 
             onHome: function () {
 

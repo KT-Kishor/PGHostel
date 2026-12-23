@@ -145,7 +145,8 @@ PO_onPressClear: function () {
 
     oRouter.navTo("RouteSubscriptionInvoiceDetails", {
          sPath: encodeURIComponent(oSelectedData.InvoiceNo),
-         UserID:oSelectedData.UserID
+         UserID:oSelectedData.UserID,
+         from:"Invoice"
     });
 },
            onNavBack: function () { 

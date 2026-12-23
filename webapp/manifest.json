@@ -566,7 +566,7 @@
         },
           {
           "name": "RouteSubscriptionInvoiceDetails",
-          "pattern": "SubscriptionInvoiceDetails/{sPath}/{UserID}",
+          "pattern": "SubscriptionInvoiceDetails/{sPath}/{UserID}/{from}",
           "target": [
             "targetSubscriptionInvoiceDetails"
           ]
