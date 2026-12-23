@@ -566,6 +566,27 @@
         },
           {
           "name": "RouteSubscriptionInvoiceDetails",
+          "pattern": "SubscriptionInvoiceDetails/{sPath}/{from}/{SubscriptionID}/{UserID}",
+          "target": [
+            "targetSubscriptionInvoiceDetails"
+          ]
+        },
+        {
+          "name": "RouteSubscriptionInvoiceDetailsWithSubscription",
+          "pattern": "SubscriptionInvoiceDetails/{sPath}/{from}/{SubscriptionID}",
+          "target": [
+            "targetSubscriptionInvoiceDetails"
+          ]
+        },
+        {
+          "name": "RouteSubscriptionInvoiceDetailsFrom",
+          "pattern": "SubscriptionInvoiceDetails/{sPath}/{from}",
+          "target": [
+            "targetSubscriptionInvoiceDetails"
+          ]
+        },
+        {
+          "name": "RouteSubscriptionInvoiceDetailsLegacy",
           "pattern": "SubscriptionInvoiceDetails/{sPath}",
           "target": [
             "targetSubscriptionInvoiceDetails"

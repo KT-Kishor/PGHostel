@@ -43,7 +43,7 @@
                 <!-- UPGRADE CONTEXT BANNER + HISTORY BUTTON -->
                 <FlexBox
                     class="subscriptionTopRow"
-                    justifyContent="Start"
+                    justifyContent="End"
                     alignItems="End"
                     wrap="NoWrap"
                 >

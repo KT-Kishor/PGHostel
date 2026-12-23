@@ -29,10 +29,16 @@ sap.ui.define([
             // =====================================================
 
             onInit: function () {
-                this.getOwnerComponent()
-                    .getRouter()
-                    .getRoute("RouteSubscriptionInvoiceDetails")
-                    .attachMatched(this._onRouteMatched, this);
+                var oRouter = this.getOwnerComponent().getRouter();
+                ["RouteSubscriptionInvoiceDetails",
+                    "RouteSubscriptionInvoiceDetailsWithSubscription",
+                    "RouteSubscriptionInvoiceDetailsFrom",
+                    "RouteSubscriptionInvoiceDetailsLegacy"].forEach(function (sRoute) {
+                    var oRoute = oRouter.getRoute(sRoute);
+                    if (oRoute) {
+                        oRoute.attachMatched(this._onRouteMatched, this);
+                    }
+                }, this);
             },
 
             _onRouteMatched: async function (oEvent) {
@@ -51,6 +57,25 @@ sap.ui.define([
 );
 
                 const oArguments = oEvent.getParameter("arguments") || {};
+
+                this._sNavSource = String(oArguments.from || "").trim();
+                var sEncodedSubscriptionId = String(oArguments.SubscriptionID || "").trim();
+                try {
+                    this._sNavSubscriptionId = sEncodedSubscriptionId
+                        ? atob(decodeURIComponent(sEncodedSubscriptionId))
+                        : "";
+                } catch (e) {
+                    this._sNavSubscriptionId = "";
+                }
+
+                var sEncodedUserID = String(oArguments.UserID || "").trim();
+                try {
+                    this._sNavUserID = sEncodedUserID
+                        ? atob(decodeURIComponent(sEncodedUserID))
+                        : "";
+                } catch (e) {
+                    this._sNavUserID = "";
+                }
 
                 const sInvoiceNo = decodeURIComponent(
                     oArguments.sPath || ""
@@ -75,8 +100,9 @@ sap.ui.define([
 
                     const oLoginModel = oView.getModel("LoginModel");
 
-                    const sUserID = oLoginModel &&
-                        oLoginModel.getProperty("/UserID");
+                    const sUserID = this._sNavUserID ||
+                        (oLoginModel &&
+                        oLoginModel.getProperty("/UserID"));
 
                     if (!sUserID) {
                         throw new Error("User ID not found.");
@@ -3217,6 +3243,15 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             // =====================================================
 
             onNavBack: function () {
+
+                if (this._sNavSource === "SubscriptionHistoryRecord" && this._sNavSubscriptionId) {
+                    this.getOwnerComponent()
+                        .getRouter()
+                        .navTo("RouteSubscriptionHistoryRecord", {
+                            SubscriptionID: encodeURIComponent(btoa(this._sNavSubscriptionId))
+                        });
+                    return;
+                }
 
                 this.getOwnerComponent()
                     .getRouter()

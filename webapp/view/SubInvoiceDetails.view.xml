@@ -12,13 +12,14 @@
         showNavButton="true"
         navButtonPress="onNavBack"
         id="CID_id_MyPageId"
+        class="myUnifiedBtn"
     >
         <m:headerContent>
             <m:Button
                 press="onHome"
                 icon="sap-icon://log"
                 tooltip="{i18n>logoutTooltip}"
-                type="Transparent"
+                class="myPowerButton"
             />
         </m:headerContent>
         <ObjectPageLayout

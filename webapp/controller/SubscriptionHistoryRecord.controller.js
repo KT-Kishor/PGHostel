@@ -23,6 +23,8 @@ sap.ui.define([
                 Name: "",
                 Email: "",
                 LatestPackage: "",
+                SelectedInvNo: "",
+                SelectedUserID: "",
                 items: [],
                 count: 0
             }), "subscriptionHistoryRecord");
@@ -41,24 +43,29 @@ sap.ui.define([
                 )).trim();
                 const sRole = String(this.getModel("LoginModel").getProperty("/Role") || "").trim();
                 const bIsSuperAdmin = sRole === "SuperAdmin";
-                const sEmail = String(this.getModel("LoginModel").getProperty("/EmailID") || "").trim();
-                const sName = String(
-                    this.getModel("LoginModel").getProperty("/UserName") ||
-                    this.getModel("LoginModel").getProperty("/EmployeeName") ||
-                    ""
-                ).trim();
+                const sLoginEmail = String(this.getModel("LoginModel").getProperty("/EmailID") || "").trim();
 
                 const oModel = this.getModel("subscriptionHistoryRecord");
                 oModel.setProperty("/SubscriptionID", sSubscriptionId);
-                oModel.setProperty("/Name", sName);
-                oModel.setProperty("/Email", sEmail);
+                oModel.setProperty("/Name", "");
+                oModel.setProperty("/Email", "");
 
-                if (!sSubscriptionId || (!bIsSuperAdmin && !sEmail)) {
+                if (!sSubscriptionId || (!bIsSuperAdmin && !sLoginEmail)) {
                     this._setRows([]);
                     return;
                 }
 
-                const aRows = await this._fetchJoinedRows(bIsSuperAdmin ? "" : sEmail, sSubscriptionId);
+                const aRows = await this._fetchJoinedRows(bIsSuperAdmin ? "" : sLoginEmail, sSubscriptionId);
+
+                const oVendorRow = (aRows || []).find(function (oRow) {
+                    return String(oRow.VendorName || "").trim() || String(oRow.VendorEmail || oRow.EmailID || "").trim();
+                });
+
+                if (oVendorRow) {
+                    oModel.setProperty("/Name", String(oVendorRow.VendorName || oVendorRow.Name || "").trim());
+                    oModel.setProperty("/Email", String(oVendorRow.VendorEmail || oVendorRow.EmailID || "").trim());
+                }
+
                 this._setRows(aRows);
             } catch (err) {
                 MessageToast.show(err.message || err.responseText || this._text("subscriptionHistoryLoadFailed"));
@@ -199,7 +206,8 @@ sap.ui.define([
                 return {
                     ...oRow,
                     DateTimeSort: this._toTimestamp(oRow.DateTime),
-                    SlNo: iIndex + 1
+                    SlNo: iIndex + 1,
+                    IsSelected: false
                 };
             }.bind(this));
         },
@@ -222,6 +230,8 @@ sap.ui.define([
 
             oModel.setSizeLimit(Math.max(100, aNormalized.length));
             oModel.setProperty("/LatestPackage", sLatestPackage);
+            oModel.setProperty("/SelectedInvNo", "");
+            oModel.setProperty("/SelectedUserID", "");
             oModel.setProperty("/items", aNormalized);
             oModel.setProperty("/count", aNormalized.length);
         },
@@ -240,6 +250,48 @@ sap.ui.define([
 
         formatPaymentLinkEnabled: function (oRow) {
             return this._hasPayment(oRow);
+        },
+
+        onSelectHistoryRow: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("subscriptionHistoryRecord");
+            if (!oContext) {
+                return;
+            }
+            var oRow = oContext.getObject() || {};
+            if (!this._hasPayment(oRow)) {
+                return;
+            }
+
+            var sPath = oContext.getPath();
+            var oModel = this.getModel("subscriptionHistoryRecord");
+            var aItems = oModel.getProperty("/items") || [];
+
+            aItems.forEach(function (oItem, iIndex) {
+                oModel.setProperty("/items/" + iIndex + "/IsSelected", "/items/" + iIndex === sPath);
+            });
+
+            oModel.setProperty("/SelectedInvNo", String(oRow.InvNo || "").trim());
+            oModel.setProperty("/SelectedUserID", String(oRow.UserID || "").trim());
+        },
+
+        onGoToInvoice: function () {
+            var oModel = this.getModel("subscriptionHistoryRecord");
+            var sInvNo = String(oModel.getProperty("/SelectedInvNo") || "").trim();
+
+            if (!sInvNo) {
+                MessageToast.show(this._text("noPaymentInformationAvailable"));
+                return;
+            }
+
+            var sSubscriptionId = String(oModel.getProperty("/SubscriptionID") || "").trim();
+            var sUserID = String(oModel.getProperty("/SelectedUserID") || "").trim();
+
+            this.getRouter().navTo("RouteSubscriptionInvoiceDetails", {
+                sPath: encodeURIComponent(sInvNo),
+                from: "SubscriptionHistoryRecord",
+                SubscriptionID: encodeURIComponent(btoa(sSubscriptionId)),
+                UserID: encodeURIComponent(btoa(sUserID))
+            });
         },
 
         _text: function (sKey, aArgs) {

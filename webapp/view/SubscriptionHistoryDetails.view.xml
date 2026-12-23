@@ -113,19 +113,19 @@
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
-                    <Column importance="High" width="18%" demandPopin="true" minScreenWidth="Tablet">
+                    <Column importance="High" width="18%" demandPopin="true">
                         <Text text="{i18n>subscriptionID}"/>
                     </Column>
-                    <Column importance="High" width="20%" demandPopin="true" minScreenWidth="Tablet">
+                    <Column importance="High" width="20%" demandPopin="true">
                         <Text text="{i18n>currentPackageName}"/>
                     </Column>
-                    <Column importance="High" width="18%" demandPopin="true" minScreenWidth="Tablet">
+                    <Column importance="High" width="18%" demandPopin="true">
                         <Text text="{i18n>DateTime}"/>
                     </Column>
-                    <Column importance="Medium" width="32%" demandPopin="true" minScreenWidth="Tablet">
+                    <Column importance="Medium" width="32%" demandPopin="true">
                         <Text text="{i18n>latestComment}"/>
                     </Column>
-                    <Column importance="High" width="12%" demandPopin="true" minScreenWidth="Tablet">
+                    <Column importance="High" width="12%" demandPopin="true">
                         <Text text="{i18n>latestStatus}"/>
                     </Column>
                 </columns>

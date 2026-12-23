@@ -16095,7 +16095,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 .subscriptionTopRow .subscriptionHistoryBtn.insuranceBuyBtn {
     flex: 0 0 auto;
-    margin: 0 !important;
+    margin: 0 0 0 auto !important;
 }
 
 @media (max-width: 600px) {

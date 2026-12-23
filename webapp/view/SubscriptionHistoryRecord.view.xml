@@ -72,31 +72,50 @@
                     <headerToolbar>
                         <OverflowToolbar>
                             <Title text="{i18n>subscriptionHistory} ({subscriptionHistoryRecord>/count})"/>
+                            <ToolbarSpacer/>
+                            <Button
+                                id="idGoToInvoiceBtn"
+                                text="{i18n>goToInvoice}"
+                                type="Emphasized"
+                                class="myUnifiedBtn"
+                                enabled="{= !!${subscriptionHistoryRecord>/SelectedInvNo} }"
+                                press="onGoToInvoice"
+                            />
                         </OverflowToolbar>
                     </headerToolbar>
                     <columns>
-                        <Column importance="High" width="6%" demandPopin="true" minScreenWidth="Tablet">
+                        <Column importance="High" width="4%" demandPopin="true">
+                            <Text text=""/>
+                        </Column>
+                        <Column importance="High" width="6%" demandPopin="true">
                             <Text text="{i18n>slNo}"/>
                         </Column>
-                        <Column importance="High" width="16%" demandPopin="true" minScreenWidth="Tablet">
+                        <Column importance="High" width="16%" demandPopin="true">
                             <Text text="{i18n>packageName}"/>
                         </Column>
-                        <Column importance="High" width="14%" demandPopin="true" minScreenWidth="Tablet">
+                        <Column importance="High" width="14%" demandPopin="true">
                             <Text text="{i18n>DateTime}"/>
                         </Column>
-                        <Column importance="Medium" width="18%" demandPopin="true" minScreenWidth="Tablet">
+                        <Column importance="Medium" width="18%" demandPopin="true">
                             <Text text="{i18n>Comment}"/>
                         </Column>
-                        <Column importance="Medium" width="12%" demandPopin="true" minScreenWidth="Tablet">
+                        <Column importance="Medium" width="12%" demandPopin="true">
                             <Text text="{i18n>paymentInfo}"/>
                         </Column>
-                        <Column importance="High" width="10%" demandPopin="true" minScreenWidth="Tablet">
+                        <Column importance="High" width="10%" demandPopin="true">
                             <Text text="{i18n>status}"/>
                         </Column>
                     </columns>
                     <items>
                         <ColumnListItem>
                             <cells>
+                                <RadioButton
+                                    groupName="subscriptionHistoryRecord"
+                                    selected="{subscriptionHistoryRecord>IsSelected}"
+                                    enabled="{path: 'subscriptionHistoryRecord>', formatter: '.formatPaymentLinkEnabled'}"
+                                    select="onSelectHistoryRow"
+                                    class="tealRadioBtn"
+                                />
                                 <Text text="{subscriptionHistoryRecord>SlNo}"/>
                                 <Text text="{subscriptionHistoryRecord>PackageName}"/>
                                 <Text text="{path: 'subscriptionHistoryRecord>DateTime', formatter: '.Formatter.formatDateTime'}"/>
