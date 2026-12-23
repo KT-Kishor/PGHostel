@@ -229,6 +229,18 @@ sap.ui.define([
             return STATUS_STATES[sStatus] || "None";
         },
 
+        _hasPayment: function (oRow) {
+            return !!(oRow && (oRow.TransactionID || oRow.PaymentID));
+        },
+
+        formatPaymentLinkText: function (oRow) {
+            return this._hasPayment(oRow) ? this._text("view") : this._text("noPayment");
+        },
+
+        formatPaymentLinkEnabled: function (oRow) {
+            return this._hasPayment(oRow);
+        },
+
         _text: function (sKey, aArgs) {
             return this.getModel("i18n").getResourceBundle().getText(sKey, aArgs);
         },

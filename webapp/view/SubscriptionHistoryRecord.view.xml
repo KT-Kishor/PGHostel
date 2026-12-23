@@ -101,7 +101,12 @@
                                 <Text text="{subscriptionHistoryRecord>PackageName}"/>
                                 <Text text="{path: 'subscriptionHistoryRecord>DateTime', formatter: '.Formatter.formatDateTime'}"/>
                                 <Text text="{subscriptionHistoryRecord>Comment}"/>
-                                <Link text="{i18n>view}" press="onViewPaymentInfo" class="tealTextLink"/>
+                                <Link
+                                    text="{path: 'subscriptionHistoryRecord>', formatter: '.formatPaymentLinkText'}"
+                                    enabled="{path: 'subscriptionHistoryRecord>', formatter: '.formatPaymentLinkEnabled'}"
+                                    press="onViewPaymentInfo"
+                                    class="tealTextLink"
+                                />
                                 <ObjectStatus
                                     text="{subscriptionHistoryRecord>Status}"
                                     state="{path: 'subscriptionHistoryRecord>Status', formatter: '.formatStatusState'}"
