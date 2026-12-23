@@ -58,25 +58,6 @@ sap.ui.define([
 
                 const oArguments = oEvent.getParameter("arguments") || {};
 
-                this._sNavSource = String(oArguments.from || "").trim();
-                var sEncodedSubscriptionId = String(oArguments.SubscriptionID || "").trim();
-                try {
-                    this._sNavSubscriptionId = sEncodedSubscriptionId
-                        ? atob(decodeURIComponent(sEncodedSubscriptionId))
-                        : "";
-                } catch (e) {
-                    this._sNavSubscriptionId = "";
-                }
-
-                var sEncodedUserID = String(oArguments.UserID || "").trim();
-                try {
-                    this._sNavUserID = sEncodedUserID
-                        ? atob(decodeURIComponent(sEncodedUserID))
-                        : "";
-                } catch (e) {
-                    this._sNavUserID = "";
-                }
-
                 const sInvoiceNo = decodeURIComponent(
                     oArguments.sPath || ""
                 );
@@ -100,12 +81,14 @@ sap.ui.define([
 
                     const oLoginModel = oView.getModel("LoginModel");
 
-                    const sUserID = this._sNavUserID ||
-                        (oLoginModel &&
-                        oLoginModel.getProperty("/UserID"));
+                    const sUserID = oLoginModel &&
+                        oLoginModel.getProperty("/UserID");
 
                     if (!sUserID) {
                         throw new Error("User ID not found.");
+                    }
+                    if(this.getView().getModel("LoginModel").getData().Role==="SuperAdmin"){
+                         sUserID=NUserID
                     }
 
                     const [

@@ -524,7 +524,7 @@
                         tooltip="{i18n>refundAmount}"
                         press="CID_onPressrefundAmount"
                         class="sendMail myUnifiedBtn"
-                        visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 &amp;&amp; !${InvoiceUIModel>/IsEditing}}"
+                        visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 &amp;&amp; !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin'}"
                     /> 
                         
                     <m:Button

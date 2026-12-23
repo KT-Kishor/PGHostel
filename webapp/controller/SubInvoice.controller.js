@@ -143,8 +143,9 @@ PO_onPressClear: function () {
 
     var oRouter = this.getOwnerComponent().getRouter();
 
-    oRouter.navTo("RouteSubscriptionInvoiceDetailsLegacy", {
-         sPath: encodeURIComponent(oSelectedData.InvoiceNo)
+    oRouter.navTo("RouteSubscriptionInvoiceDetails", {
+         sPath: encodeURIComponent(oSelectedData.InvoiceNo),
+         UserID:oSelectedData.UserID
     });
 },
            onNavBack: function () { 
