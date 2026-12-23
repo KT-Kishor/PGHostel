@@ -6,32 +6,20 @@
 
         <HBox renderType="Bare" class="tpft-main">
 
-            <!-- ============ LEFT BRAND: KVRIKSHA ============ -->
-            <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-left">
+            <!-- ============ LEFT BRAND: STAYVRIKSHA ============ -->
+            <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-right">
                 <Image
-                    src="../image/Footerlogo.png"
-                    class="tpft-logo tpft-logo-link"
-                    alt="KVriksha logo"
-                    press=".onTileFooterLogoPress">
-                    <customData>
-                        <core:CustomData key="url" value="https://www.kalpavrikshatechnologies.com/"/>
-                    </customData>
-                </Image>
+                    src="../image/SVLogo.png"
+                    class="tpft-logo tpft-logo-sv"
+                    alt="StayVriksha logo"/>
 
                 <HBox renderType="Bare" class="tpft-tag-row">
-                    <Link
-                        text="{i18n>devlopby}"
-                        href="https://www.kalpavrikshatechnologies.com/"
-                        target="_blank"
-                        wrapping="true"
-                        class="tpft-site-link tpft-tagline"/>
+                    <Text text="{i18n>yourNewHomeAwayFromHome}" class="tpft-tagline" textAlign="Center"/>
                 </HBox>
 
                 <HBox renderType="Bare" class="tpft-social" justifyContent="Center" alignItems="Center">
-                    <core:HTML content="&lt;a href='https://www.linkedin.com/company/kalpavriksha-technologies/' target='_blank' rel='noopener noreferrer' aria-label='LinkedIn'&gt;&lt;i class='fa-brands fa-linkedin-in'&gt;&lt;/i&gt;&lt;/a&gt;"/>
-                    <core:HTML content="&lt;a href='https://www.youtube.com/@KalpavrikshaTechnologies' target='_blank' rel='noopener noreferrer' aria-label='YouTube'&gt;&lt;i class='fa-brands fa-youtube'&gt;&lt;/i&gt;&lt;/a&gt;"/>
-                    <core:HTML content="&lt;a href='https://wa.me/919686145959?text=Hello%20Kalpavriksha%20Technologies' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp'&gt;&lt;i class='fa-brands fa-whatsapp'&gt;&lt;/i&gt;&lt;/a&gt;"/>
-                    <core:HTML content="&lt;a href='https://www.whatsapp.com/channel/0029Vb9zvuvHAdNa1W6yDX1u' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp Channel'&gt;&lt;i class='fa-solid fa-bullhorn'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML
+                        content="&lt;a href='https://www.instagram.com/StayVriksha/' target='_blank' rel='noopener noreferrer' aria-label='Instagram'&gt;&lt;i class='fab fa-instagram'&gt;&lt;/i&gt;&lt;/a&gt;"/>
                 </HBox>
             </VBox>
 
@@ -118,38 +106,57 @@
                         wrapping="true"
                         visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"/>
                 </VBox>
+
+                <!-- Sub-section: Help & Guides -->
+                <VBox renderType="Bare" class="tpft-subsection">
+                    <core:HTML
+                        id="tpftHelpGuidesAcc"
+                        content="&lt;div class='tpft-subhead'&gt;&lt;i class='fas fa-book-open tpft-subhead-icon' aria-hidden='true'&gt;&lt;/i&gt;&lt;span&gt;{i18n>tpftHelpGuides}&lt;/span&gt;&lt;/div&gt;"/>
+
+                    <VBox renderType="Bare" class="tpft-list">
+                        <Link
+                            id="TP_StepsGuideBtn"
+                            text="{i18n>stepsGuide}"
+                            visible="{tilePageView>/isStepsGuideVisible}"
+                            press=".onStartGuide"
+                            accessibleRole="Button"
+                            wrapping="true"/>
+                        <Link
+                            id="AdminusermanualLink"
+                            text="{i18n>userManualTitle}"
+                            press=".onAdminUsermanualPress"
+                            accessibleRole="Button"
+                            wrapping="true"/>
+                    </VBox>
+                </VBox>
             </VBox>
 
-            <!-- ============ RIGHT BRAND: STAYVRIKSHA ============ -->
-            <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-right">
+            <!-- ============ RIGHT BRAND: KVRIKSHA ============ -->
+            <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-left">
                 <Image
-                    src="../image/SVLogo.png"
-                    class="tpft-logo tpft-logo-sv"
-                    alt="StayVriksha logo"/>
+                    src="../image/Footerlogo.png"
+                    class="tpft-logo tpft-logo-link"
+                    alt="KVriksha logo"
+                    press=".onTileFooterLogoPress">
+                    <customData>
+                        <core:CustomData key="url" value="https://www.kalpavrikshatechnologies.com/"/>
+                    </customData>
+                </Image>
 
                 <HBox renderType="Bare" class="tpft-tag-row">
-                    <Text text="{i18n>yourNewHomeAwayFromHome}" class="tpft-tagline" textAlign="Center"/>
+                    <Link
+                        text="{i18n>devlopby}"
+                        href="https://www.kalpavrikshatechnologies.com/"
+                        target="_blank"
+                        wrapping="true"
+                        class="tpft-site-link tpft-tagline"/>
                 </HBox>
 
                 <HBox renderType="Bare" class="tpft-social" justifyContent="Center" alignItems="Center">
-                    <core:HTML
-                        content="&lt;a href='https://www.instagram.com/StayVriksha/' target='_blank' rel='noopener noreferrer' aria-label='Instagram'&gt;&lt;i class='fab fa-instagram'&gt;&lt;/i&gt;&lt;/a&gt;"/>
-                </HBox>
-
-                <HBox renderType="Bare" class="tpft-right-links" justifyContent="Center" alignItems="Center">
-                    <Link
-                        id="TP_StepsGuideBtn"
-                        text="{i18n>stepsGuide}"
-                        visible="{tilePageView>/isStepsGuideVisible}"
-                        press=".onStartGuide"
-                        accessibleRole="Button"
-                        class="tpft-manual-link tpft-tagline"/>
-                    <Link
-                        id="AdminusermanualLink"
-                        text="{i18n>userManualTitle}"
-                        press=".onAdminUsermanualPress"
-                        accessibleRole="Button"
-                        class="tpft-manual-link tpft-tagline"/>
+                    <core:HTML content="&lt;a href='https://www.linkedin.com/company/kalpavriksha-technologies/' target='_blank' rel='noopener noreferrer' aria-label='LinkedIn'&gt;&lt;i class='fa-brands fa-linkedin-in'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML content="&lt;a href='https://www.youtube.com/@KalpavrikshaTechnologies' target='_blank' rel='noopener noreferrer' aria-label='YouTube'&gt;&lt;i class='fa-brands fa-youtube'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML content="&lt;a href='https://wa.me/919686145959?text=Hello%20Kalpavriksha%20Technologies' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp'&gt;&lt;i class='fa-brands fa-whatsapp'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    <core:HTML content="&lt;a href='https://www.whatsapp.com/channel/0029Vb9zvuvHAdNa1W6yDX1u' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp Channel'&gt;&lt;i class='fa-solid fa-bullhorn'&gt;&lt;/i&gt;&lt;/a&gt;"/>
                 </HBox>
             </VBox>
         </HBox>

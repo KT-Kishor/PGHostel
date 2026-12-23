@@ -16796,12 +16796,28 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     margin-top: 6px;
     text-decoration: none;
     color: #ffffff;
+    transition: transform .18s ease;
 }
 
 .tpft-footer .tpft-site-link.sapMLnk:hover,
 .tpft-footer .tpft-site-link.sapMLnk:focus {
-    color: var(--tpft-accent) !important;
+    color: #ffffff !important;
     text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.tpft-footer .tpft-site-link.sapMLnk,
+.tpft-footer .tpft-site-link.sapMLnk:hover,
+.tpft-footer .tpft-site-link.sapMLnk:active,
+.tpft-footer .tpft-site-link.sapMLnk:focus,
+.tpft-footer .tpft-site-link.sapMLnk:focus-within,
+.tpft-footer .tpft-site-link.sapMLnk:visited,
+.tpft-footer .tpft-site-link.sapMLnk .sapMLnkText {
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    -webkit-tap-highlight-color: transparent !important;
 }
 
 /* accordion buttons */
@@ -16866,6 +16882,38 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     flex-direction: column;
 }
 
+/* sub-section inside a footer column (e.g. Help & Guides inside Actions) */
+
+.tpft-footer .tpft-subsection {
+    display: none;
+    flex-direction: column;
+    margin: 8px 0 4px;
+    padding-top: 2px;
+}
+
+.tpft-footer .tpft-section.tpft-open .tpft-subsection {
+    display: flex;
+}
+
+.tpft-footer .tpft-subhead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    padding: 2px 0 4px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.tpft-footer .tpft-subhead-icon {
+    flex: 0 0 auto;
+    color: #ffffff;
+    font-size: 19px;
+    line-height: 1;
+}
+
 .tpft-footer .tpft-list .sapMLnk {
     position: relative;
     display: block;
@@ -16882,6 +16930,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     box-shadow: none !important;
     outline: 0 !important;
     -webkit-tap-highlight-color: transparent !important;
+    transition: transform .18s ease;
 }
 
 .tpft-footer .tpft-list .sapMLnk .sapMLnkText {
@@ -16904,14 +16953,15 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 .tpft-footer .tpft-list .sapMLnk:hover,
 .tpft-footer .tpft-list .sapMLnk:focus {
-    color: var(--tpft-accent) !important;
+    color: #ffffff !important;
     text-decoration: none !important;
+    transform: translateY(-1px);
 }
 
 .tpft-footer .tpft-list .sapMLnk:hover::before,
 .tpft-footer .tpft-list .sapMLnk:focus::before {
-    border-right-color: var(--tpft-accent);
-    border-top-color: var(--tpft-accent);
+    border-right-color: rgba(255, 255, 255, .85);
+    border-top-color: rgba(255, 255, 255, .85);
 }
 
 /* social icons row */
@@ -16988,12 +17038,14 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     white-space: nowrap;
     cursor: pointer;
     touch-action: pan-y;
+    transition: transform .18s ease;
 }
 
 .tpft-footer .tpft-manual-link.sapMLnk:hover,
 .tpft-footer .tpft-manual-link.sapMLnk:focus {
-    color: var(--tpft-accent) !important;
+    color: #ffffff !important;
     text-decoration: none;
+    transform: translateY(-1px);
 }
 
 .tpft-footer .tpft-lang {
@@ -17044,7 +17096,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
         padding-right: 0;
     }
 
-    .tpft-footer .tpft-section:not(.tpft-brand-left) {
+    .tpft-footer .tpft-section:not(.tpft-brand-right) {
         border-left: 1px solid var(--tpft-line);
     }
 
@@ -17121,6 +17173,30 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
         left: 2px;
     }
 
+    /* sub-section header mirrors the section heading on desktop */
+    .tpft-footer .tpft-subsection {
+        display: flex;
+        margin: 10px 0 4px;
+        padding-top: 2px;
+    }
+
+    .tpft-footer .tpft-subhead {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 6px;
+        padding: 2px 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .tpft-footer .tpft-subhead-icon {
+        flex: 0 0 auto;
+        margin-bottom: 0;
+        text-align: left;
+        font-size: 19px;
+    }
+
     .tpft-footer .tpft-social-row {
         margin-top: 26px;
     }
@@ -17183,6 +17259,10 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
     .tpft-footer .tpft-acc-btn {
         width: 100%;
+    }
+
+    .tpft-footer .tpft-subhead {
+        padding-left: 12px;
     }
 
     /* On mobile/tablet show controls first and copyright last (bottom of footer) */
@@ -17373,7 +17453,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 .tpft-footer .tpft-manual-link.sapMLnk.sapMLnkActive .sapMLnkText {
     background: transparent !important;
     background-color: transparent !important;
-    color: var(--tpft-accent) !important;
+    color: #ffffff !important;
 }
 
 /* Social icons inside the left KVriksha brand block sit below the tagline/link */
@@ -17433,8 +17513,8 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 .tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:hover::before,
 .tpft-footer .tpft-right-links .tpft-manual-link.sapMLnk:focus::before {
-    border-right-color: var(--tpft-accent);
-    border-top-color: var(--tpft-accent);
+    border-right-color: rgba(255, 255, 255, .85);
+    border-top-color: rgba(255, 255, 255, .85);
 }
 
 /* Keep Steps Guide and User Manual side by side */
