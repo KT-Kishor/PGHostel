@@ -16141,7 +16141,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 @media (min-width: 1024px) {
     .subscriptionPackageGrid.sapMFlexBox {
-        grid-template-columns: repeat(3, minmax(0, 450px));
+        grid-template-columns: repeat(3, minmax(0, 540px));
     }
 }
 

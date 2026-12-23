@@ -77,7 +77,7 @@
                                 id="idGoToInvoiceBtn"
                                 text="{i18n>goToInvoice}"
                                 type="Emphasized"
-                                class="myUnifiedBtn"
+                                class="myUnifiedBtn sapUiMediumMarginEnd"
                                 enabled="{= !!${subscriptionHistoryRecord>/SelectedInvNo} }"
                                 press="onGoToInvoice"
                             />
