@@ -21,7 +21,7 @@
                 class="subscriptionPackages"
                 visible="{PageModeModel>/IsApplySubscription}"
             >
-                <!-- TITLE + BUTTON -->
+                <!-- TITLE -->
                 <HBox
                     justifyContent="SpaceBetween"
                     alignItems="Center"
@@ -32,11 +32,6 @@
                         level="H2"
                         class="trialPackageTitle"
                     />
-                    <Button
-                        text="{i18n>subscriptionHistoryButton}"
-                        press="onSubscriptionHistory"
-                        class="myUnifiedBtn insuranceBuyBtn insuranceIconGap healthInsuranceFooterButton"
-                    />
                     <!-- <Button
                         text="Add Package"
                         visible="{= ${LoginModel>/Role} === 'Admin' &amp;&amp; !${PageModeModel>/IsUpgradeMode} }"
@@ -45,14 +40,36 @@
                         class="subscribeBtn"
                     /> -->
                 </HBox>
-                <!-- UPGRADE CONTEXT BANNER -->
-                <MessageStrip visible="{PageModeModel>/IsUpgradeMode}" 
-                  class="sapUiSmallMarginBottom Messagestripcolor" 
-                 text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue}.toFixed(2) + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }"/>
+                <!-- UPGRADE CONTEXT BANNER + HISTORY BUTTON -->
+                <FlexBox
+                    class="subscriptionTopRow"
+                    justifyContent="Start"
+                    alignItems="End"
+                    wrap="NoWrap"
+                >
+                    <MessageStrip
+                        visible="{PageModeModel>/IsUpgradeMode}"
+                        class="Messagestripcolor subscriptionUpgradeBanner"
+                        text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue}.toFixed(2) + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }">
+                        <layoutData>
+                            <FlexItemData growFactor="1" shrinkFactor="1" minWidth="0"/>
+                        </layoutData>
+                    </MessageStrip>
+                    <Button
+                        text="{i18n>subscriptionHistoryButton}"
+                        press="onSubscriptionHistory"
+                        class="myUnifiedBtn insuranceBuyBtn insuranceIconGap healthInsuranceFooterButton subscriptionHistoryBtn"
+                    >
+                        <layoutData>
+                            <FlexItemData growFactor="0" shrinkFactor="0"/>
+                        </layoutData>
+                    </Button>
+                </FlexBox>
                 <!-- PACKAGE CARD GRID -->
 
 <FlexBox
     class="subscriptionPackageGrid"
+    justifyContent="Center"
     renderType="Bare"
     items="{path: 'packageModel>/'}">
 

@@ -16078,6 +16078,44 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     margin: 2rem;
 }
 
+.subscriptionTopRow.sapMFlexBox {
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.subscriptionUpgradeBanner.sapMMsgStrip {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0 !important;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.subscriptionTopRow .subscriptionHistoryBtn.insuranceBuyBtn {
+    flex: 0 0 auto;
+    margin: 0 !important;
+}
+
+@media (max-width: 600px) {
+    .subscriptionTopRow.sapMFlexBox {
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
+
+    .subscriptionUpgradeBanner.sapMMsgStrip {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    .subscriptionTopRow .subscriptionHistoryBtn.insuranceBuyBtn {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+}
+
 .subscriptionPackageGrid.sapMFlexBox {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -16408,6 +16446,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 .Messagestripcolor .sapMText {
     color: #ffffff !important;
     font-weight: 600 !important;
+    line-height: 1.7 !important;
 }
 
 .Messagestripcolor .sapMMsgStripIcon {
@@ -16897,8 +16936,9 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 .tpft-footer .tpft-subhead {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
     margin: 0 0 6px;
     padding: 2px 0 4px;
     color: #ffffff;
@@ -16908,9 +16948,11 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 }
 
 .tpft-footer .tpft-subhead-icon {
+    display: block;
     flex: 0 0 auto;
+    margin-bottom: 10px;
     color: #ffffff;
-    font-size: 19px;
+    font-size: 26px;
     line-height: 1;
 }
 
@@ -17077,7 +17119,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
     .tpft-footer .tpft-main {
         display: grid;
-        grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 250px;
+        grid-template-columns: 280px repeat(3, minmax(0, 1fr)) 280px;
         gap: 0;
         max-width: none;
         margin: 0;
@@ -17182,19 +17224,21 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
     .tpft-footer .tpft-subhead {
         display: flex;
-        align-items: center;
-        gap: 9px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
         margin: 0 0 6px;
-        padding: 2px 0;
+        padding: 2px 0 4px;
         font-size: 1rem;
         font-weight: 700;
     }
 
     .tpft-footer .tpft-subhead-icon {
+        display: block;
         flex: 0 0 auto;
-        margin-bottom: 0;
+        margin-bottom: 10px;
         text-align: left;
-        font-size: 19px;
+        font-size: 26px;
     }
 
     .tpft-footer .tpft-social-row {
@@ -17215,7 +17259,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     }
 
     .tpft-footer .tpft-main {
-        grid-template-columns: 290px repeat(3, minmax(0, 1fr)) 300px;
+        grid-template-columns: 300px repeat(3, minmax(0, 1fr)) 300px;
     }
 
     .tpft-footer .tpft-section {
@@ -17361,9 +17405,18 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     height: auto !important;
 }
 
-/* Instagram icon now sits inside the right StayVriksha brand block */
+/* Social icons now sit inside the right StayVriksha brand block */
 .tpft-footer .tpft-brand-right .tpft-social {
     margin-top: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tpft-footer .tpft-brand-right .tpft-social a {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 16px;
 }
 
 /* Step Guide is now a regular footer link (same class as User Manual) */
@@ -17612,11 +17665,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 /* Desktop: keep Steps Guide and User Manual side by side on one row */
 @media (min-width: 1100px) {
     .tpft-footer .tpft-main {
-        grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 300px;
-    }
-
-    .tpft-footer .tpft-section:last-child {
-        padding-left: 24px;
+        grid-template-columns: 280px repeat(3, minmax(0, 1fr)) 280px;
     }
 
     .tpft-footer .tpft-right-links {
@@ -17690,21 +17739,21 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 /* ===== TilePage footer: redistribute desktop columns when Activities is hidden ===== */
 @media (min-width: 1100px) {
     .tpft-footer .tpft-main {
-        grid-template-columns: 240px repeat(3, minmax(0, 1fr)) 300px;
+        grid-template-columns: 280px repeat(3, minmax(0, 1fr)) 280px;
     }
 
     .tpft-footer .tpft-main:not(:has(.tpft-activities)) {
-        grid-template-columns: 240px repeat(2, minmax(0, 1fr)) 300px;
+        grid-template-columns: 280px repeat(2, minmax(0, 1fr)) 280px;
     }
 }
 
 @media (min-width: 1500px) {
     .tpft-footer .tpft-main {
-        grid-template-columns: 290px repeat(3, minmax(0, 1fr)) 300px;
+        grid-template-columns: 300px repeat(3, minmax(0, 1fr)) 300px;
     }
 
     .tpft-footer .tpft-main:not(:has(.tpft-activities)) {
-        grid-template-columns: 290px repeat(2, minmax(0, 1fr)) 300px;
+        grid-template-columns: 300px repeat(2, minmax(0, 1fr)) 300px;
     }
 }
 
