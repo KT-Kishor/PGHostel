@@ -29,16 +29,10 @@ sap.ui.define([
             // =====================================================
 
             onInit: function () {
-                var oRouter = this.getOwnerComponent().getRouter();
-                ["RouteSubscriptionInvoiceDetails",
-                    "RouteSubscriptionInvoiceDetailsWithSubscription",
-                    "RouteSubscriptionInvoiceDetailsFrom",
-                    "RouteSubscriptionInvoiceDetailsLegacy"].forEach(function (sRoute) {
-                    var oRoute = oRouter.getRoute(sRoute);
-                    if (oRoute) {
-                        oRoute.attachMatched(this._onRouteMatched, this);
-                    }
-                }, this);
+                this.getOwnerComponent()
+                    .getRouter()
+                    .getRoute("RouteSubscriptionInvoiceDetails")
+                    .attachMatched(this._onRouteMatched, this);
             },
 
             _onRouteMatched: async function (oEvent) {
@@ -57,6 +51,8 @@ sap.ui.define([
 );
 
                 const oArguments = oEvent.getParameter("arguments") || {};
+
+                var nUserID=oArguments.UserID
 
                 const sInvoiceNo = decodeURIComponent(
                     oArguments.sPath || ""
@@ -81,14 +77,14 @@ sap.ui.define([
 
                     const oLoginModel = oView.getModel("LoginModel");
 
-                    const sUserID = oLoginModel &&
+                    var sUserID = oLoginModel &&
                         oLoginModel.getProperty("/UserID");
 
                     if (!sUserID) {
                         throw new Error("User ID not found.");
                     }
                     if(this.getView().getModel("LoginModel").getData().Role==="SuperAdmin"){
-                         sUserID=NUserID
+                          sUserID=nUserID
                     }
 
                     const [
@@ -3226,15 +3222,6 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             // =====================================================
 
             onNavBack: function () {
-
-                if (this._sNavSource === "SubscriptionHistoryRecord" && this._sNavSubscriptionId) {
-                    this.getOwnerComponent()
-                        .getRouter()
-                        .navTo("RouteSubscriptionHistoryRecord", {
-                            SubscriptionID: encodeURIComponent(btoa(this._sNavSubscriptionId))
-                        });
-                    return;
-                }
 
                 this.getOwnerComponent()
                     .getRouter()
