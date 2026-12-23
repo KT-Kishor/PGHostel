@@ -3274,7 +3274,7 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
         },
 
         TileV_onpressSubscriptionHistory: function () {
-            this.getRouter().navTo("RouteSubscriptionHistory");
+            this.getRouter().navTo("RouteSubscriptionHistoryDetails");
         },
 
         onRPResetPasswordPress: async function () {

@@ -39,6 +39,8 @@ sap.ui.define([
                 const sSubscriptionId = atob(decodeURIComponent(
                     (oEvent.getParameter("arguments") || {}).SubscriptionID || ""
                 )).trim();
+                const sRole = String(this.getModel("LoginModel").getProperty("/Role") || "").trim();
+                const bIsSuperAdmin = sRole === "SuperAdmin";
                 const sEmail = String(this.getModel("LoginModel").getProperty("/EmailID") || "").trim();
                 const sName = String(
                     this.getModel("LoginModel").getProperty("/UserName") ||
@@ -51,12 +53,12 @@ sap.ui.define([
                 oModel.setProperty("/Name", sName);
                 oModel.setProperty("/Email", sEmail);
 
-                if (!sSubscriptionId || !sEmail) {
+                if (!sSubscriptionId || (!bIsSuperAdmin && !sEmail)) {
                     this._setRows([]);
                     return;
                 }
 
-                const aRows = await this._fetchJoinedRows(sEmail, sSubscriptionId);
+                const aRows = await this._fetchJoinedRows(bIsSuperAdmin ? "" : sEmail, sSubscriptionId);
                 this._setRows(aRows);
             } catch (err) {
                 MessageToast.show(err.message || err.responseText || this._text("subscriptionHistoryLoadFailed"));
@@ -67,9 +69,8 @@ sap.ui.define([
         },
 
         _fetchJoinedRows: async function (sEmail, sSubscriptionId) {
-            const oHistoryResponse = await this.ajaxReadWithJQuery("SubscriptionHistory", {
-                VendorEmail: sEmail
-            }, false);
+            const oFilter = sEmail ? { VendorEmail: sEmail } : {};
+            const oHistoryResponse = await this.ajaxReadWithJQuery("SubscriptionHistory", oFilter, false);
 
             if (oHistoryResponse?.success === false || oHistoryResponse?.error) {
                 throw new Error(this._text("subscriptionHistoryLoadFailed"));

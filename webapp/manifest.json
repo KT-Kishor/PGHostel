@@ -565,13 +565,6 @@
           ]
         },
         {
-          "name": "RouteSubscriptionHistory",
-          "pattern": "SubscriptionHistory",
-          "target": [
-            "TargetSubscriptionHistory"
-          ]
-        },
-        {
           "name": "RouteSubscriptionHistoryDetails",
           "pattern": "SubscriptionHistoryDetails",
           "target": [
@@ -677,13 +670,6 @@
           "clearControlAggregation": false,
           "viewId": "ManagePackages",
           "viewName": "ManagePackages"
-        },
-        "TargetSubscriptionHistory": {
-          "viewType": "XML",
-          "transition": "slide",
-          "clearControlAggregation": false,
-          "viewId": "SubscriptionHistory",
-          "viewName": "SubscriptionHistory"
         },
         "TargetSubscriptionHistoryDetails": {
           "viewType": "XML",

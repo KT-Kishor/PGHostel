@@ -18,9 +18,12 @@ sap.ui.define([
             this.setModel(new JSONModel({ items: [], count: 0 }), "subscriptionHistoryDetails");
             this.setModel(new JSONModel([]), "subscriptionHistoryDetailsPackages");
             this.setModel(new JSONModel([]), "subscriptionHistoryDetailsSubscriptions");
+            this.setModel(new JSONModel([]), "subscriptionHistoryDetailsVendors");
+            this.setModel(new JSONModel({ isSuperAdmin: false }), "subscriptionHistoryDetailsUI");
             this._aCachedRows = [];
             this._packageOptions = new Set();
             this._subscriptionOptions = new Set();
+            this._vendorOptions = new Map();
             this.getOwnerComponent().getRouter().getRoute("RouteSubscriptionHistoryDetails").attachPatternMatched(this._onRouteMatched, this);
         },
 
@@ -31,22 +34,28 @@ sap.ui.define([
                     return;
                 }
 
+                const sRole = String(this.getModel("LoginModel").getProperty("/Role") || "").trim();
+                const bIsSuperAdmin = sRole === "SuperAdmin";
                 const sEmail = String(this.getModel("LoginModel").getProperty("/EmailID") || "").trim();
                 this._aCachedRows = [];
                 this._packageOptions = new Set();
                 this._subscriptionOptions = new Set();
+                this._vendorOptions = new Map();
                 this.getModel("subscriptionHistoryDetailsPackages").setData([]);
                 this.getModel("subscriptionHistoryDetailsSubscriptions").setData([]);
+                this.getModel("subscriptionHistoryDetailsVendors").setData([]);
+                this.getModel("subscriptionHistoryDetailsUI").setProperty("/isSuperAdmin", bIsSuperAdmin);
                 this._resetFilterControls();
-                if (!sEmail) {
+                if (!bIsSuperAdmin && !sEmail) {
                     this._setRows([]);
                     return;
                 }
 
-                const aRows = await this._fetchSubscriptionHistory(sEmail);
+                const aRows = await this._fetchSubscriptionHistory(bIsSuperAdmin ? "" : sEmail);
                 this._aCachedRows = this._deduplicateBySubscriptionId(aRows);
                 this._buildSubscriptionOptions(this._aCachedRows);
                 this._buildPackageOptions(this._aCachedRows);
+                this._buildVendorOptions(this._aCachedRows);
                 this._applyLocalFilters();
             } catch (err) {
                 MessageToast.show(err.message || err.responseText || this._text("subscriptionHistoryLoadFailed"));
@@ -57,9 +66,8 @@ sap.ui.define([
         },
 
         _fetchSubscriptionHistory: async function (sEmail) {
-            const oResponse = await this.ajaxReadWithJQuery("SubscriptionHistory", {
-                VendorEmail: sEmail
-            }, false);
+            const oFilter = sEmail ? { VendorEmail: sEmail } : {};
+            const oResponse = await this.ajaxReadWithJQuery("SubscriptionHistory", oFilter, false);
 
             if (oResponse?.success === false || oResponse?.error) {
                 throw new Error(this._text("subscriptionHistoryLoadFailed"));
@@ -125,7 +133,7 @@ sap.ui.define([
         },
 
         _clearTextFilters: function () {
-            ["SHD_subscriptionIdFilter", "SHD_packageFilter", "SHD_statusFilter"].forEach(function (sId) {
+            ["SHD_vendorFilter", "SHD_subscriptionIdFilter", "SHD_packageFilter", "SHD_statusFilter"].forEach(function (sId) {
                 const oControl = this.byId(sId);
                 if (!oControl) {
                     return;
@@ -166,11 +174,14 @@ sap.ui.define([
         },
 
         _getFilterCriteria: function () {
+            const oVendor = this.byId("SHD_vendorFilter");
             const oSubscriptionId = this.byId("SHD_subscriptionIdFilter");
             const oPackage = this.byId("SHD_packageFilter");
             const oStatus = this.byId("SHD_statusFilter");
             const oRange = this.byId("SHD_dateRange");
 
+            const sVendorKey = oVendor ? String(oVendor.getSelectedKey() || "").trim() : "";
+            const sVendorValue = oVendor ? String(oVendor.getValue() || "").trim() : "";
             const sSubKey = oSubscriptionId ? String(oSubscriptionId.getSelectedKey() || "").trim() : "";
             const sSubValue = oSubscriptionId ? String(oSubscriptionId.getValue() || "").trim() : "";
             const sPackageKey = oPackage ? String(oPackage.getSelectedKey() || "").trim() : "";
@@ -188,6 +199,8 @@ sap.ui.define([
             }
 
             return {
+                VendorKey: sVendorKey,
+                VendorText: sVendorKey ? "" : sVendorValue,
                 SubscriptionID: sSubKey || sSubValue,
                 PackageKey: sPackageKey,
                 PackageText: sPackageKey ? "" : sPackageValue,
@@ -219,6 +232,21 @@ sap.ui.define([
         },
 
         _matchesCriteria: function (oRow, oCriteria) {
+            if (oCriteria.VendorKey || oCriteria.VendorText) {
+                const sEmail = String(oRow.VendorEmail || "").trim();
+                const sName = String(oRow.VendorName || "").trim();
+                const sGroup = sEmail && sName ? sEmail + " (" + sName + ")" : (sEmail || sName);
+                if (oCriteria.VendorKey) {
+                    if (sEmail.toLowerCase() !== oCriteria.VendorKey.toLowerCase()) {
+                        return false;
+                    }
+                } else {
+                    const sSearch = oCriteria.VendorText.toLowerCase();
+                    if (sGroup.toLowerCase().indexOf(sSearch) === -1) {
+                        return false;
+                    }
+                }
+            }
             if (oCriteria.SubscriptionID) {
                 if (String(oRow.SubscriptionID || "").toLowerCase().indexOf(oCriteria.SubscriptionID.toLowerCase()) === -1) {
                     return false;
@@ -289,6 +317,38 @@ sap.ui.define([
                     return { PackageName: PackageName };
                 })
             );
+        },
+
+        _buildVendorOptions: function (aRows) {
+            (aRows || []).forEach(function (oRow) {
+                const sEmail = String(oRow.VendorEmail || "").trim();
+                const sName = String(oRow.VendorName || "").trim();
+                if (!sEmail && !sName) {
+                    return;
+                }
+                const sKey = sEmail || sName;
+                if (!this._vendorOptions.has(sKey)) {
+                    this._vendorOptions.set(sKey, {
+                        VendorEmail: sEmail,
+                        VendorName: sName
+                    });
+                }
+            }, this);
+
+            const aVendors = Array.from(this._vendorOptions.values()).sort(function (a, b) {
+                return String(a.VendorEmail || a.VendorName || "").localeCompare(String(b.VendorEmail || b.VendorName || ""));
+            });
+            this.getModel("subscriptionHistoryDetailsVendors").setData(aVendors);
+
+            const oVendorCombo = this.byId("SHD_vendorFilter");
+            if (oVendorCombo) {
+                oVendorCombo.setFilterFunction(function (sTerm, oItem) {
+                    const sSearch = String(sTerm || "").toLowerCase();
+                    const sText = String(oItem.getText() || "").toLowerCase();
+                    const sAdditional = String(oItem.getAdditionalText() || "").toLowerCase();
+                    return sText.indexOf(sSearch) > -1 || sAdditional.indexOf(sSearch) > -1;
+                });
+            }
         },
 
         _applyLocalFilters: function () {
