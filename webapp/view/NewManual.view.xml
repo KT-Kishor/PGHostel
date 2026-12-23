@@ -209,13 +209,16 @@
 				</HBox>
 
 				<!-- ===== Quick links footer ===== -->
-				<VBox class="quickLinksWrap">
+				<!-- <VBox class="quickLinksWrap">
 					<core:Fragment
 						fragmentName="sap.ui.com.project1.fragment.quicklinks"
 						type="XML" />
-				</VBox>
+				</VBox> -->
 			</VBox>
 		</content>
+		<footer>
+			<core:Fragment fragmentName="sap.ui.com.project1.fragment.AppFooter" type="XML"/>
+		</footer>
 	</Page>
 
 </mvc:View>

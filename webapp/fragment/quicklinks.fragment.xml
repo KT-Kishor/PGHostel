@@ -41,183 +41,194 @@
             </HBox>
         </HBox>
 
-        <!-- Main Footer -->
-        <HBox
-            class="svFooterMain"
-            width="100%"
-            wrap="Wrap"
-            justifyContent="SpaceBetween"
-            alignItems="Start">
+        <!-- TilePage-matched footer body -->
+        <VBox class="tpft-footer svQuickFooterBody" width="100%">
 
-            <!-- Company Information -->
-            <VBox class="svFooterColumn svBrandColumn">
-                <HBox
-                    class="svBrandLogo"
-                    alignItems="Center">
+            <HBox renderType="Bare" class="tpft-main">
 
-                  
-<Image
-        src="../image/Tree.png" 
-        width="40px" 
-        height="30px"
-        class="svBrandIcon" />
-                 <FormattedText
-    htmlText="{i18n>stayVrikshaBrand}"
-    class="svBrandName"/>
-                        
-                </HBox>
+                <!-- ============ LEFT BRAND: STAYVRIKSHA ============ -->
+                <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-right">
+                    <Image
+                        src="../image/SVLogo.png"
+                        class="tpft-logo tpft-logo-sv"
+                        alt="StayVriksha logo"/>
 
-                <Text
-                    text="{i18n>FindhostelshotelsPGsandapartmentsyoucantrust}"
-                    class="svBrandDescription"/>
+                    <HBox renderType="Bare" class="tpft-tag-row">
+                        <Text text="{i18n>yourNewHomeAwayFromHome}" class="tpft-tagline" textAlign="Center"/>
+                    </HBox>
 
-                <Title text="{i18n>Followus}" level="H5"/>
+                    <HBox renderType="Bare" class="tpft-social" justifyContent="Center" alignItems="Center">
+                        <core:HTML
+                            content="&lt;a href='https://www.instagram.com/StayVriksha/' target='_blank' rel='noopener noreferrer' aria-label='Instagram'&gt;&lt;i class='fab fa-instagram'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                        <core:HTML content="&lt;a href='https://www.youtube.com/@KalpavrikshaTechnologies' target='_blank' rel='noopener noreferrer' aria-label='YouTube'&gt;&lt;i class='fa-brands fa-youtube'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                        <core:HTML content="&lt;a href='https://wa.me/919686145959?text=Hello%20Kalpavriksha%20Technologies' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp'&gt;&lt;i class='fa-brands fa-whatsapp'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                        <core:HTML content="&lt;a href='https://www.whatsapp.com/channel/0029Vb9zvuvHAdNa1W6yDX1u' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp Channel'&gt;&lt;i class='fa-solid fa-bullhorn'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    </HBox>
+                </VBox>
 
-             <HBox
-    renderType="Bare"
-    class="svSocialLinks kvSocial"
-    alignItems="Center"
-    wrap="Wrap"
->
-  <core:HTML content="&lt;a href='https://www.linkedin.com/company/kalpavriksha-technologies/' target='_blank' rel='noopener noreferrer' aria-label='LinkedIn'&gt;&lt;i class='fa-brands fa-linkedin-in'&gt;&lt;/i&gt;&lt;/a&gt;" />
-<core:HTML content="&lt;a href='https://www.youtube.com/@KalpavrikshaTechnologies' target='_blank' rel='noopener noreferrer' aria-label='YouTube'&gt;&lt;i class='fa-brands fa-youtube'&gt;&lt;/i&gt;&lt;/a&gt;" />
-<core:HTML content="&lt;a href='https://wa.me/919686145959?text=Hello%20Kalpavriksha%20Technologies' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp'&gt;&lt;i class='fa-brands fa-whatsapp'&gt;&lt;/i&gt;&lt;/a&gt;" />
-<core:HTML content="&lt;a href='https://www.whatsapp.com/channel/0029Vb9zvuvHAdNa1W6yDX1u' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp Channel'&gt;&lt;i class='fa-solid fa-bullhorn'&gt;&lt;/i&gt;&lt;/a&gt;" />
-<core:HTML content="&lt;a href='https://www.instagram.com/StayVriksha/' target='_blank' rel='noopener noreferrer' aria-label='Instagram'&gt;&lt;i class='fa-brands fa-instagram'&gt;&lt;/i&gt;&lt;/a&gt;" />
-</HBox>
-            </VBox>
+                <!-- ============ QUICK LINKS ============ -->
+                <VBox renderType="Bare" class="tpft-section">
+                    <core:HTML
+                        afterRendering=".onSvFooterAccRendered"
+                        content="&lt;button type='button' class='tpft-acc-btn' aria-expanded='false'&gt;&lt;i class='fas fa-layer-group tpft-acc-icon' aria-hidden='true'&gt;&lt;/i&gt;&lt;span&gt;{i18n>Quicklinks}&lt;/span&gt;&lt;i class='fas fa-chevron-down tpft-chev' aria-hidden='true'&gt;&lt;/i&gt;&lt;/button&gt;"/>
 
-            <!-- Quick Links -->
-            <VBox class="svFooterColumn">
-                <Title text="{i18n>Quicklinks}" level="H5"/>
-                <Link text="{i18n>quickHome}" press="onfooterhometabselect" class="tealTextLink svFooterWhiteLink"/>
-                <Link text="{i18n>rooms}" press="onfootertabselect" class="tealTextLink svFooterWhiteLink"/>
-                <Link text="{i18n>contact}" press="onfootercontacttabselect" class="tealTextLink svFooterWhiteLink"/>
-                <Link text="{i18n>userManualTitle}" press="onUsermanualPress" class="tealTextLink svFooterWhiteLink"/>
-                <Link text="{i18n>adminVendorRegistration}" press="onAdminSIGNUP" class="tealTextLink svFooterWhiteLink"/>
-            </VBox>
+                    <VBox renderType="Bare" class="tpft-list">
+                        <Link text="{i18n>quickHome}" press="onfooterhometabselect" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button"/>
+                        <Link text="{i18n>rooms}" press="onfootertabselect" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button"/>
+                        <Link text="{i18n>contact}" press="onfootercontacttabselect" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button"/>
+                        <Link text="{i18n>userManualTitle}" press="onUsermanualPress" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button"/>
+                        <Link text="{i18n>adminVendorRegistration}" press="onAdminSIGNUP" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button"/>
+                    </VBox>
+                </VBox>
 
-            <!-- Policies -->
-            <VBox class="svFooterColumn">
-                <Link
-                    text="{i18n>policiesTitle}"
-                    press="onPoliciesPress"
-                    class="svFooterColumnTitle tealTextLink svFooterWhiteLink"  />
-                <Link text="{i18n>policyLinkTerms}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink">
-                    <customData>
-                        <core:CustomData
-                            key="policyId"
-                            value="terms"
-                            writeToDom="true"/>
-                    </customData>
-                </Link>
-                <Link text="{i18n>policyLinkPrivacy}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink">
-                    <customData>
-                        <core:CustomData
-                            key="policyId"
-                            value="privacy"
-                            writeToDom="true"/>
-                    </customData>
-                </Link>
-                <Link text="{i18n>policyLinkRefund}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink">
-                    <customData>
-                        <core:CustomData
-                            key="policyId"
-                            value="refund"
-                            writeToDom="true"/>
-                    </customData>
-                </Link>
-                <Link text="{i18n>policyLinkVendor}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink">
-                    <customData>
-                        <core:CustomData
-                            key="policyId"
-                            value="vendor"
-                            writeToDom="true"/>
-                    </customData>
-                </Link>
-                <Link text="{i18n>policyLinkGrievance}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink">
-                    <customData>
-                        <core:CustomData
-                            key="policyId"
-                            value="grievance"
-                            writeToDom="true"/>
-                    </customData>
-                </Link>
-            </VBox>
-
-            <!-- Contact Information -->
-            <VBox class="svFooterColumn svContactColumn">
-                <Title text="{i18n>Contactus}" level="H5"/>
-
-                <HBox alignItems="Start" class="svContactRow">
-                    <core:Icon src="sap-icon://email" size="1rem" class="globecss"/>
-                    <VBox>
-                        <Text text="{i18n>resetPasswordEmailFilter}"/>
+                <!-- ============ POLICIES ============ -->
+                <VBox renderType="Bare" class="tpft-section tpft-policies-section">
+                    <HBox renderType="Bare" class="tpft-head-link" alignItems="Center">
+                        <HBox renderType="Bare" class="tpft-head-icon-wrap" alignItems="Center" justifyContent="Center">
+                            <core:HTML
+                                content="&lt;i class='fas fa-shield-halved tpft-acc-icon' aria-hidden='true'&gt;&lt;/i&gt;"/>
+                        </HBox>
                         <Link
-                            text="admin@stayvriksha.in"
-                            href="mailto:admin@stayvriksha.in" class="tealTextLink svFooterWhiteLink"/>
+                            text="{i18n>policiesTitle}"
+                            press="onPoliciesPress"
+                            class="tpft-head-link-text"
+                            wrapping="true"/>
+                        <HBox renderType="Bare" class="tpft-head-toggle-wrap" alignItems="Center" justifyContent="Center">
+                            <core:HTML
+                                afterRendering=".onSvFooterAccRendered"
+                                content="&lt;button type='button' class='tpft-acc-toggle' aria-expanded='false' aria-label='{i18n>policiesTitle}'&gt;&lt;i class='fas fa-chevron-down tpft-chev' aria-hidden='true'&gt;&lt;/i&gt;&lt;/button&gt;"/>
+                        </HBox>
+                    </HBox>
+
+                    <VBox renderType="Bare" class="tpft-list">
+                        <Link text="{i18n>policyLinkTerms}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button">
+                            <customData>
+                                <core:CustomData
+                                    key="policyId"
+                                    value="terms"
+                                    writeToDom="true"/>
+                            </customData>
+                        </Link>
+                        <Link text="{i18n>policyLinkPrivacy}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button">
+                            <customData>
+                                <core:CustomData
+                                    key="policyId"
+                                    value="privacy"
+                                    writeToDom="true"/>
+                            </customData>
+                        </Link>
+                        <Link text="{i18n>policyLinkRefund}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button">
+                            <customData>
+                                <core:CustomData
+                                    key="policyId"
+                                    value="refund"
+                                    writeToDom="true"/>
+                            </customData>
+                        </Link>
+                        <Link text="{i18n>policyLinkVendor}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button">
+                            <customData>
+                                <core:CustomData
+                                    key="policyId"
+                                    value="vendor"
+                                    writeToDom="true"/>
+                            </customData>
+                        </Link>
+                        <Link text="{i18n>policyLinkGrievance}" press="onPolicyLinkPress" class="tealTextLink svFooterWhiteLink" wrapping="true" accessibleRole="Button">
+                            <customData>
+                                <core:CustomData
+                                    key="policyId"
+                                    value="grievance"
+                                    writeToDom="true"/>
+                            </customData>
+                        </Link>
                     </VBox>
-                </HBox>
+                </VBox>
 
-                <HBox alignItems="Start" class="svContactRow">
-                    <core:Icon src="sap-icon://map" size="1rem" class="globecss"/>
-                    <VBox>
-                        <Text text="{i18n>adminBookingECAddress}"/>
-                        <Text
-                            text="{i18n>companyadrress}"/>
+                <!-- ============ CONTACT ============ -->
+                <VBox renderType="Bare" class="tpft-section tpft-contact-section">
+                    <core:HTML
+                        afterRendering=".onSvFooterAccRendered"
+                        content="&lt;button type='button' class='tpft-acc-btn' aria-expanded='false'&gt;&lt;i class='fas fa-headset tpft-acc-icon' aria-hidden='true'&gt;&lt;/i&gt;&lt;span&gt;{i18n>Contactus}&lt;/span&gt;&lt;i class='fas fa-chevron-down tpft-chev' aria-hidden='true'&gt;&lt;/i&gt;&lt;/button&gt;"/>
+
+                    <VBox renderType="Bare" class="tpft-panel">
+                        <HBox alignItems="Start" class="svContactRow">
+                            <core:Icon src="sap-icon://email" size="1rem" class="globecss"/>
+                            <VBox>
+                                <Text text="{i18n>resetPasswordEmailFilter}"/>
+                                <Link
+                                    text="admin@stayvriksha.in"
+                                    href="mailto:admin@stayvriksha.in" class="tealTextLink svFooterWhiteLink"/>
+                            </VBox>
+                        </HBox>
+
+                        <HBox alignItems="Start" class="svContactRow">
+                            <core:Icon src="sap-icon://map" size="1rem" class="globecss"/>
+                            <VBox>
+                                <Text text="{i18n>adminBookingECAddress}"/>
+                                <Text
+                                    text="{i18n>companyadrress}"/>
+                            </VBox>
+                        </HBox>
                     </VBox>
-                </HBox>
-                 <HBox class="imagelinkcss">
+                </VBox>
 
-    <Image
-        src="../image/HPFooter1.png"
-        width="30px"
-        height="30px"
-            class="treeLogoUp"
-    />
+                <!-- ============ RIGHT BRAND: KVRIKSHA ============ -->
+                <VBox renderType="Bare" class="tpft-section tpft-brand tpft-brand-left">
+                    <Image
+                        src="../image/Footerlogo.png"
+                        class="tpft-logo tpft-logo-link"
+                        alt="KVriksha logo"
+                        press="onTileFooterLogoPress">
+                        <customData>
+                            <core:CustomData key="url" value="https://www.kalpavrikshatechnologies.com/"/>
+                        </customData>
+                    </Image>
 
-   <core:HTML
-                    content="&lt;div class='myUnifiedBtn'&gt;
-                        &lt;a href='https://www.kalpavrikshatechnologies.com/'
-                        class='footer-text'
-                        target='_blank'&gt;
-                        {i18n&gt;devlopby}
-                        &lt;/a&gt;
-                        &lt;/div&gt;" 
-                         />
+                    <HBox renderType="Bare" class="tpft-tag-row">
+                        <Link
+                            text="{i18n>devlopby}"
+                            href="https://www.kalpavrikshatechnologies.com/"
+                            target="_blank"
+                            wrapping="true"
+                            class="tpft-site-link tpft-tagline"/>
+                    </HBox>
 
-</HBox>
-            </VBox>
-        </HBox>
-
-        <!-- Copyright Bar -->
-        <HBox
-            class="svFooterBottom"
-            alignItems="Center"
-            justifyContent="SpaceBetween"
-            >
-
-            <Text text="{i18n>2026StayVriksharightsreserved}" class="bottomtextcolor"/>
-<!-- 
-            <FormattedText
-                htmlText="Developed by &lt;strong&gt;Kalpavriksha Technologies&lt;/strong&gt;"/> -->
-          
-
-            <HBox alignItems="Center" class="svLanguageSelector">
-                <core:Icon src="sap-icon://globe" size="1.5rem" class="globecss"/>
-                <ComboBox
-                    selectedKey="{langageModel>/key}"
-                    width="7rem"
-                    change="onLanguagePress"
-                    class="comboBoxcss"
-                    >
-                    <core:Item key="en" text="English"/>
-                    <core:Item key="kn" text="ಕನ್ನಡ"/>
-                    <core:Item key="hi" text="हिन्दी"/>
-                </ComboBox>
+                    <HBox renderType="Bare" class="tpft-social" justifyContent="Center" alignItems="Center">
+                        <core:HTML content="&lt;a href='https://www.linkedin.com/company/kalpavriksha-technologies/' target='_blank' rel='noopener noreferrer' aria-label='LinkedIn'&gt;&lt;i class='fa-brands fa-linkedin-in'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                        <core:HTML content="&lt;a href='https://www.youtube.com/@KalpavrikshaTechnologies' target='_blank' rel='noopener noreferrer' aria-label='YouTube'&gt;&lt;i class='fa-brands fa-youtube'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                        <core:HTML content="&lt;a href='https://wa.me/919686145959?text=Hello%20Kalpavriksha%20Technologies' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp'&gt;&lt;i class='fa-brands fa-whatsapp'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                        <core:HTML content="&lt;a href='https://www.whatsapp.com/channel/0029Vb9zvuvHAdNa1W6yDX1u' target='_blank' rel='noopener noreferrer' aria-label='WhatsApp Channel'&gt;&lt;i class='fa-solid fa-bullhorn'&gt;&lt;/i&gt;&lt;/a&gt;"/>
+                    </HBox>
+                </VBox>
             </HBox>
-            
-        </HBox>
+
+            <!-- ============ BOTTOM BAR ============ -->
+            <HBox
+                renderType="Bare"
+                class="tpft-bottom"
+                width="100%"
+                justifyContent="SpaceBetween"
+                alignItems="Center">
+
+                <Text text="{i18n>2026StayVriksharightsreserved}" class="tpft-copy"/>
+
+                <HBox renderType="Bare" class="tpft-bottom-right" alignItems="Center" justifyContent="Center">
+                    <HBox renderType="Bare" class="tpft-lang" alignItems="Center" justifyContent="Center">
+                        <core:Icon src="sap-icon://globe" size="1.25rem" class="tpft-lang-icon"/>
+                        <ComboBox
+                            selectedKey="{langageModel>/key}"
+                            width="7rem"
+                            change="onLanguagePress"
+                            class="tpft-lang-combo svQuickLangCombo">
+                            <core:Item key="en" text="English"/>
+                            <core:Item key="kn" text="ಕನ್ನಡ"/>
+                            <core:Item key="hi" text="हिन्दी"/>
+                        </ComboBox>
+                    </HBox>
+                </HBox>
+            </HBox>
+
+        </VBox>
 
     </VBox>
 </core:FragmentDefinition>

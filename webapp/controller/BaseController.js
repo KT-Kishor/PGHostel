@@ -1561,6 +1561,181 @@ sap.ui.define([
       if (oBtn) { oBtn.setAttribute("aria-expanded", "false"); }
     },
 
+    // ─── Shared quicklinks footer: mobile accordion + brand logo click ───────────
+    onSvFooterAccRendered: function () {
+      this._initQuickFooterLanguagePicker();
+
+      if (window._tpftAccordionInitialized) {
+        return;
+      }
+
+      window._tpftAccordionInitialized = true;
+
+      document.addEventListener("click", function (oEvent) {
+        var oToggle = oEvent.target.closest(".tpft-acc-toggle");
+        var oBtn = oToggle || oEvent.target.closest(".tpft-acc-btn");
+
+        if (!oBtn) {
+          return;
+        }
+
+        if (window.matchMedia("(min-width: 1100px)").matches) {
+          return;
+        }
+
+        var oSection = oBtn.closest(".tpft-section");
+
+        if (!oSection) {
+          return;
+        }
+
+        oEvent.preventDefault();
+
+        var bOpen = !oSection.classList.contains("tpft-open");
+
+        oSection.classList.toggle("tpft-open", bOpen);
+        oBtn.setAttribute("aria-expanded", String(bOpen));
+      });
+    },
+
+    _initQuickFooterLanguagePicker: function () {
+      if (!sap.ui.Device.system.phone) {
+        return;
+      }
+
+      var oView = this.getView();
+
+      if (!oView || !oView.findAggregatedObjects) {
+        return;
+      }
+
+      var aCombos = oView.findAggregatedObjects(true, function (oControl) {
+        return oControl.isA && oControl.isA("sap.m.ComboBox") &&
+          oControl.hasStyleClass && oControl.hasStyleClass("svQuickLangCombo");
+      });
+
+      aCombos.forEach(function (oCombo) {
+        if (oCombo._bSvQuickLangBound) {
+          return;
+        }
+
+        oCombo._bSvQuickLangBound = true;
+
+        oCombo.addEventDelegate({
+          onAfterRendering: function () {
+            this._preventSvQuickLangKeyboard(oCombo);
+          }.bind(this),
+          ontap: function () {
+            this._openSvQuickLangPopover(oCombo);
+          }.bind(this)
+        });
+
+        oCombo.open = function () {
+          this._openSvQuickLangPopover(oCombo);
+          return oCombo;
+        }.bind(this);
+
+        this._preventSvQuickLangKeyboard(oCombo);
+      }, this);
+    },
+
+    _preventSvQuickLangKeyboard: function (oCombo) {
+      var oInput = oCombo.getFocusDomRef && oCombo.getFocusDomRef();
+
+      if (!oInput) {
+        return;
+      }
+
+      oInput.setAttribute("inputmode", "none");
+      oInput.readOnly = true;
+    },
+
+    _openSvQuickLangPopover: function (oCombo) {
+      this._oSvQuickLangActiveCombo = oCombo;
+
+      if (!this._oSvQuickLangPopover) {
+        var aLanguages = [
+          { key: "en", title: "English" },
+          { key: "kn", title: "ಕನ್ನಡ" },
+          { key: "hi", title: "हिन्दी" }
+        ];
+
+        this._oSvQuickLangPopover = new sap.m.Popover({
+          showHeader: false,
+          placement: sap.m.PlacementType.Top,
+          horizontalScrolling: false,
+          content: new sap.m.List({
+            showSeparators: "None",
+            mode: "None",
+            items: aLanguages.map(function (oLanguage) {
+              var oItem = new sap.m.StandardListItem({
+                title: oLanguage.title,
+                type: "Active",
+                press: this._onSvQuickLangSelect.bind(this)
+              });
+
+              oItem.addCustomData(new sap.ui.core.CustomData({
+                key: "locale",
+                value: oLanguage.key
+              }));
+
+              return oItem;
+            }, this)
+          })
+        }).addStyleClass("tpftLangPopover");
+
+        this.getView().addDependent(this._oSvQuickLangPopover);
+      }
+
+      if (this._oSvQuickLangPopover.isOpen()) {
+        if (this._oSvQuickLangActiveCombo === oCombo) {
+          return;
+        }
+        this._oSvQuickLangPopover.close();
+      }
+
+      this._oSvQuickLangPopover.openBy(oCombo);
+    },
+
+    _onSvQuickLangSelect: function (oEvent) {
+      var aCustomData = oEvent.getSource().getCustomData() || [];
+      var sLocale = "";
+      var oCombo = this._oSvQuickLangActiveCombo;
+
+      aCustomData.forEach(function (oData) {
+        if (oData.getKey() === "locale") {
+          sLocale = oData.getValue();
+        }
+      });
+
+      if (this._oSvQuickLangPopover) {
+        this._oSvQuickLangPopover.close();
+      }
+
+      if (!oCombo || !sLocale) {
+        return;
+      }
+
+      oCombo.setSelectedKey(sLocale);
+      oCombo.fireChange({ selectedKey: sLocale });
+    },
+
+    onTileFooterLogoPress: function (oEvent) {
+      var oImage = oEvent.getSource();
+      var oCustomData = oImage.getCustomData() || [];
+      var sUrl = null;
+
+      oCustomData.forEach(function (oData) {
+        if (oData.getKey() === "url") {
+          sUrl = oData.getValue();
+        }
+      });
+
+      if (sUrl) {
+        window.open(sUrl, "_blank", "noopener,noreferrer");
+      }
+    },
+
     // ─── TOUR: is the anchor inside the page footer? ─────────────────────────────
     // Footer controls sit outside the scroll container, or inside the shared
     // tpft footer at the end of the TilePage content. They must never go

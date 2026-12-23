@@ -3415,7 +3415,8 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
             window._tpftAccordionInitialized = true;
 
             document.addEventListener("click", function (oEvent) {
-                var oBtn = oEvent.target.closest(".tpft-acc-btn");
+                var oToggle = oEvent.target.closest(".tpft-acc-toggle");
+                var oBtn = oToggle || oEvent.target.closest(".tpft-acc-btn");
 
                 if (!oBtn) {
                     return;

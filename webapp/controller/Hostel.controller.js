@@ -3826,13 +3826,28 @@ sap.ui.define(
         oFooterModel.setProperty("/showRoomsFooter", false);
         try {
           var BranchNewData = this.getOwnerComponent().getModel("branchModel1");
+          var oBRModel = this.getOwnerComponent().getModel("sBRModel");
+
+          if (!oBRModel) {
+            oBRModel = new JSONModel([]);
+            this.getOwnerComponent().setModel(oBRModel, "sBRModel");
+          }
 
           if (!BranchNewData) {
             var localdata = await this.Branchdata();
 
-            this.getOwnerComponent().getModel("sBRModel").setData(localdata);
+            oBRModel.setData(localdata);
           }
-          var data = this.getOwnerComponent().getModel("sBRModel").getData();
+          var data = oBRModel.getData() || [];
+
+          if (!data.length) {
+            data = await this.Branchdata();
+            oBRModel.setData(data);
+          }
+
+          if (!data.length) {
+            return;
+          }
 
           if (this.cityuse === false) {
             var FCity = data.find((item) => {
@@ -3841,12 +3856,16 @@ sap.ui.define(
             var city = FCity ? FCity.City : data[0].City;
             var fCity = this.City ? this.City : city;
           } else {
-            var City = data.find((item) => {
-              return (
-                item.BranchID ===
-                this.getOwnerComponent().getModel("sPathModel").getData().Branch
-              );
-            });
+            var oPathModel = this.getOwnerComponent().getModel("sPathModel");
+            var sBranchId = oPathModel && oPathModel.getData()
+              ? oPathModel.getData().Branch
+              : "";
+            var City = sBranchId
+              ? data.find((item) => item.BranchID === sBranchId)
+              : null;
+            if (!City) {
+              City = data.find((item) => item.City === "Kalaburagi") || data[0];
+            }
             var fCity = City.City;
           }
 
