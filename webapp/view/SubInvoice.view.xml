@@ -1,0 +1,220 @@
+<mvc:View
+    controllerName="sap.ui.com.project1.controller.SubInvoice"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns="sap.m"
+	xmlns:m="sap.m"
+	xmlns:c="sap.ui.core"
+	xmlns:fb="sap.ui.comp.filterbar"
+	xmlns:core="sap.ui.core"
+    displayBlock="true"
+    height="100%"
+    busyIndicatorDelay="0"
+>
+	<Page showHeader="true">
+		<headerContent>
+			<core:Fragment
+                fragmentName="sap.ui.com.project1.fragment.Header"
+                type="XML"
+            />
+		</headerContent>
+		<content>
+			<fb:FilterBar
+                id="PO_id_FilterbarEmployee"
+                persistencyKey="myPersKey"
+                useToolbar="false"
+                clear="PO_onPressClear"
+                showClearOnFB="true" 
+                search="Cust_read"
+                filterChange="IA_.onFilterChange"
+                afterVariantLoad="IA_.onAfterVariantLoad"
+                showFilterConfiguration="false"
+                class="filterBarTheme"
+            >
+          <fb:filterGroupItems>
+					<fb:FilterGroupItem
+                        name="Invoice No"
+                        label="Invoice No"
+                        groupName="Group"
+                        visibleInFilterBar="true"
+                    >
+						<fb:control>
+							<ComboBox
+                                id="PO_id_Invoice"
+                                items="{PaymentModel>/}"
+                                showClearIcon="true"
+                                change="onInvoiceNoChange"
+                                showSecondaryValues="true"
+                                filterSecondaryValues="true"
+                            >
+								<core:ListItem
+                                    key="{PaymentModel>InvoiceNo}"
+                                    text="{PaymentModel>InvoiceNo}"
+                                    additionalText="{PaymentModel>SubscriptionID}"
+                                />
+							</ComboBox>
+						</fb:control>
+					</fb:FilterGroupItem>
+
+                    	<fb:FilterGroupItem
+                        name="Status"
+                        label="Status"
+                        groupName="Group"
+                        visibleInFilterBar="true"
+                    >
+						<fb:control>
+							<ComboBox
+                                id="PO_id_Status"
+                                items="{PaymentModel>/}"
+                                showClearIcon="true"
+                                change="onStatusChange"
+                            >
+								<core:ListItem
+                                    key="{PaymentModel>Status}"
+                                    text="{PaymentModel>Status}"
+                                />
+							</ComboBox>
+						</fb:control>
+					</fb:FilterGroupItem>
+
+					<fb:FilterGroupItem
+                        name="Invoice Date"
+                        label="Invoice Date"
+                        groupName="Group"
+                        visibleInFilterBar="true"
+                    >
+						<fb:control>
+							<DateRangeSelection
+                                id="PO_id_InvoiceDate"
+                                valueFormat="yyyy-MM-dd"
+                                displayFormat="dd/MM/yyyy"
+                            />
+						</fb:control>
+					</fb:FilterGroupItem>
+				</fb:filterGroupItems>
+
+                
+
+               
+				
+            
+				
+			</fb:FilterBar>
+			<Table 
+    id="idPOTable"
+    sticky="ColumnHeaders,HeaderToolbar"
+    mode="SingleSelectLeft"
+    width="auto"
+    busyIndicatorDelay="0"
+    growing="true"
+    growingThreshold="20"
+    growingScrollToLoad="true"
+    updateFinished="onTableUpdateFinished"
+    items="{PaymentModel>/}"
+>
+				<headerToolbar>
+					<OverflowToolbar>
+                        <Title text="{= ${i18n>InvoiceList} + ' (' + ${PaymentModel>/}.length + ')' }" />
+						<ToolbarSpacer />
+                        
+
+						<Button
+                            text="{i18n>download}"
+
+                            tooltip="{i18n>downloadAdminData}"
+                            press="MD_onDownload"
+                            class="myUnifiedBtn"
+                        />
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+                <Column demandPopin="true">
+						<Text
+                            text="Subscription ID"
+                            tooltip="Subscription ID"
+                        />
+					</Column>
+					<Column demandPopin="true">
+						<Text
+                            text="{i18n>invoiceNo}"
+                            tooltip="{i18n>invoiceNo}"
+                        />
+					</Column>
+				
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="Invoice Date"
+                            tooltip="Invoice Date"
+                        />
+					</Column>
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="Total Amount"
+                            tooltip="Total Amount"
+                        />
+					</Column>
+                    	<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="GST Amount"
+                            tooltip="GST Amount"
+                        />
+					</Column>
+					<Column
+                        demandPopin="true"
+                        minScreenWidth="Tablet"
+                    >
+						<Text
+                            text="Status"
+                            tooltip="Status"
+                        />
+					</Column>
+				</columns>
+				<items>
+					<ColumnListItem
+                        type="Navigation"
+                        press="AD_onPressEditSubDetails"
+                    >
+						<cells>
+							<Text text="{PaymentModel>SubscriptionID}" />
+                            
+							<Text text="{PaymentModel>InvoiceNo}" />
+                            <Text
+                                text="{path:'PaymentModel>InvoiceDate',formatter: '.Formatter.formatDate'}"
+                            />
+							<Text text="{PaymentModel>GrandTotal}" />
+						<Text
+    text="{= Number(${PaymentModel>IGST}) > 0
+        ? Number(${PaymentModel>IGST}).toFixed(2)
+        : (Number(${PaymentModel>CGST}) + Number(${PaymentModel>SGST})).toFixed(2)}"
+/>
+
+                            	<ObjectStatus
+                                inverted="false"
+                                text="{PaymentModel>Status}"
+                                state="{ path: 'PaymentModel>Status', formatter: '.Formatter.formatObjectStatus'}"
+                                class="sapUiTinyMarginBottom"
+                            />
+
+							
+						
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</content>
+		<footer>
+			<core:Fragment
+                fragmentName="sap.ui.com.project1.fragment.AppFooter"
+                type="XML"
+            />
+		</footer>
+	</Page>
+</mvc:View>

@@ -1137,7 +1137,7 @@ _activateSubscription: async function (
                 DiscountAmount: fDiscountAmount,
                 IsTrial:bIsFreeTrial ? 1 : 0,
                 SubscriptionStatus: bIsFreeTrial ? "Active" : "Pending",
-                PaymentStatus: bIsFreeTrial ? "Success" : "Pending",
+                PaymentStatus: bIsFreeTrial ? "Pending" : "Sucesss",
                 PackageName: oPackage.PackageName || "",
                 EmailID: this.LoginModel.getProperty("/EmailID") || "",
                 Update: false,
@@ -1252,6 +1252,7 @@ _activateSubscription: async function (
                                     PackageName: that.selectedPackage.PackageName || "",
                                     SubscriptionStatus: "Active",
                                     EmailID: that.LoginModel.getProperty("/EmailID") || "",
+                                    TotalAmount: order.amount / 100,
                                     Update:false
                                       
                                 }
@@ -1265,6 +1266,47 @@ _activateSubscription: async function (
                                     PaymentPayload.data.InvNo=that.Res_no 
 
                          await that.ajaxCreateWithJQuery("SubscriptionPayment", PaymentPayload);
+                            var oCompanyData = that.getView()
+            .getModel("CompanyDetailsModel")
+            .getData();
+
+        var fGSTPercentage = Number(oCompanyData[0]?.GSTPercentage) || 0;
+
+        var fGSTAmount = that.selectedPackage.Price * (fGSTPercentage / 100);
+
+      
+                         var InvoicePayload = {
+    InvoiceHeader: {
+        InvoiceNo: that.Res_no,
+        SubscriptionID: that.SubscriptionID,
+        InvoiceDate: new Date().toISOString().split("T")[0],
+        SubTotal: Number(that.selectedPackage.Price) - that.oSubResult.data.DiscountAmount,
+        CGST: that.selectedPackage.GSTType==="IGST"? 0 : fGSTAmount/2 ,
+        SGST: that.selectedPackage.GSTType==="IGST"? 0 : fGSTAmount/2 ,
+        IGST: that.selectedPackage.GSTType==="IGST"? 0 : fGSTAmount,
+        GSTPercentage: fGSTPercentage,
+        GrandTotal: order.amount / 100,
+        Status: "Payment Received",
+        CreatedAt: new Date(),
+        RecievedAmount:order.amount / 100,
+    },
+
+    InvoiceItems: [
+        {
+            Particulars: that.selectedPackage.PackageName,
+            SAC: "996322",
+            GSTApplicable: "Yes",
+            Unit:"Fix",
+            StartDate: that.oSubResult.data.StartDate,
+            EndDate: that.oSubResult.data.EndDate,
+            GrossPrice: Number(that.selectedPackage.Price),
+            Duration: that.selectedPackage.Duration,
+            Discount: that.oSubResult.data.DiscountAmount,
+            Total: Number(that.selectedPackage.Price) - that.oSubResult.data.DiscountAmount
+        }
+    ]
+};
+ that.ajaxCreateWithJQuery("SubscriptionInvoice", InvoicePayload);
                               that._hideBusy();
 
                             MessageToast.show("Subscription Activated Successfully");
@@ -2539,7 +2581,7 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
             IsTrial: bIsFreeTrial ? 1 : 0,
             FinalAmount:finalamount,
             SubscriptionStatus: fAmountPayable > 0 ? "Pending" : "Active",
-            PaymentStatus: fAmountPayable > 0 ? "Pending" : "Success",
+            PaymentStatus: fAmountPayable > 0 ? "Success" : "Pending",
             RemainingTrialDays:iRemainingTrialDays
         };
 
@@ -2656,68 +2698,156 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
 },
 
         /* UPDATE THE EXISTING SUBSCRIPTION ROW (NOT A NEW ONE) + LOG PAYMENT */
-        _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
+     
+_finalizeUpgrade: async function (oPayload, oPaymentResponse) {
+    try {
+        var that = this;
 
-           var mobileNo=this.getView().getModel("CompanyDetailsModel").getData()[0].mobileNo 
-            var oBody = {
+        var oCompanyData = this.getView()
+            .getModel("CompanyDetailsModel")
+            .getData();
+
+        var mobileNo = oCompanyData[0]?.mobileNo || "";
+
+        // Update Subscription
+        var oBody = {
+            data: {
+                PackageID: oPayload.PackageID,
+                SubscriptionID:oPayload.SubscriptionID,
+                PackageName: oPayload.PackageName,
+                StartDate: oPayload.StartDate,
+                EndDate: oPayload.EndDate,
+                Amount: oPayload.Amount,
+                SubscriptionStatus: "Active",
+                PaymentStatus: oPayload.PaymentStatus,
+                IsTrial: oPayload.IsTrial,
+                UserID: this.LoginModel.getProperty("/Role") === "Admin"
+                    ? this.LoginModel.getProperty("/UserID")
+                    : this.LoginModel.getProperty("/Type"),
+                UserName: this.LoginModel.getProperty("/UserName") || "",
+                EmailID: this.LoginModel.getProperty("/EmailID") || "",
+                LoginRole: this.selectedPackage.PreferredPackage || "",
+                FinalAmount: oPayload.FinalAmount,
+                Update: true,
+                mobileNo: mobileNo,
+                TrialDays: `${oPayload.RemainingTrialDays} Days`
+            },
+            filters: {
+                SubscriptionID: oPayload.SubscriptionID
+            }
+        };
+
+        await this.ajaxUpdateWithJQuery("Subscription", oBody);
+
+        // Payment and Invoice Creation
+        if (oPaymentResponse) {
+
+            var oPaymentPayload = {
                 data: {
-                    PackageID: oPayload.PackageID,
-                    PackageName: oPayload.PackageName,
+                    SubscriptionID: oPayload.SubscriptionID,
+                    TransactionID: oPaymentResponse.razorpay_payment_id,
+                    Amount: oPayload.Amount,
+                    PaymentMethod: "UPI",
+                    PaymentGateway: "Razorpay",
+                    PaymentStatus: "Success",
+                    PaymentDate: new Date().toISOString().split("T")[0],
+                    GatewayResponse: JSON.stringify(oPaymentResponse),
+                    LoginRole: this.selectedPackage.PreferredPackage || "",
+                    UserID: this.LoginModel.getProperty("/UserID") || "",
+                    UserName: this.LoginModel.getProperty("/UserName") || "",
                     StartDate: oPayload.StartDate,
                     EndDate: oPayload.EndDate,
-                    Amount: oPayload.Amount,
+                    PackageName: this.selectedPackage.PackageName || "",
                     SubscriptionStatus: "Active",
-                    PaymentStatus: "Success",
-                    IsTrial:oPayload.IsTrial,
-                    UserID: this.LoginModel.getProperty("/Role")==="Admin" ? this.LoginModel.getProperty("/UserID") : this.LoginModel.getProperty("/Type"),
-                    UserName: this.LoginModel.getProperty("/UserName") || "",
                     EmailID: this.LoginModel.getProperty("/EmailID") || "",
-                    LoginRole: this.selectedPackage.PreferredPackage || "",
-                    FinalAmount:oPayload.FinalAmount,
-                    Update: true,
-                    mobileNo: mobileNo,
-                    TrialDays: `${oPayload.RemainingTrialDays} Days`
-                },
-                  filters: {
-                    SubscriptionID: oPayload.SubscriptionID
+                    TotalAmount:oPayload.Amount,
+                    Update: true
                 }
             };
 
-            await this.ajaxUpdateWithJQuery("Subscription", oBody);
+            // Generate Payment PDF
+            var pdfBase64 = await this.CID_onPressGeneratePdf(oPaymentPayload);
 
-            if (oPaymentResponse) {
-                var oPaymentPayload = {
-                    data: {
-                        SubscriptionID: oPayload.SubscriptionID,
-                        TransactionID: oPaymentResponse.razorpay_payment_id,
-                        Amount: oPayload.Amount,
-                        PaymentMethod: "UPI",
-                        PaymentGateway: "Razorpay",
-                        PaymentStatus: "Success",
-                        PaymentDate: new Date().toISOString().split("T")[0],
-                        GatewayResponse: JSON.stringify(oPaymentResponse),
-                        LoginRole: this.selectedPackage.PreferredPackage || "",
-                        UserID: this.LoginModel.getProperty("/UserID") || "",
-                        UserName: this.LoginModel.getProperty("/UserName") || "",
-                        StartDate:  oPayload.StartDate,
+            oPaymentPayload.data.pdfAttachment = {
+                fileName: "Subscription.pdf",
+                mimeType: "application/pdf",
+                content: pdfBase64
+            };
+
+            oPaymentPayload.data.InvNo = this.Res_no;
+
+            // Create Payment Record
+            await this.ajaxCreateWithJQuery(
+                "SubscriptionPayment",
+                oPaymentPayload
+            );
+
+            // GST Calculation
+            var fPackagePrice = Number(this.selectedPackage.Price) || 0;
+            var fDiscount = Number(oPayload.DiscountAmount) || 0;
+            var fGSTPercentage = Number(oCompanyData[0]?.GSTPercentage) || 0;
+
+            var fSubTotal = fPackagePrice - fDiscount;
+            var fGSTAmount = fSubTotal * (fGSTPercentage / 100);
+
+            var bIsIGST = this.selectedPackage.GSTType === "IGST";
+
+            var fCGST = bIsIGST ? 0 : fGSTAmount / 2;
+            var fSGST = bIsIGST ? 0 : fGSTAmount / 2;
+            var fIGST = bIsIGST ? fGSTAmount : 0;
+
+            // Invoice Payload
+            var InvoicePayload = {
+                InvoiceHeader: {
+                    InvoiceNo: this.Res_no,
+                    SubscriptionID: oPayload.SubscriptionID,
+                    InvoiceDate: new Date().toISOString().split("T")[0],
+                    SubTotal: fSubTotal,
+                    CGST: fCGST,
+                    SGST: fSGST,
+                    IGST: fIGST,
+                    GSTPercentage: fGSTPercentage,
+                    GrandTotal: Number(oPayload.Amount) || 0,
+                    Status: "Payment Received",
+                    CreatedAt: new Date(),
+                    PreviousAmount:oPayload.FinalAmount - oPayload.Amount,
+                    RecievedAmount: (oPayload.FinalAmount - oPayload.Amount) + Number(oPayload.Amount || 0),
+                },
+
+                InvoiceItems: [
+                    {
+                        Particulars: this.selectedPackage.PackageName,
+                        SAC: "996322",
+                        GSTApplicable: "Yes",
+                        Unit: "FIx",
+                        StartDate: oPayload.StartDate,
                         EndDate: oPayload.EndDate,
-                        PackageName: this.selectedPackage.PackageName || "",
-                        SubscriptionStatus: "Active",
-                        EmailID: this.LoginModel.getProperty("/EmailID") || "",
-                        Update:true
+                        GrossPrice: fPackagePrice,
+                        Duration: this.selectedPackage.Duration,
+                        Discount: fDiscount,
+                        Total: fSubTotal
                     }
-                };
-                     var pdfBase64 = await this.CID_onPressGeneratePdf(oPaymentPayload); 
-                             oPaymentPayload.data.pdfAttachment = {
-                                               fileName: "Subscription.pdf",
-                                               mimeType: "application/pdf",
-                                               content: pdfBase64
-                                                };  
-                            oPaymentPayload.data.InvNo=this.Res_no 
+                ]
+            };
 
-                await this.ajaxCreateWithJQuery("SubscriptionPayment", oPaymentPayload);
-            }
-        },
+            // Create Subscription Invoice
+            this.ajaxCreateWithJQuery(
+                "SubscriptionInvoice",
+                InvoicePayload
+            );
+        }
+
+        sap.m.MessageToast.show("Subscription updated successfully.");
+
+    } catch (error) {
+        console.error("Error while finalizing subscription upgrade:", error);
+
+        sap.m.MessageBox.error(
+            error?.message || "Something went wrong while updating the subscription."
+        );
+    }
+},
+
 
         /* ===================== ADD PACKAGE (ADMIN) ===================== */
 

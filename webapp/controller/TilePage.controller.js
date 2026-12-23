@@ -3272,6 +3272,9 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
         TileV_onpressManagePackages: function () {
             this.getRouter().navTo("RouteManagePackages");
         },
+         TileV_onpresscustomerSubscriptionInvoice: function () {
+            this.getRouter().navTo("RouteSubscriptionInvoice");
+        },
 
         TileV_onpressSubscriptionHistory: function () {
             this.getRouter().navTo("RouteSubscriptionHistoryDetails");

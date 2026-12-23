@@ -1,0 +1,561 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns:m="sap.m"
+    xmlns="sap.uxap"
+    xmlns:f="sap.ui.layout.form"
+    controllerName="sap.ui.com.project1.controller.SubInvoiceDetails"
+    displayBlock="true"
+>
+    <m:Page
+        title="{i18n>invoiceDetails}"
+        showNavButton="true"
+        navButtonPress="onNavBack"
+        id="CID_id_MyPageId"
+    >
+        <m:headerContent>
+            <m:Button
+                press="onHome"
+                icon="sap-icon://log"
+                tooltip="{i18n>logoutTooltip}"
+                type="Transparent"
+            />
+        </m:headerContent>
+        <ObjectPageLayout
+            id="CID_id_CmpInvObjectPageLayout"
+            useIconTabBar="false"
+            class="sapUiSmallmarginResponsive"
+        >
+            <sections>
+                <ObjectPageSection
+                    id="CID_id_CmpInvGoals"
+                    showTitle="false"
+                >
+                    <subSections>
+                        <!--    Vendor Header Details    -->
+                        <ObjectPageSubSection
+                            id="VendorDetailsSection"
+                            title="Vendor Details"
+                        >
+                            <blocks>
+                                <f:SimpleForm
+                                    editable="true"
+                                    layout="ColumnLayout"
+                                    labelSpanXL="4"
+                                    labelSpanL="3"
+                                    labelSpanM="4"
+                                    labelSpanS="12"
+                                    adjustLabelSpan="false"
+                                    emptySpanXL="0"
+                                    emptySpanL="0"
+                                    emptySpanM="0"
+                                    emptySpanS="0"
+                                    columnsXL="2"
+                                    columnsL="2"
+                                    columnsM="1"
+                                >
+                                    <f:content>
+                                      <m:Label text="Subscription ID" />
+                                        <m:Input
+                                            id="Subscription_ID"
+                                            value="{InvoiceTotalModel>/SubscriptionID}"
+                                            maxLength="100"
+                                            editable="false"
+                                        />
+                                        <m:Label text="Vendor Name" />
+                                        <m:Input
+                                            id="VendorName"
+                                            value="{SelectedCustomerModel>/UserName}"
+                                            maxLength="100"
+                                            editable="false"
+                                        />
+                                        <!--   <m:Label
+                                            text="Invoice Date"
+                                        />
+                                        <m:DatePicker
+                                            id="InvoiceDate"
+                                            value="{SelectedCustomerModel>/InvoiceDate}"
+                                            displayFormat="dd/MM/yyyy"
+                                            valueFormat="dd/MM/yyyy"
+                                            editable="false"
+                                        />   -->
+                                        <m:Label text="Vendor GSTIN" />
+                                        <m:Input
+                                            id="VendorGSTIN"
+                                            value="{SelectedCustomerModel>/GSTIN}"
+                                            maxLength="15"
+                                            editable="false"
+                                        />
+                                        <m:Label text="Address" />
+                                        <m:TextArea
+                                            id="VendorAddress"
+                                            value="{SelectedCustomerModel>/Address}"
+                                            rows="2"
+                                            maxLength="250"
+                                            editable="false"
+                                        />
+                                        <m:Label text="Email ID" />
+                                        <m:Input
+                                            id="VendorEmail"
+                                            value="{SelectedCustomerModel>/EmailID}"
+                                            type="Email"
+                                            maxLength="150"
+                                            editable="false"
+                                        />
+                                        <m:Label text="Mobile Number" />
+                                        <m:Input
+                                            id="VendorMobile"
+                                            value="{= ${SelectedCustomerModel>/STDCode} + ' ' + ${SelectedCustomerModel>/MobileNo} }"
+                                            type="Tel"
+                                            maxLength="15"
+                                            editable="false"
+                                        />
+                                        <m:Label text="{i18n>invoiceStatus}" />
+                                        <m:ComboBox
+                                            id="CI_Id_Status"
+                                            visible="{visiablityPlay>/editVisi}"
+                                            items="{CompanyInvoiceStatus>/}"
+                                            value="{InvoiceTotalModel>/Status}"
+                                            editable="{InvoiceUIModel>/IsEditing}"
+                                            change="onChangeInvoiceStatus"
+                                        >
+                                            <core:Item
+                                                key="{CompanyInvoiceStatus>InvoiceStatus}"
+                                                text="{CompanyInvoiceStatus>InvoiceStatus}"
+                                            />
+                                        </m:ComboBox>
+                                    </f:content>
+                                </f:SimpleForm>
+                            </blocks>
+                        </ObjectPageSubSection>
+                        <!--    Subscription Item Details    -->
+                        <ObjectPageSubSection
+                            id="SubscriptionItemSection"
+                            title="Subscription Item Details"
+                        >
+                            <blocks>
+                                <m:VBox>
+                                    <m:Table
+                                        id="CID_id_TableInvoiceItem"
+                                        sticky="ColumnHeaders,HeaderToolbar"
+                                        mode="MultiSelect"
+                                        autoPopinMode="true"
+                                        contextualWidth="Auto"
+                                        items="{path: 'SubDataModel>/'}"
+                                    >
+                                        <m:headerToolbar>
+                                            <m:OverflowToolbar>
+                                                <m:Title
+                                                    text="Subscription Items ({= ${SubDataModel>/}.length })"
+                                                    wrapping="true"
+                                                />
+                                                <m:ToolbarSpacer />
+                                                <m:Button
+                                                    id="AddItem"
+                                                    text="Add Item"
+                                                    tooltip="Add Item"
+                                                    class="myUnifiedBtn"
+                                                    press="CID_onPressAddInvoiceItems"
+                                                    visible="{InvoiceUIModel>/IsEditing}"
+                                                />
+                                                <m:Button
+                                                    id="ViewTrasncation"
+                                                    text="View History"
+                                                    class="myUnifiedBtn"
+                                                    press="CID_onPressVTranscation"
+                                                    visible="{= !${InvoiceUIModel>/IsEditing} }"
+                                                />
+                                                <m:Button
+                                                    id="deleteItem"
+                                                    text="Delete"
+                                                    tooltip="Delete selected items"
+                                                    class="myUnifiedBtn"
+                                                    press="CID_onPressDelete"
+                                                    visible="{InvoiceUIModel>/IsEditing}"
+                                                />
+                                            </m:OverflowToolbar>
+                                        </m:headerToolbar>
+                                        <m:columns>
+                                            <m:Column
+                                                width="12rem"
+                                                demandPopin="true"
+                                            >
+                                                <m:Text text="Particulars" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="7rem"
+                                                demandPopin="true"
+                                            >
+                                                <m:Text text="SAC Code" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="7rem"
+                                                demandPopin="true"
+                                            >
+                                                <m:Text text="Taxable" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="9rem"
+                                                demandPopin="true"
+                                                minScreenWidth="Tablet"
+                                            >
+                                                <m:Text text="Start Date" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="9rem"
+                                                demandPopin="true"
+                                                minScreenWidth="Tablet"
+                                            >
+                                                <m:Text text="End Date" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="9rem"
+                                                demandPopin="true"
+                                                minScreenWidth="Tablet"
+                                            >
+                                                <m:Text text="Gross Price" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="8rem"
+                                                demandPopin="true"
+                                                minScreenWidth="Tablet"
+                                            >
+                                                <m:Text text="Unit" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="8rem"
+                                                demandPopin="true"
+                                                minScreenWidth="Tablet"
+                                            >
+                                                <m:Text text="Duration" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="8rem"
+                                                demandPopin="true"
+                                                minScreenWidth="Tablet"
+                                            >
+                                                <m:Text text="Discount" />
+                                            </m:Column>
+                                            <m:Column
+                                                width="9rem"
+                                                demandPopin="true"
+                                            >
+                                                <m:Text text="Total Amount" />
+                                            </m:Column>
+                                        </m:columns>
+                                        <m:items>
+                                            <m:ColumnListItem>
+                                                <m:cells>
+                                                    <m:Input
+                                                        value="{SubDataModel>Particulars}"
+                                                        maxLength="100"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                    />
+                                                    <m:Input
+                                                        value="{SubDataModel>SAC}"
+                                                        maxLength="10"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                    />
+                                                    <m:Select
+                                                        selectedKey="{SubDataModel>GSTApplicable}"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                        change="onGSTApplicableChange"
+                                                    >
+                                                        <core:Item
+                                                            key="YES"
+                                                            text="Yes"
+                                                        />
+                                                        <core:Item
+                                                            key="NO"
+                                                            text="No"
+                                                        />
+                                                    </m:Select>
+                                                    <m:DatePicker
+                                                        value="{SubDataModel>StartDate}"
+                                                        displayFormat="dd/MM/yyyy"
+                                                        valueFormat="dd/MM/yyyy"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                        change="onInvoiceDateChange"
+                                                    />
+                                                    <m:DatePicker
+                                                        value="{SubDataModel>EndDate}"
+                                                        displayFormat="dd/MM/yyyy"
+                                                        valueFormat="dd/MM/yyyy"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                        change="onInvoiceDateChange"
+                                                    />
+                                                    <m:Input
+                                                        value="{SubDataModel>GrossPrice}"
+                                                        type="Number"
+                                                        textAlign="End"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                        valueLiveUpdate="true"
+                                                        liveChange="onInvoiceItemValueLiveChange"
+                                                        change="onInvoiceItemValueChange"
+                                                    />
+                                                    <m:ComboBox
+                                                        items="{Rate>/}"
+                                                        selectedKey="{SubDataModel>Unit}"
+                                                        change="onChangeUnitText"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                        width="100%"
+                                                    >
+                                                        <core:Item
+                                                            key="{Rate>Rate}"
+                                                            text="{Rate>Rate}"
+                                                        />
+                                                    </m:ComboBox>
+                                                    <m:Input
+                                                        value="{SubDataModel>Duration}"
+                                                        editable="false"
+                                                    />
+                                                    <m:Input
+                                                        value="{SubDataModel>Discount}"
+                                                        textAlign="End"
+                                                        editable="{InvoiceUIModel>/IsEditing}"
+                                                        valueLiveUpdate="true"
+                                                        liveChange="onInvoiceItemValueLiveChange"
+                                                        change="onInvoiceItemValueChange"
+                                                    />
+                                                    <m:Input
+                                                        value="{SubDataModel>Total}"
+                                                        type="Number"
+                                                        textAlign="End"
+                                                        editable="false"
+                                                    />
+                                                </m:cells>
+                                            </m:ColumnListItem>
+                                        </m:items>
+                                    </m:Table>
+                                    <m:VBox
+                                        alignItems="End"
+                                        class="sapUiMediumMarginTop"
+                                    >
+                                        <!--   Subtotal   -->
+                                        <m:HBox alignItems="Center">
+                                            <m:Label
+                                                text="Sub-Total (INR) :"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/SubTotal}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <!--   CGST   -->
+                                        <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/GSTType} === 'CGST/SGST' }"
+                                        >
+                                            <m:Label
+                                                text="{= 'CGST (' + ${InvoiceTotalModel>/GSTPercentage} / 2 + '%) (INR) :' }"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/CGST}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <!--   SGST   -->
+                                        <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/GSTType} === 'CGST/SGST' }"
+                                        >
+                                            <m:Label
+                                                text="{= 'SGST (' + ${InvoiceTotalModel>/GSTPercentage} / 2 + '%) (INR) :' }"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/SGST}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <!--   IGST   -->
+                                        <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/GSTType} === 'IGST' }"
+                                        >
+                                            <m:Label
+                                                text="{= 'IGST (' + ${InvoiceTotalModel>/GSTPercentage} + '%) (INR) :' }"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/IGST}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <!--   Grand Total   -->
+                                        <m:HBox alignItems="Center">
+                                            <m:Label
+                                                text="Total Amount (INR) :"
+                                                design="Bold"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/GrandTotal}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/AmountPaid} > 0 }"
+                                        >
+                                            <m:Label
+                                                text="Balance Amount (INR) :"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/AmountPaid}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/RecievedAmount} > 0 }"
+                                        >
+                                            <m:Label
+                                                text="Recieved Amount (INR) :"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/RecievedAmount}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                         <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/RefundProcessed} > 0 }"
+                                        >
+                                            <m:Label
+                                                text="Refund Processed (INR) :"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/RefundProcessed}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                        <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/DueAmount} > 0 }"
+                                        >
+                                            <m:Label
+                                                text="Due Amount (INR) :"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/DueAmount}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                          <m:HBox
+                                            alignItems="Center"
+                                            visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 }"
+                                        >
+                                            <m:Label
+                                                text="Refund Amount (INR) :"
+                                                class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
+                                            />
+                                            <m:Text
+                                                text="{InvoiceTotalModel>/RefundAmount}"
+                                                width="100px"
+                                                textAlign="End"
+                                                class="amountText sapUiTinyMarginBottom"
+                                            />
+                                        </m:HBox>
+                                          
+                                    </m:VBox>
+                                </m:VBox>
+                            </blocks>
+                        </ObjectPageSubSection>
+                    </subSections>
+                </ObjectPageSection>
+            </sections>
+        </ObjectPageLayout>
+        <m:footer>
+            <m:Bar id="invoicefooter">
+                <m:contentLeft>
+                    <m:FlexBox
+                        class="profile-footer-scroll-text"
+                        alignItems="Center"
+                    >
+                        <m:items>
+                            <m:FlexBox
+                                class="profile-footer-marquee"
+                                alignItems="Center"
+                            >
+                                <m:Image
+                                    src="../image/TransparentKTlogo.png"
+                                    width="30px"
+                                    height="30px"
+                                />
+                                <m:Link
+                                    text="{i18n>devlopby}"
+                                    href="https://kalpavrikshatechnologies.com/"
+                                    target="_blank"
+                                    class="customLinkWhiteBg"
+                                />
+                            </m:FlexBox>
+                        </m:items>
+                    </m:FlexBox>
+                </m:contentLeft>
+                <m:contentRight>
+                     <m:Button
+                        text="{i18n>refundAmount}"
+                        tooltip="{i18n>refundAmount}"
+                        press="CID_onPressrefundAmount"
+                        class="sendMail myUnifiedBtn"
+                        visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 &amp;&amp; !${InvoiceUIModel>/IsEditing}}"
+                    /> 
+                        <!-- &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin'  -->
+                    <m:Button
+                        text="Edit"
+                        press="CID_onPressEdit"
+                        class="sendMail myUnifiedBtn"
+                        visible="{= !${InvoiceUIModel>/IsEditing} }"
+
+
+                    />
+                    <m:Button
+                        text="Save"
+                        press="CID_onPressSave"
+                        class="sendMail myUnifiedBtn"
+                        visible="{InvoiceUIModel>/IsEditing}"
+                        type="Emphasized"
+                    />
+                    <!-- <m:Button
+                        text="Cancel"
+                        press="CID_onPressCancel"
+                        class="myUnifiedBtn"
+                        visible="{InvoiceUIModel>/IsEditing}"
+                    /> -->
+                    <m:Button
+                        text="{i18n>GeneratePDF}"
+                        tooltip="{i18n>GeneratePDF}"
+                        press="CID_onPressGeneratePdf"
+                        class="myUnifiedBtn"
+                        visible="{= !${InvoiceUIModel>/IsEditing} }"
+                    />
+                </m:contentRight>
+            </m:Bar>
+        </m:footer>
+    </m:Page>
+</mvc:View>
