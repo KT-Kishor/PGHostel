@@ -436,6 +436,19 @@ sap.ui.define([
         },
 
         onNavBack: function () {
+            var oComponent = this.getOwnerComponent();
+            var oReturnModel = oComponent.getModel("SubscriptionHistoryReturnModel");
+            var oReturnTarget = oReturnModel && oReturnModel.getData();
+
+            if (oReturnTarget) {
+                this.getRouter().navTo("RouteSubscription", {
+                    sPath: oReturnTarget.sPath,
+                    from: oReturnTarget.from
+                });
+                oComponent.setModel(null, "SubscriptionHistoryReturnModel");
+                return;
+            }
+
             this.getRouter().navTo("TilePage");
         },
 

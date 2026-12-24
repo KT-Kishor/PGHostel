@@ -55,15 +55,6 @@
                             <FlexItemData growFactor="1" shrinkFactor="1" minWidth="0"/>
                         </layoutData>
                     </MessageStrip>
-                    <Button
-                        text="{i18n>subscriptionHistoryButton}"
-                        press="onSubscriptionHistory"
-                        class="myUnifiedBtn insuranceBuyBtn insuranceIconGap healthInsuranceFooterButton subscriptionHistoryBtn"
-                    >
-                        <layoutData>
-                            <FlexItemData growFactor="0" shrinkFactor="0"/>
-                        </layoutData>
-                    </Button>
                 </FlexBox>
                 <!-- PACKAGE CARD GRID -->
 
@@ -508,5 +499,36 @@
                 class="compareFloatingBtn myUnifiedBtn"
             />
         </content>
+        <footer>
+            <Bar class="footerBtnBar">
+                <contentLeft>
+                    <FlexBox class="profile-footer-scroll-text" alignItems="Center">
+                        <items>
+                            <FlexBox class="profile-footer-marquee" alignItems="Center">
+                                <Image src="../image/TransparentKTlogo.png" width="30px" height="30px" />
+                                <Link
+                                    text="{i18n>devlopby}"
+                                    href="https://www.kalpavrikshatechnologies.com/"
+                                    target="_blank"
+                                    class="customLinkWhiteBg"
+                                />
+                            </FlexBox>
+                        </items>
+                    </FlexBox>
+                </contentLeft>
+                <contentRight>
+                    <Button
+                        text="{i18n>SubscriptionInvoice}"
+                        press="onSubscriptionInvoice"
+                        class="myUnifiedBtn"
+                    />
+                    <Button
+                        text="{i18n>subscriptionHistoryButton}"
+                        press="onSubscriptionHistory"
+                        class="myUnifiedBtn"
+                    />
+                </contentRight>
+            </Bar>
+        </footer>
     </Page>
 </mvc:View>

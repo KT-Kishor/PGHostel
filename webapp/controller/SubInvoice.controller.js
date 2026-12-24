@@ -149,8 +149,21 @@ PO_onPressClear: function () {
          from:"Invoice"
     });
 },
-           onNavBack: function () { 
-            this.getOwnerComponent().getRouter().navTo("TilePage");
+           onNavBack: function () {
+            var oComponent = this.getOwnerComponent();
+            var oReturnModel = oComponent.getModel("SubscriptionInvoiceReturnModel");
+            var oReturnTarget = oReturnModel && oReturnModel.getData();
+
+            if (oReturnTarget) {
+                oComponent.getRouter().navTo("RouteSubscription", {
+                    sPath: oReturnTarget.sPath,
+                    from: oReturnTarget.from
+                });
+                oComponent.setModel(null, "SubscriptionInvoiceReturnModel");
+                return;
+            }
+
+            oComponent.getRouter().navTo("TilePage");
         },
 
         onHome: function () {

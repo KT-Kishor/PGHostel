@@ -18,6 +18,14 @@ sap.ui.define([
             this.getOwnerComponent().getRouter().getRoute("RouteSubscription").attachMatched(this._onRouteMatched, this);
         },
 
+        onSubscriptionInvoice: function () {
+            this.getOwnerComponent().setModel(new JSONModel({
+                sPath: this.sPath,
+                from: this.from
+            }), "SubscriptionInvoiceReturnModel");
+            this.getRouter().navTo("RouteSubscriptionInvoice");
+        },
+
         /* ROUTE MATCHED */
         _onRouteMatched: async function (oEvent) {
             this._showBusy();
@@ -3159,6 +3167,10 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
         },
 
         onSubscriptionHistory: function () {
+            this.getOwnerComponent().setModel(new JSONModel({
+                sPath: this.sPath,
+                from: this.from
+            }), "SubscriptionHistoryReturnModel");
             this.getOwnerComponent().getRouter().navTo("RouteSubscriptionHistoryDetails");
         },
 

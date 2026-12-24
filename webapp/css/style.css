@@ -16346,7 +16346,7 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 }
 .compareFloatingBtn {
   position: fixed;
-  bottom: 24px;
+  bottom: 69px;
   right: 24px;
   z-index: 999;
   border-radius: 24px;
