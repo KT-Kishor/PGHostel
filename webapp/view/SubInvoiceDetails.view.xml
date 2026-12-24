@@ -36,7 +36,7 @@
                         <!--    Vendor Header Details    -->
                         <ObjectPageSubSection
                             id="VendorDetailsSection"
-                            title="Vendor Details"
+                            title="Invoice Details"
                         >
                             <blocks>
                                 <f:SimpleForm
@@ -56,10 +56,17 @@
                                     columnsM="1"
                                 >
                                     <f:content>
-                                      <m:Label text="Subscription ID" />
+                                        <m:Label text="Subscription ID" />
                                         <m:Input
                                             id="Subscription_ID"
                                             value="{InvoiceTotalModel>/SubscriptionID}"
+                                            maxLength="100"
+                                            editable="false"
+                                        />
+                                        <m:Label text="Invoice No" />
+                                        <m:Input
+                                            id="ID_InvoiceNo"
+                                            value="{InvoiceTotalModel>/InvoiceNo}"
                                             maxLength="100"
                                             editable="false"
                                         />
@@ -70,16 +77,8 @@
                                             maxLength="100"
                                             editable="false"
                                         />
-                                        <!--   <m:Label
-                                            text="Invoice Date"
-                                        />
-                                        <m:DatePicker
-                                            id="InvoiceDate"
-                                            value="{SelectedCustomerModel>/InvoiceDate}"
-                                            displayFormat="dd/MM/yyyy"
-                                            valueFormat="dd/MM/yyyy"
-                                            editable="false"
-                                        />   -->
+                                        <!--   <m:Label text="Invoice Date" />
+                                        <m:DatePicker id="InvoiceDate" value="{SelectedCustomerModel>/InvoiceDate}" displayFormat="dd/MM/yyyy" valueFormat="dd/MM/yyyy" editable="false" />   -->
                                         <m:Label text="Vendor GSTIN" />
                                         <m:Input
                                             id="VendorGSTIN"
@@ -132,7 +131,7 @@
                         <!--    Subscription Item Details    -->
                         <ObjectPageSubSection
                             id="SubscriptionItemSection"
-                            title="Subscription Item Details"
+                            title="Invoice Item Details"
                         >
                             <blocks>
                                 <m:VBox>
@@ -147,7 +146,7 @@
                                         <m:headerToolbar>
                                             <m:OverflowToolbar>
                                                 <m:Title
-                                                    text="Subscription Items ({= ${SubDataModel>/}.length })"
+                                                    text="Invoice Items ({= ${SubDataModel>/}.length })"
                                                     wrapping="true"
                                                 />
                                                 <m:ToolbarSpacer />
@@ -277,13 +276,18 @@
                                                         valueFormat="dd/MM/yyyy"
                                                         editable="{InvoiceUIModel>/IsEditing}"
                                                         change="onInvoiceDateChange"
+                                                        minDate="{InvoiceTotalModel>/MinStartDate}"
+                                                        maxDate="{InvoiceTotalModel>/MaxEndDate}"
                                                     />
                                                     <m:DatePicker
+                                                        id="idEndDateDatePicker"
                                                         value="{SubDataModel>EndDate}"
                                                         displayFormat="dd/MM/yyyy"
                                                         valueFormat="dd/MM/yyyy"
                                                         editable="{InvoiceUIModel>/IsEditing}"
                                                         change="onInvoiceDateChange"
+                                                        minDate="{InvoiceTotalModel>/MinStartDate}"
+                                                        maxDate="{InvoiceTotalModel>/MaxEndDate}"
                                                     />
                                                     <m:Input
                                                         value="{SubDataModel>GrossPrice}"
@@ -339,7 +343,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/SubTotal}"
+                                                text="{= Number(${InvoiceTotalModel>/SubTotal}).toFixed(2) }"
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -355,7 +359,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/CGST}"
+                                               text="{= Number(${InvoiceTotalModel>/CGST}).toFixed(2) }"
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -371,7 +375,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/SGST}"
+                                               text="{= Number(${InvoiceTotalModel>/SGST}).toFixed(2) }"
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -387,7 +391,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/IGST}"
+                                               text="{= Number(${InvoiceTotalModel>/IGST}).toFixed(2) }"
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -401,7 +405,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/GrandTotal}"
+                                                text="{= Number(${InvoiceTotalModel>/GrandTotal}).toFixed(2) }"
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -416,7 +420,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/AmountPaid}"
+                                                text="{= Number(${InvoiceTotalModel>/AmountPaid}).toFixed(2) }"
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -431,13 +435,13 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/RecievedAmount}"
+                                                text="{= Number(${InvoiceTotalModel>/RecievedAmount}).toFixed(2) }"                                            
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
                                             />
                                         </m:HBox>
-                                         <m:HBox
+                                        <m:HBox
                                             alignItems="Center"
                                             visible="{= ${InvoiceTotalModel>/RefundProcessed} > 0 }"
                                         >
@@ -446,7 +450,7 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/RefundProcessed}"
+                                                text="{= Number(${InvoiceTotalModel>/RefundProcessed}).toFixed(2) }"                                                                                        
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
@@ -461,13 +465,13 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/DueAmount}"
+                                                text="{= Number(${InvoiceTotalModel>/DueAmount}).toFixed(2) }"                                                                                        
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
                                             />
                                         </m:HBox>
-                                          <m:HBox
+                                        <m:HBox
                                             alignItems="Center"
                                             visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 }"
                                         >
@@ -476,13 +480,12 @@
                                                 class="boldBlackText sapUiTinyMarginBottom rightAlignLabel"
                                             />
                                             <m:Text
-                                                text="{InvoiceTotalModel>/RefundAmount}"
+                                                text="{= Number(${InvoiceTotalModel>/RefundAmount}).toFixed(2) }"                                                                                        
                                                 width="100px"
                                                 textAlign="End"
                                                 class="amountText sapUiTinyMarginBottom"
                                             />
                                         </m:HBox>
-                                          
                                     </m:VBox>
                                 </m:VBox>
                             </blocks>
@@ -519,35 +522,27 @@
                     </m:FlexBox>
                 </m:contentLeft>
                 <m:contentRight>
-                     <m:Button
+                    <m:Button
                         text="{i18n>refundAmount}"
                         tooltip="{i18n>refundAmount}"
                         press="CID_onPressrefundAmount"
-                        class="sendMail myUnifiedBtn"
+                        class="sendMail myUnifiedBtn marginedit"
                         visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 &amp;&amp; !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin'}"
-                    /> 
-                        
+                    />
+
                     <m:Button
                         text="Edit"
                         press="CID_onPressEdit"
-                        class="sendMail myUnifiedBtn"
+                        class="myUnifiedBtn marginedit"
                         visible="{= !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin' }"
-
-
                     />
                     <m:Button
                         text="Save"
                         press="CID_onPressSave"
                         class="sendMail myUnifiedBtn"
                         visible="{InvoiceUIModel>/IsEditing}"
-                        type="Emphasized"
                     />
-                    <!-- <m:Button
-                        text="Cancel"
-                        press="CID_onPressCancel"
-                        class="myUnifiedBtn"
-                        visible="{InvoiceUIModel>/IsEditing}"
-                    /> -->
+
                     <m:Button
                         text="{i18n>GeneratePDF}"
                         tooltip="{i18n>GeneratePDF}"

@@ -52,7 +52,7 @@ sap.ui.define([
 
                 const oArguments = oEvent.getParameter("arguments") || {};
 
-                var nUserID=oArguments.UserID
+                this.nUserID=oArguments.UserID
                 this.from=oArguments.from
 
 
@@ -86,7 +86,7 @@ sap.ui.define([
                         throw new Error("User ID not found.");
                     }
                     if(this.getView().getModel("LoginModel").getData().Role==="SuperAdmin"){
-                          sUserID=nUserID
+                          sUserID=this.nUserID
                     }
 
                     const [
@@ -144,6 +144,7 @@ sap.ui.define([
                         : oInvoiceData.InvoiceItems
                             ? [oInvoiceData.InvoiceItems]
                             : [];
+
 
                     const aItems = aRawItems.map(
                         (oItem, iIndex) => {
@@ -226,11 +227,12 @@ sap.ui.define([
                             return oMappedItem;
                         }
                     );
+              
 
-                    oView.setModel(
-                        new JSONModel(aItems),
-                        "SubDataModel"
-                    );
+oView.setModel(
+    new JSONModel(aItems),
+    "SubDataModel"
+);
 
                     const fCGST = Number(oHeader.CGST) || 0;
                     const fSGST = Number(oHeader.SGST) || 0;
@@ -289,6 +291,23 @@ sap.ui.define([
                         "InvoiceTotalModel"
                     );
 
+                 const oPackageItem = aItems.find(function (oItem) {
+    return oItem.Particulars &&
+        oItem.Particulars.includes("StayVriksha Package");
+});
+
+if (oPackageItem) {
+
+    const oStartDate = this._parseInvoiceDate(oPackageItem.StartDate);
+    const oEndDate = this._parseInvoiceDate(oPackageItem.EndDate);
+
+
+    this.getView().getModel("InvoiceTotalModel")
+        .setProperty("/MinStartDate", oStartDate);
+          this.getView().getModel("InvoiceTotalModel")
+        .setProperty("/MaxEndDate", oEndDate);
+}
+
                     this._oInvoiceHeader = {
                         ...oHeader
                     };
@@ -320,7 +339,7 @@ sap.ui.define([
              onReceivedDateDatePickerChange: function (oEvent) {
                 utils._LCvalidateDate(oEvent);
             },
-         onChangeReceivedAmount: function (oEvent) {
+   onChangeReceivedAmount: function (oEvent) {
 
     var oInput = oEvent.getSource();
 
@@ -328,22 +347,42 @@ sap.ui.define([
     var oPaymentData = oPaymentModel.getData();
 
     var fReceivedAmount = Number(oPaymentData.ReceivedAmount) || 0;
-    var fDueAmount = Number(oPaymentData.DueAmount) || 0;
 
-        this.ResivedAmount = true;
+    // Keep original due amount
+    var fOriginalDueAmount = Number(oPaymentData.OriginalDueAmount);
 
-    if (fReceivedAmount > fDueAmount) {
-        this.ResivedAmount
+    if (isNaN(fOriginalDueAmount)) {
+        fOriginalDueAmount = Number(oPaymentData.DueAmount) || 0;
+
+        oPaymentModel.setProperty(
+            "/OriginalDueAmount",
+            fOriginalDueAmount
+        );
+    }
+
+    if (fReceivedAmount > fOriginalDueAmount) {
+
         oInput.setValueState(sap.ui.core.ValueState.Error);
         oInput.setValueStateText(
             "Received amount cannot be greater than Due Amount."
         );
 
+        oPaymentModel.setProperty("/DueAmount", fOriginalDueAmount);
+        this.ResivedAmount = false;
 
     } else {
 
         oInput.setValueState(sap.ui.core.ValueState.None);
         oInput.setValueStateText("");
+
+        var fRemainingDue = fOriginalDueAmount - fReceivedAmount;
+
+        oPaymentModel.setProperty(
+            "/DueAmount",
+            Math.max(0, fRemainingDue)
+        );
+
+        this.ResivedAmount = true;
     }
 },
         
@@ -590,7 +629,25 @@ onChangePaymentRecived: async function () {
     {
         styleClass: "myUnifiedBtn"
     }
+    
 );
+      await this._onRouteMatched({
+
+            getParameter: function (sName) {
+
+                if (sName === "arguments") {
+                    return {
+                        sPath: encodeURIComponent(this._sInvoiceNo),
+                        UserID:this.nUserID,
+                        from:"Invoice"
+                    };
+                }
+
+                return null;
+
+            }.bind(this)
+
+        });
 
     } catch (oError) {
 
@@ -653,6 +710,7 @@ _resetInvoiceValueStates: function (oControl) {
     }
     this.getView().getModel("PaymentModel").setProperty("/TotalAmount", Number(Data.GrandTotal) || 0);
     this.getView().getModel("PaymentModel").setProperty("/DueAmount", Number(Data.DueAmount) || 0);
+    this.getView().getModel("PaymentModel").setProperty("/OriginalDueAmount", Number(Data.DueAmount) || 0);
     this.getView().getModel("PaymentModel").setProperty("/ReceivedAmount", "");
     this.getView().getModel("PaymentModel").setProperty("/Currency", "INR");
 
@@ -755,7 +813,7 @@ _resetInvoiceValueStates: function (oControl) {
             Number(oTotals.GrandTotal) || 0;
 
         const fPreviousRefund =
-            Number(oTotals.RefundedAmount) || 0;
+            Number(oTotals.RefundProcessed) || 0;
 
         const fNewRefundAmount = Number(
             (fPreviousRefund + fRefundAmount).toFixed(2)
@@ -909,7 +967,8 @@ HM_onPressClose:function(){
                     sap.ui.getCore().byId("idrecivedby").setVisible(false)
                 }
             },
-CID_onPressVTranscation:async function () {
+CID_onPressVTranscation: async function () {
+
     if (!this.HM_Dialog) {
         this.HM_Dialog = sap.ui.xmlfragment(
             "sap.ui.com.project1.fragment.ManageInvoice",
@@ -922,35 +981,53 @@ CID_onPressVTranscation:async function () {
         Form: false,
         Table: true
     });
-    this.getBusyDialog()
-             var oResult = await this.ajaxReadWithJQuery("SubscriptionPayment", {
-    InvNo: this._sInvoiceNo
-});
-this.closeBusyDialog()
-var aPayments = oResult?.data || oResult || [];
 
-var aData = aPayments.map(oPayment => ({
-    ReceivedDate: oPayment.PaymentDate || "",
-    TransactionId: oPayment.TransactionID || "",
-    TotalAmount:oPayment.TotalAmount,
-    Payment: oPayment.PaymentStatus ==="Refunded" ? "Refunded": "Paid",
-    ReceivedAmount: Number(oPayment.Amount) || 0
-}));
+    this.getBusyDialog();
 
-this.getView().setModel(
-    new JSONModel({
-        InvoicePaymentDetail: aData
-    }),
-    "PaymentDetailModel"
-);
-    this.getView().getModel("PaymentModel").setProperty("/Currency", "INR");
+    try {
 
+        var oResult = await this.ajaxReadWithJQuery("SubscriptionPayment", {
+            InvNo: this._sInvoiceNo
+        });
+
+        var aPayments = oResult?.data || oResult || [];
+
+        // Sort by PaymentDate (latest first)
+        aPayments.sort(function (a, b) {
+            return new Date(b.PaymentDate).getTime() -
+                   new Date(a.PaymentDate).getTime();
+        });
+
+        var aData = aPayments.map(oPayment => ({
+            ReceivedDate: oPayment.PaymentDate || "",
+            TransactionId: oPayment.TransactionID || "",
+            TotalAmount: oPayment.TotalAmount,
+            Payment: oPayment.PaymentStatus === "Refunded" ? "Refunded" : "Paid",
+            ReceivedAmount: Number(oPayment.Amount) || 0
+        }));
+
+        this.getView().setModel(
+            new JSONModel({
+                InvoicePaymentDetail: aData
+            }),
+            "PaymentDetailModel"
+        );
+
+        this.getView().getModel("PaymentModel")
+            .setProperty("/Currency", "INR");
+
+    } catch (error) {
+        console.error("Payment history error:", error);
+    } finally {
+        this.closeBusyDialog();
+    }
 
     this.HM_Dialog.open();
 },
 onPressInvClose:function(){
   this.HM_Dialog.close();
 },
+
             // =====================================================    
             // DATE FUNCTIONS
             // =====================================================
@@ -1712,7 +1789,6 @@ const send = this._formatInvoiceDate(oTomorrow);
                     MessageBox.Action.OK,
                     MessageBox.Action.CANCEL
                 ],
-                emphasizedAction: MessageBox.Action.OK,
                 styleClass: "myUnifiedBtn",
 
                 onClose: async function (sAction) {
@@ -2084,7 +2160,9 @@ else if (fTotalPaid > 0) {
 
                 if (sName === "arguments") {
                     return {
-                        sPath: encodeURIComponent(this._sInvoiceNo)
+                        sPath: encodeURIComponent(this._sInvoiceNo),
+                        UserID:this.nUserID,
+                        from:"Invoice"
                     };
                 }
 
@@ -2904,9 +2982,11 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                         item.TransactionId ||
                         "-",
 
-                        formatAmount(item.Amount),
+                        item.PaymentStatus==="Success" ? "Paid":"Refunded",
 
-                        item.Currency || sCurrency
+                        `${formatAmount(item.Amount)} ${item.Currency || sCurrency}`
+
+                        
 
                     ]
                 )
@@ -2928,8 +3008,8 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 "Date",
                 "Payment Type",
                 "Transaction ID / Recived By",
-                "Amount",
-                "Currency"
+                "Status",
+                "Amount"
             ]],
 
             body: transactionBody,
@@ -2967,8 +3047,8 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 1: { cellWidth: 23 },
                 2: { cellWidth: 32 },
                 3: { cellWidth: 48 },
-                4: { cellWidth: 28, halign: "right" },
-                5: { cellWidth: 39 }
+                4: { cellWidth: 28 },
+                5: { cellWidth: 39,halign: "right"}
 
             }
 

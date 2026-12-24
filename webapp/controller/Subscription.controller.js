@@ -1242,7 +1242,7 @@ _activateSubscription: async function (
                                     PaymentMethod: "UPI",
                                     PaymentGateway: "Razorpay",
                                     PaymentStatus: "Success",
-                                    PaymentDate: new Date().toISOString().split("T")[0],
+                                    PaymentDate: new Date(),
                                     GatewayResponse: JSON.stringify(response),
                                     LoginRole: that.selectedPackage.PreferredPackage || "",
                                     UserID: that.LoginModel.getProperty("/UserID") || "",
@@ -1259,7 +1259,7 @@ _activateSubscription: async function (
                             };
                            var pdfBase64 = await that.CID_onPressGeneratePdf(PaymentPayload); 
                              PaymentPayload.data.pdfAttachment = {
-                                               fileName: "Subscription.pdf",
+                                               fileName: "Invoice.pdf",
                                                mimeType: "application/pdf",
                                                content: pdfBase64
                                                 };      
@@ -1294,7 +1294,7 @@ _activateSubscription: async function (
 
     InvoiceItems: [
         {
-            Particulars: that.selectedPackage.PackageName,
+            Particulars: that.selectedPackage.PackageName + " - StayVriksha Package",
             SAC: "996322",
             GSTApplicable: "Yes",
             Unit:"Fix",
@@ -1379,7 +1379,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         const { jsPDF } = window.jspdf;
         const oView = this.getView();
         const oModel = oView.getModel("LoginModel").getData();
-
+        var SubscriptionID=PaymentPayload.data.SubscriptionID
         // Package and subscription details
         const oPackage = this.selectedPackage || {};
         let oSubscription;
@@ -1528,6 +1528,10 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         doc.setFontSize(12).setFont("times", "bold");
 
         const detailsTable = [
+               {
+                label: "Subscription ID :",
+                value: SubscriptionID || "-"
+            },
             {
                 label: "Receipt No :",
                 value: Res_no || "-"
@@ -2121,7 +2125,7 @@ currentY += signatureHeight;
         const sPdfBase64 = doc.output("datauristring");
 
         // Extract only Base64 content
-        const sBase64 = sPdfBase64.split(",")[1];
+        const sBase64 = sPdfBase64.split(",")[1];   
 
         // Return PDF object
         return {
@@ -2751,7 +2755,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
                     PaymentMethod: "UPI",
                     PaymentGateway: "Razorpay",
                     PaymentStatus: "Success",
-                    PaymentDate: new Date().toISOString().split("T")[0],
+                    PaymentDate: new Date(),
                     GatewayResponse: JSON.stringify(oPaymentResponse),
                     LoginRole: this.selectedPackage.PreferredPackage || "",
                     UserID: this.LoginModel.getProperty("/UserID") || "",
@@ -2770,7 +2774,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
             var pdfBase64 = await this.CID_onPressGeneratePdf(oPaymentPayload);
 
             oPaymentPayload.data.pdfAttachment = {
-                fileName: "Subscription.pdf",
+                fileName: "Invoice.pdf",
                 mimeType: "application/pdf",
                 content: pdfBase64
             };
@@ -2818,7 +2822,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
 
                 InvoiceItems: [
                     {
-                        Particulars: this.selectedPackage.PackageName,
+                        Particulars: this.selectedPackage.PackageName + " - StayVriksha Package",
                         SAC: "996322",
                         GSTApplicable: "Yes",
                         Unit: "Fix",
