@@ -522,6 +522,13 @@
                     </m:FlexBox>
                 </m:contentLeft>
                 <m:contentRight>
+                  <m:Button
+                        text="Send Invoice"
+                        tooltip="Send Invoice"
+                        press="CID_onPressSendInvoice"
+                        class="sendMail myUnifiedBtn marginedit"
+                        visible="{= !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin' }"
+                    />
                     <m:Button
                         text="{i18n>refundAmount}"
                         tooltip="{i18n>refundAmount}"

@@ -4,6 +4,7 @@ dist/
 Makefile*.mta
 mta_archives
 mta-*
+.env
 resources
 archive.zip
 .*_mta_build_tmp
@@ -13,4 +14,3 @@ scripts
 .kilo/
 .kilocode/
 kilo.json
-config.bat

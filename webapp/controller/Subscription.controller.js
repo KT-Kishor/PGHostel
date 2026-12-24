@@ -640,6 +640,7 @@ _getPackages: async function () {
 
                 // Package fields + Subscription fields
                 // Subscription fields take priority if names clash
+                this.PackageName=oCurrentPackage.PackageName
                 this._oSubscriptionToUpgrade = {
                     ...oCurrentPackage,
                     ...oActiveSub
@@ -2321,6 +2322,12 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
         } else {
             var finalamount = fNewPrice
         }
+        if(fNewPrice >= (Number(oUpgrade.UnusedValue) || 0)){
+             this.status="Upgraded"
+        }else{
+            this.status="Downgraded"
+        }
+
 
         fAmountPayable = Number(fAmountPayable).toFixed(2);
         var fDiscountAmount = Number(oPackage.OriginalPrice - oPackage.FinalPrice) || 0;
@@ -2387,19 +2394,20 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 ]
             }).addStyleClass("sapUiTinyMarginBottom"),
 
-            new sap.m.HBox({
-                justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
-                items: [
-                    new sap.m.Text({ text: "Previously Used Free Trial" }).addStyleClass("subDetailLabel"),
-                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue1")
-                ]
-            }).addStyleClass("sapUiTinyMarginBottom"),
+          
 
             
         ];
 
         if (bIsFreeTrial) {
             aContent.push(
+                           new sap.m.HBox({
+                justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                items: [
+                    new sap.m.Text({ text: "Previously Used Free Trial" }).addStyleClass("subDetailLabel"),
+                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue1")
+                ]
+            }).addStyleClass("sapUiTinyMarginBottom"),
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
@@ -2449,6 +2457,13 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             );
         } else {
             aContent.push(
+               new sap.m.HBox({
+                justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
+                items: [
+                    new sap.m.Text({ text: "Previously Used Days" }).addStyleClass("subDetailLabel"),
+                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue1")
+                ]
+            }).addStyleClass("sapUiTinyMarginBottom"),
                 new sap.m.HBox({
                     justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                     items: [
@@ -2471,7 +2486,14 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                         new sap.m.Text({ text: fAmountPayable==="0.00" ?"Amount Payable (Non-Refundable)" : "Amount Payable" }).addStyleClass("subDetailLabel"),
                         new sap.m.Text({ text: "{/amountPayable}" }).addStyleClass("subDetailValue1")
                     ]
-                }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop")
+                }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop"),
+             new sap.m.MessageStrip({
+    text: "Your upgraded subscription will be valid for the next " 
+        + oPackage.DurationDays + " days.",
+    type: sap.ui.core.MessageType.Information,
+    showIcon: true,
+    showCloseButton: false
+}).addStyleClass("sapUiSmallMarginTop")
             );
         }
 
@@ -2726,6 +2748,8 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
         var oBody = {
             data: {
                 PackageID: oPayload.PackageID,
+                oldPackageName:this.PackageName,
+                UDstatus:this.status,
                 SubscriptionID:oPayload.SubscriptionID,
                 PackageName: oPayload.PackageName,
                 StartDate: oPayload.StartDate,
@@ -3607,8 +3631,6 @@ _refreshComparison: function () {
     oComparisonModel.setProperty("/rows", aRows);
 
     this._buildComparisonTable();
-},
-
-
+}
     });
 });

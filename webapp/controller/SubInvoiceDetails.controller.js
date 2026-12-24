@@ -300,6 +300,9 @@ if (oPackageItem) {
 
     const oStartDate = this._parseInvoiceDate(oPackageItem.StartDate);
     const oEndDate = this._parseInvoiceDate(oPackageItem.EndDate);
+      this.StartDate=oPackageItem.StartDate
+      this.EndDate=oPackageItem.EndDate
+      this.Particulars = oPackageItem.Particulars.replace(" - StayVriksha Package", "");
 
 
     this.getView().getModel("InvoiceTotalModel")
@@ -2195,7 +2198,7 @@ else if (fTotalPaid > 0) {
             // =====================================================
 
            
-CID_onPressGeneratePdf: async function (PaymentPayload) {
+CID_onPressGeneratePdf: async function () {
 
     try {
 
@@ -2376,7 +2379,6 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
 
         const sCurrency =
             aItems[0].Currency ||
-            PaymentPayload?.Currency ||
             "INR";
 
         // HEADER
@@ -3176,11 +3178,16 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 "_"
             ) + ".pdf";
 
-        doc.save(sFileName);
 
-        MessageToast.show(
+            if(this.flag===true){
+             doc.save(sFileName);
+              MessageToast.show(
             "Invoice downloaded successfully."
         );
+            }
+
+          return doc.output("datauristring").split(",")[1];
+
 
     } catch (oError) {
 
@@ -3305,6 +3312,8 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 }
 
                 doc.setTextColor(0, 0, 0);
+
+
             },
 
             // =====================================================
@@ -3330,8 +3339,80 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             onHome: function () {
 
                 this.CommonLogoutFunction();
-            }
+            },
+      CID_onPressSendInvoice: async function () {
 
+    var that = this;
+
+    sap.m.MessageBox.confirm(
+        "Are you sure you want to send this invoice to the vendor?",
+        {
+            title: "Confirm Invoice Email",
+            actions: [
+                sap.m.MessageBox.Action.OK,
+                sap.m.MessageBox.Action.CANCEL
+            ],
+            styleClass: "myUnifiedBtn",
+
+
+            onClose: async function (oAction) {
+
+                if (oAction !== sap.m.MessageBox.Action.OK) {
+                    return;
+                }
+
+                try {
+
+                    var data = that.getView().getModel("InvoiceTotalModel").getData();
+                    var Invoicedata = that.getView().getModel("SelectedCustomerModel").getData();
+                    var CompanyDetailsdata = that.getView().getModel("CompanyDetailsModel").getData();
+
+                    that.flag = false;
+
+                    var sBase64 = await that.CID_onPressGeneratePdf();
+
+                    that.flag = true;
+
+                    var payload = {
+                        UserName: Invoicedata.UserName,
+                        UserID: that.nUserID,
+                        EmailID: Invoicedata.EmailID,
+                        PackageName: that.Particulars,
+                        InvoiceNo: data.InvoiceNo,
+                        SubscriptionID: data.SubscriptionID,
+                        StartDate: that.StartDate,
+                        EndDate: that.EndDate,
+                        Amount: data.GrandTotal,
+                        PropertyMobileNo: CompanyDetailsdata[0].mobileNo,
+                        PropertyEmail: CompanyDetailsdata[0].carrerEmail,
+
+                        pdfAttachment: {
+                            fileName: "Invoice.pdf",
+                            mimeType: "application/pdf",
+                            content: sBase64
+                        }
+                    };
+                    this.getBusyDialog()
+
+                    await that.ajaxCreateWithJQuery(
+                        "SubscriptionInvoiceEmail",
+                        payload
+                    );
+                    this.closeBusyDialog()
+                    sap.m.MessageBox.success("Invoice sent successfully!");
+
+                } catch (error) {
+
+                    that.flag = true;
+                    this.closeBusyDialog()
+                    sap.m.MessageBox.error("Failed to send invoice. Please try again.");
+
+                    console.error(error);
+                }
+            }
+        }
+    );
+}
         }
     );
 });

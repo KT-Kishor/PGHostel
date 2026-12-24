@@ -18130,3 +18130,9 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
   margin-top: 1.8px !important;
   padding: 4px !important;
 }
+.subDetailNote {
+    color: #666666;
+    font-size: 12px;
+    font-style: italic;
+    margin-top: 12px;
+}
