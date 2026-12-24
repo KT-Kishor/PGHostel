@@ -8522,8 +8522,8 @@ onDocumentDelete: function (oEvent) {
             const sUserId = oEmailIDCtrl?.getValue()?.trim();
 
             // ================= VALIDATION =================
-            if (!utils._LCvalidateMandatoryField(oEmailIDCtrl, "ID")) {
-                MessageToast.show(this.i18nModel.getText("enterValidUserIDUserName"));
+            if (!utils._LCvalidateEmail(oEmailIDCtrl, "ID")) {
+                MessageToast.show(this.i18nModel.getText("MSenterValidEmail"));
                 return;
             }
 

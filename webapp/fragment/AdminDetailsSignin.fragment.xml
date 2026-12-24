@@ -10,6 +10,8 @@
         class="authDialog"
         contentWidth="28rem"
         contentHeight="auto"
+        escapeHandler=".onSignInDialogEscape"
+        afterOpen=".onSignInDialogAfterOpen"
         afterClose="onDialogClose"
     >
         <customHeader>
@@ -17,14 +19,6 @@
                 <contentMiddle>
                     <Title text="{i18n>loginLog}" />
                 </contentMiddle>
-                <contentRight>
-                    <Button
-                        class="myUnifiedBtn"
-                        icon="sap-icon://decline"
-                        tooltip="{i18n>close}"
-                        press="onDialogClose"
-                    />
-                </contentRight>
             </Bar>
         </customHeader>
 

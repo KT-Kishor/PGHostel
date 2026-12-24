@@ -706,6 +706,88 @@ sap.ui.define([
     onExit: function () {
       this._stopAdvertisementPreviewAutoSlide();
       this._clearAllCarouselTimers();
+      this._detachSignInDialogEscapeGuard();
+    },
+
+    // ─── Sign-in dialog: block Escape / hardware-back dismissal on all devices ───
+    onSignInDialogEscape: function (oPromise) {
+      if (oPromise && typeof oPromise.reject === "function") {
+        oPromise.reject();
+      }
+    },
+
+    onSignInDialogAfterOpen: function (oEvent) {
+      var oDialog = oEvent && oEvent.getSource();
+      if (!oDialog) {
+        return;
+      }
+      this._attachSignInDialogEscapeGuard(oDialog);
+    },
+
+    _attachSignInDialogEscapeGuard: function (oDialog) {
+      this._detachSignInDialogEscapeGuard();
+      if (!oDialog) {
+        return;
+      }
+
+      this._oGuardedSignInDialog = oDialog;
+
+      this._fnSignInDialogKeyGuard = function (oEvent) {
+        if (!this._oGuardedSignInDialog || !this._oGuardedSignInDialog.isOpen()) {
+          return;
+        }
+
+        var sKey = oEvent.key;
+        var iKeyCode = oEvent.keyCode || oEvent.which;
+        var bIsEscape = sKey === "Escape" || sKey === "Esc" ||
+          sKey === "UIKeyInputEscape" || iKeyCode === 27;
+
+        if (!bIsEscape) {
+          return;
+        }
+
+        oEvent.preventDefault();
+        oEvent.stopPropagation();
+        if (typeof oEvent.stopImmediatePropagation === "function") {
+          oEvent.stopImmediatePropagation();
+        }
+      }.bind(this);
+
+      // Capture phase intercepts before UI5 Popup key handling on Windows/macOS/mobile WebViews
+      document.addEventListener("keydown", this._fnSignInDialogKeyGuard, true);
+
+      this._fnSignInDialogBackGuard = function (oEvent) {
+        if (this._oGuardedSignInDialog && this._oGuardedSignInDialog.isOpen()) {
+          if (oEvent && typeof oEvent.preventDefault === "function") {
+            oEvent.preventDefault();
+          }
+          if (oEvent && typeof oEvent.stopPropagation === "function") {
+            oEvent.stopPropagation();
+          }
+        }
+      }.bind(this);
+
+      // Cordova / Capacitor Android hardware back button
+      document.addEventListener("backbutton", this._fnSignInDialogBackGuard, false);
+
+      if (!oDialog._svSignInEscapeGuardBound) {
+        oDialog._svSignInEscapeGuardBound = true;
+        oDialog.attachAfterClose(this._detachSignInDialogEscapeGuard, this);
+      }
+    },
+
+    _detachSignInDialogEscapeGuard: function () {
+      if (this._fnSignInDialogKeyGuard) {
+        document.removeEventListener("keydown", this._fnSignInDialogKeyGuard, true);
+        this._fnSignInDialogKeyGuard = null;
+      }
+
+      if (this._fnSignInDialogBackGuard) {
+        document.removeEventListener("backbutton", this._fnSignInDialogBackGuard, false);
+        this._fnSignInDialogBackGuard = null;
+      }
+
+      this._oGuardedSignInDialog = null;
     },
 
     scrollToSection: function (pageId, sectionId) {
