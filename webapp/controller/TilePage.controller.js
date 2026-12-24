@@ -250,10 +250,10 @@ sap.ui.define([
                         "Your subscription is currently inactive. Please choose a subscription plan to continue enjoying our services.",
                         {
                             title: "Subscription Required",
-                            actions: ["Apply", "Logout"],
+                            actions: ["Subscribe", "Logout"],
                             styleClass:"myUnifiedBtn",
                             onClose: function (sAction) {
-                                if (sAction === "Apply") {
+                                if (sAction === "Subscribe") {
                                     this.getOwnerComponent().getRouter().navTo("RouteSubscription",{sPath:"ApplySunscription",from:"Tilepage"});
                                 } else {
                                     this.CommonLogoutFunction();

@@ -2156,6 +2156,9 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
             this._sInvoiceNo ||
             "INV001";
 
+        const SubscriptionID =
+            oTotals.SubscriptionID 
+
         const margin = 15;
 
         const doc = new jsPDF({
@@ -2349,6 +2352,11 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
         doc.setFont("times", "bold");
 
         const detailsTable = [
+
+               {
+                label: "Subscription ID :",
+                value: SubscriptionID
+            },
 
             {
                 label: "Invoice No :",

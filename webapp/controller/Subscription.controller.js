@@ -1284,7 +1284,7 @@ _activateSubscription: async function (
         UserID: that.LoginModel.getProperty("/UserID") || "",
         CGST: that.selectedPackage.GSTType==="IGST"? 0 : fGSTAmount/2 ,
         SGST: that.selectedPackage.GSTType==="IGST"? 0 : fGSTAmount/2 ,
-        IGST: that.selectedPackage.GSTType==="IGST"? 0 : fGSTAmount,
+        IGST: that.selectedPackage.GSTType==="IGST"? fGSTAmount : 0,
         GSTPercentage: fGSTPercentage,
         GrandTotal: order.amount / 100,
         Status: "Payment Received",
