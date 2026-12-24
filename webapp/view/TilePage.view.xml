@@ -77,6 +77,18 @@
 					</GenericTile>
 
                     <GenericTile
+                    id="subscriptionInvoiceTile"
+                    class="sapUiTinyMargin glassTile"
+                    header="{i18n>SubscriptionInvoice}"
+                    press="TileV_onpresscustomerSubscriptionInvoice"
+                    visible="{= ${LoginModel>/Role} === 'SuperAdmin' }"
+                >
+						<TileContent unit="View Invoice">
+							<ImageContent src="sap-icon://crm-sales" />
+						</TileContent>
+					</GenericTile>
+
+                    <GenericTile
                     id="subscriptionHistoryTile"
                     class="sapUiTinyMargin glassTile"
                     header="{i18n>subscriptionHistory}"

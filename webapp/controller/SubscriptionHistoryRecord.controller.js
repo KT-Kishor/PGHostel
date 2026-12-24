@@ -358,7 +358,6 @@ sap.ui.define([
             var oSimpleForm = new sap.ui.layout.form.SimpleForm({
                 editable: false,
                 layout: sap.ui.layout.form.SimpleFormLayout.ResponsiveGridLayout,
-                title: this._text("paymentInformation"),
                 labelSpanXL: 5,
                 labelSpanL: 5,
                 labelSpanM: 5,
@@ -381,6 +380,13 @@ sap.ui.define([
                     verticalScrolling: true,
                     draggable: true,
                     resizable: true,
+                    customHeader: new sap.m.Bar({
+                        contentMiddle: [
+                            new sap.m.Title({
+                                text: this._text("paymentInformation")
+                            })
+                        ]
+                    }),
                     content: [oSimpleForm],
                     endButton: new sap.m.Button({
                         text: this._text("close"),

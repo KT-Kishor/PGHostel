@@ -520,11 +520,13 @@
                     <Button
                         text="{i18n>SubscriptionInvoice}"
                         press="onSubscriptionInvoice"
+                        enabled="{= !!${LoginModel>/Subscription_Role} || ${LoginModel>/Role} === 'SuperAdmin' }"
                         class="myUnifiedBtn"
                     />
                     <Button
                         text="{i18n>subscriptionHistoryButton}"
                         press="onSubscriptionHistory"
+                        enabled="{= !!${LoginModel>/Subscription_Role} || ${LoginModel>/Role} === 'SuperAdmin' }"
                         class="myUnifiedBtn"
                     />
                 </contentRight>

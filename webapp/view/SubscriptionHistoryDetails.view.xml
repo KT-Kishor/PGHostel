@@ -113,19 +113,47 @@
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
-                    <Column importance="High" width="18%" demandPopin="true">
+                    <Column
+                        importance="High"
+                        width="{= ${subscriptionHistoryDetailsUI>/isSuperAdmin} ? '14%' : '18%' }"
+                        demandPopin="true"
+                    >
                         <Text text="{i18n>subscriptionID}"/>
                     </Column>
-                    <Column importance="High" width="20%" demandPopin="true">
+                    <Column
+                        importance="High"
+                        width="22%"
+                        demandPopin="true"
+                        visible="{subscriptionHistoryDetailsUI>/isSuperAdmin}"
+                    >
+                        <Text text="{i18n>vendorEmailName}"/>
+                    </Column>
+                    <Column
+                        importance="High"
+                        width="{= ${subscriptionHistoryDetailsUI>/isSuperAdmin} ? '16%' : '20%' }"
+                        demandPopin="true"
+                    >
                         <Text text="{i18n>currentPackageName}"/>
                     </Column>
-                    <Column importance="High" width="18%" demandPopin="true">
+                    <Column
+                        importance="High"
+                        width="{= ${subscriptionHistoryDetailsUI>/isSuperAdmin} ? '15%' : '18%' }"
+                        demandPopin="true"
+                    >
                         <Text text="{i18n>DateTime}"/>
                     </Column>
-                    <Column importance="Medium" width="32%" demandPopin="true">
+                    <Column
+                        importance="Medium"
+                        width="{= ${subscriptionHistoryDetailsUI>/isSuperAdmin} ? '23%' : '32%' }"
+                        demandPopin="true"
+                    >
                         <Text text="{i18n>latestComment}"/>
                     </Column>
-                    <Column importance="High" width="12%" demandPopin="true">
+                    <Column
+                        importance="High"
+                        width="{= ${subscriptionHistoryDetailsUI>/isSuperAdmin} ? '10%' : '12%' }"
+                        demandPopin="true"
+                    >
                         <Text text="{i18n>latestStatus}"/>
                     </Column>
                 </columns>
@@ -133,6 +161,16 @@
                     <ColumnListItem type="Navigation" press="onPressSubscriptionRow">
                         <cells>
                             <Text text="{subscriptionHistoryDetails>SubscriptionID}"/>
+                            <VBox
+                                width="100%"
+                                visible="{subscriptionHistoryDetailsUI>/isSuperAdmin}"
+                            >
+                                <Text text="{subscriptionHistoryDetails>VendorEmail}" wrapping="true"/>
+                                <Text
+                                    text="{= ${subscriptionHistoryDetails>VendorName} ? '(' + ${subscriptionHistoryDetails>VendorName} + ')' : '' }"
+                                    wrapping="true"
+                                />
+                            </VBox>
                             <Text text="{subscriptionHistoryDetails>PackageName}"/>
                             <Text text="{path: 'subscriptionHistoryDetails>DateTime', formatter: '.Formatter.formatDateTime'}"/>
                             <Text text="{subscriptionHistoryDetails>Comment}"/>

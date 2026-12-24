@@ -1269,6 +1269,7 @@ sap.ui.define([
         oLoginModel.setProperty("/UserName", user.UserName || "");
         oLoginModel.setProperty("/EmailID", user.EmailID || "");
         oLoginModel.setProperty("/Role", user.Role || "");
+        oLoginModel.setProperty("/Subscription_Role", user.Subscription_Role || "");
         oLoginModel.setProperty("/Type", user.Type || "");
         oLoginModel.setProperty("/BranchCode", user.BranchCode || "");
         oLoginModel.setProperty("/STDCode", user.STDCode || "");

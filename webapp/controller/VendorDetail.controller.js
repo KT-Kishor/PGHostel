@@ -206,6 +206,7 @@ sap.ui.define([
                 await this._loadVendorDetails(this.sUserID);
                 //  THEN apply filters
                 this._applyCountryStateCityFilters();
+                this.ADMIN_onChangeSTD();
                 this._makeDatePickersReadOnly(["V_id_VendorDOB"]);
 
             } catch (e) {
@@ -1113,29 +1114,74 @@ sap.ui.define([
             oModel.setProperty("/City", sCity);
         },
 
-        ADMIN_onChangeSTD: function () {
+        ADMIN_onChangeSTD: function (oEvent) {
             const oSTD = this.byId("V_id_StdCode");
             const oMobile = this.byId("V_id_MobileNo");
-            const std = oSTD.getValue();
-            // Reset mobile field
-            oMobile.setMaxLength(std === "+91" ? 10 : 18);
-            // Clear value states
+            if (!oSTD || !oMobile) return;
+
+            const sStd = (oSTD.getValue() || "").trim().replace(/\s+/g, "");
+            const STD_REGEX = /^\+[1-9][0-9]*$/;
+
+            if (!sStd) {
+                oMobile.setMaxLength(18);
+                if (oEvent) {
+                    oSTD.setValueState("Error");
+                    oSTD.bindProperty("valueStateText", "i18n>stdCodeRequired");
+                } else {
+                    oSTD.setValueState("None");
+                }
+                return;
+            }
+            if (!STD_REGEX.test(sStd)) {
+                oMobile.setMaxLength(18);
+                if (oEvent) {
+                    oSTD.setValueState("Error");
+                    oSTD.bindProperty("valueStateText", "i18n>STDPlusicon");
+                }
+                return;
+            }
+
             oSTD.setValueState("None");
-            oMobile.setValueState("None");
+            oMobile.setMaxLength(sStd === "+91" ? 10 : 18);
+
+            if (oEvent && (oMobile.getValue() || "").trim()) {
+                this._validateVendorMobile(oMobile, sStd);
+            }
+        },
+
+        _validateVendorMobile: function (oInput, sStd) {
+            if (!(oInput.getValue() || "").trim()) {
+                oInput.setValueState("None");
+                return true;
+            }
+            if (!sStd) {
+                oInput.setValueState("Error");
+                oInput.bindProperty("valueStateText", "i18n>selectISDCodeFirst");
+                return false;
+            }
+            const bValid = utils._LCvalidateISDmobile(oInput, sStd);
+            oInput.bindProperty(
+                "valueStateText",
+                "i18n>" +
+                (sStd === "+91"
+                    ? "MSmobileNoValueStateIN"
+                    : "MSmobileNoValueStateINT")
+            );
+            oInput.setValueState(bValid ? "None" : "Error");
+            return bValid;
         },
 
         ADMIN_onMobileLiveChange: function (oEvent) {
             const oInput = oEvent.getSource();
-            let val = oInput.getValue().replace(/\D/g, "");
+            const val = oInput.getValue().replace(/\D/g, "");
             oInput.setValue(val);
+            this.getView().getModel("AdminSignupModel").setProperty("/Mobile", val);
 
-            if (!val) {
-                oInput.setValueState("None");
-                return;
-            }
-            const std = this.byId("V_id_StdCode").getValue();
-            const isValid = utils._LCvalidateISDmobile(oInput, std);
-            oInput.setValueState(isValid ? "None" : "Error");
+            const stdRaw = (this.byId("V_id_StdCode").getValue() || "")
+                .trim()
+                .replace(/\s+/g, "");
+            const std = stdRaw && !stdRaw.startsWith("+") ? "+" + stdRaw : stdRaw;
+            this._validateVendorMobile(oInput, std);
         },
 
         onChangeDOB: function (oEvent) {
