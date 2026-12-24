@@ -165,8 +165,12 @@
                             <core:Icon src="sap-icon://map" size="1rem" class="globecss"/>
                             <VBox>
                                 <Text text="{i18n>adminBookingECAddress}"/>
-                                <Text
-                                    text="{i18n>companyadrress}"/>
+                                <Link
+                                    text="{i18n>companyadrress}"
+                                    href="https://maps.app.goo.gl/RQYEV355nrPvytECA"
+                                    target="_blank"
+                                    wrapping="true"
+                                    class="tealTextLink svFooterWhiteLink"/>
                             </VBox>
                         </HBox>
                     </VBox>

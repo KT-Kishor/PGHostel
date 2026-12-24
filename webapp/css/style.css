@@ -12052,6 +12052,13 @@ text-transform: none !important;
         min-height: 55px;
         height: auto !important;
     }
+
+    .stayTypesFlex .stayTypeButton .sapMBtnContent,
+    .stayTypesFlex .stayTypeButton .sapMBtnContent bdi {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: break-word !important;
+    }
 }
 /* ================= MAIN CARD CONTAINER ================= */
 .whyBookMainCard {
@@ -16799,9 +16806,11 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 .tpft-footer .tpft-logo {
     display: block;
-    width: 150px;
-    max-width: 70%;
-    height: auto;
+    width: 176px;
+    max-width: 100%;
+    height: 116px;
+    object-fit: contain;
+    object-position: center;
     border-radius: 12px;
     background: #ffffff;
     padding: 6px;
@@ -16810,21 +16819,35 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 .tpft-footer .tpft-logo-sv {
     width: 176px;
+    height: 116px;
 }
 
 .tpft-footer .tpft-tag-row {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     text-align: center;
     width: 100%;
+    height: 48px;
+    min-height: 48px;
+}
+
+/* Left StayVriksha brand: vertically center its single-line tagline
+   between the logo and the social icon row. */
+.tpft-footer .tpft-brand-right .tpft-tag-row {
+    justify-content: center;
+}
+
+.tpft-footer .tpft-brand-right .tpft-tag-row .tpft-tagline {
+    margin-top: 0;
 }
 
 .tpft-footer .tpft-tagline {
     color: #ffffff !important;
     font-size: 0.875rem;
     font-weight: 400;
+    line-height: 1.35;
     text-align: center;
     margin-top: 8px;
 }
@@ -17158,13 +17181,15 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     }
 
     .tpft-footer .tpft-logo {
-        width: 150px;
+        width: 180px;
         max-width: 100%;
+        height: 116px;
         margin: 0 auto 5px;
     }
 
     .tpft-footer .tpft-logo-sv {
         width: 180px;
+        height: 116px;
     }
 
     .tpft-footer .tpft-tagline {
@@ -17284,11 +17309,13 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     }
 
     .tpft-footer .tpft-logo {
-        width: 170px;
+        width: 200px;
+        height: 128px;
     }
 
     .tpft-footer .tpft-logo-sv {
-        width: 210px;
+        width: 200px;
+        height: 128px;
     }
 }
 
@@ -17362,13 +17389,15 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     }
 
     .tpft-footer .tpft-logo {
-        width: 230px;
+        width: 220px;
         max-width: 92%;
+        height: 136px;
     }
 
     .tpft-footer .tpft-logo-sv {
-        width: 250px;
+        width: 220px;
         max-width: 92%;
+        height: 136px;
     }
 }
 
@@ -17520,9 +17549,9 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 
 /* Social icons inside the left KVriksha brand block sit below the tagline/link */
 .tpft-footer .tpft-brand-left .tpft-social {
-    margin-top: 16px;
+    margin-top: 12px;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
 }
 
 .tpft-footer .tpft-brand-left .tpft-social a {
