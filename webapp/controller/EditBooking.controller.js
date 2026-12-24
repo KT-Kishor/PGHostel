@@ -11,6 +11,7 @@ sap.ui.define([
         Formatter: Formatter,
         onInit: function () {
             this._bEditMode = true;
+            this.i18nModel = (this.getOwnerComponent().getModel("i18n") || this.getView().getModel("i18n")).getResourceBundle();
 
             this.getOwnerComponent().getRouter().getRoute("RouteEditBooking").attachMatched(this._onEditRouteMatched, this);
 
@@ -5721,8 +5722,8 @@ sap.ui.define([
             const sUserId = oEmailIDCtrl?.getValue()?.trim();
 
             // ================= VALIDATION =================
-            if (!utils._LCvalidateMandatoryField(oEmailIDCtrl, "ID")) {
-                sap.m.MessageToast.show(this.i18nModel.getText("enterValidUserIDUserName"));
+            if (!utils._LCvalidateEmail(oEmailIDCtrl, "ID")) {
+                sap.m.MessageToast.show(this.i18nModel.getText("MSenterValidEmail"));
                 return;
             }
 
