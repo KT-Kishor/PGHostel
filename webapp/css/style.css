@@ -16833,14 +16833,24 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     min-height: 48px;
 }
 
-/* Left StayVriksha brand: vertically center its single-line tagline
-   between the logo and the social icon row. */
-.tpft-footer .tpft-brand-right .tpft-tag-row {
+/* Both brand blocks: vertically center the tagline (left: tagline Text,
+   right: "Developed by ..." Link) between the logo and the social icon row.
+   Zero margins on both sides so the fixed 48px tag row centers them equally. */
+.tpft-footer .tpft-brand-right .tpft-tag-row,
+.tpft-footer .tpft-brand-left .tpft-tag-row {
     justify-content: center;
+    align-items: center;
+    transform: translateY(10%);
 }
 
-.tpft-footer .tpft-brand-right .tpft-tag-row .tpft-tagline {
-    margin-top: 0;
+.tpft-footer .tpft-brand-right .tpft-tag-row .tpft-tagline,
+.tpft-footer .tpft-brand-right .tpft-tag-row .tpft-site-link.tpft-tagline.sapMLnk,
+.tpft-footer .tpft-brand-left .tpft-tag-row .tpft-tagline,
+.tpft-footer .tpft-brand-left .tpft-tag-row .tpft-site-link.tpft-tagline.sapMLnk {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    line-height: 1.35;
+    display: block;
 }
 
 .tpft-footer .tpft-tagline {
