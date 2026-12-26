@@ -37,6 +37,7 @@ sap.ui.define([
 
             _onRouteMatched: async function (oEvent) {
                await this.commonLoginFunction("");
+               this.flag=true
                 this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
 
                this.getView().setModel(
@@ -3392,14 +3393,16 @@ CID_onPressGeneratePdf: async function () {
                             content: sBase64
                         }
                     };
-                    this.getBusyDialog()
+                    that.getBusyDialog()
 
                     await that.ajaxCreateWithJQuery(
                         "SubscriptionInvoiceEmail",
                         payload
                     );
-                    this.closeBusyDialog()
-                    sap.m.MessageBox.success("Invoice sent successfully!");
+                    that.closeBusyDialog()
+                    sap.m.MessageBox.success("Invoice sent successfully!",{
+                           styleClass: "myUnifiedBtn"
+                    });
 
                 } catch (error) {
 
