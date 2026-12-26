@@ -790,6 +790,7 @@ fUnusedValue = Number(
                 OldPackageName: oOldPkg.PackageName || "Current Plan",
                 OldAmount: fOldAmount,
                 RemainingDays: iRemainingDays,
+                DurationDays:iOldDuration,
                 UnusedValue: fUnusedValue,
                 fOAmount:fOAmount
             });
@@ -2345,6 +2346,12 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
         }
         var fOldPrice = Number(oUpgrade.fOAmount) || 0;
         this.OldAmount = Number(oUpgrade.OldAmount) || 0;
+        var RemainingDays = Number(oUpgrade.RemainingDays) || 0;
+
+        var DurationDays = Number(oUpgrade.DurationDays) || 0;
+
+        var UsedDys= DurationDays - RemainingDays
+
 
         if (fNewPrice > fOldPrice) {
     this.status = "Upgraded";
@@ -2395,7 +2402,9 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             unusedCredit: (Number(oUpgrade.UnusedValue) || 0).toFixed(2) + " INR",
             PackagePrice:fNewPrice.toFixed(2) + " INR",
             amountPayable: fAmountPayable + " INR",
-            confirmText: bIsFreeTrial ? "Start Free Trial" : fAmountPayable==="0.00" ? "Confirm": "Confirm & Pay"
+            confirmText: bIsFreeTrial ? "Start Free Trial" : fAmountPayable==="0.00" ? "Confirm": "Confirm & Pay",
+            UsedDys:UsedDys
+
         });
 
         this._hideBusy();
@@ -2488,7 +2497,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                 justifyContent: sap.m.FlexJustifyContent.SpaceBetween,
                 items: [
                     new sap.m.Text({ text: "Previously Used Days" }).addStyleClass("subDetailLabel"),
-                    new sap.m.Text({ text: "{/usedTrialDays}" }).addStyleClass("subDetailValue1")
+                    new sap.m.Text({ text: "{/UsedDys} Days" }).addStyleClass("subDetailValue1")
                 ]
             }).addStyleClass("sapUiTinyMarginBottom"),
                 new sap.m.HBox({
