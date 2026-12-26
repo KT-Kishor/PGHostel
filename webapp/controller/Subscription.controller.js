@@ -745,6 +745,8 @@ _addDaysToDate: function (oDate, iDays) {
             let oOldSub = this._oSubscriptionToUpgrade;
 
             let oPackageModel = this.getView().getModel("packageModel");
+             var GSt=this.getView().getModel("CompanyDetailsModel").getData()[0].GSTPercentage 
+
             let aPackages = oPackageModel.getData() || [];
             let oOldPkg = aPackages.find(function (p) { return p.PackageID === oOldSub.PackageID; }) || {};
 
@@ -759,10 +761,28 @@ _addDaysToDate: function (oDate, iDays) {
             // If Subscription itself stores its own DurationDays, use oOldSub.DurationDays instead.
             let iOldDuration = Number(oOldPkg.DurationDays) || 1;
             let fOldAmount = Number(oOldSub.FinalAmount) || 0;
+            let fOAmount = Number(oOldSub.Amount) || 0;
+
 
             let fDailyRate = fOldAmount / iOldDuration;
 
-            let fUnusedValue = (Math.round(fDailyRate * iRemainingDays * 100) ) / 100;
+         let fUnusedValue = 0;
+
+if (iRemainingDays >= iOldDuration) {
+    fUnusedValue = Number(fOldAmount.toFixed(2));
+} else {
+    // fUnusedValue = Number((
+    //     (fOldAmount / iOldDuration) * iRemainingDays
+    // ).toFixed(2));
+ let fDailyUsage = (
+    Number(oOldPkg.FinalPrice) +
+    (Number(oOldPkg.FinalPrice) * GSt / 100)
+) / Number(oOldPkg.DurationDays);
+
+fUnusedValue = Number(
+    (fOldAmount - fDailyUsage).toFixed(2)
+);
+}
 
             this.getView().getModel("upgradeModel").setData({
                 SubscriptionID: oOldSub.SubscriptionID,
@@ -770,7 +790,8 @@ _addDaysToDate: function (oDate, iDays) {
                 OldPackageName: oOldPkg.PackageName || "Current Plan",
                 OldAmount: fOldAmount,
                 RemainingDays: iRemainingDays,
-                UnusedValue: fUnusedValue
+                UnusedValue: fUnusedValue,
+                fOAmount:fOAmount
             });
 
             // REFLECT UPGRADE MODE IN PageModeModel NOW THAT WE HAVE CONTEXT
@@ -2322,11 +2343,17 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
         } else {
             var finalamount = fNewPrice
         }
-        if(fNewPrice >= (Number(oUpgrade.UnusedValue) || 0)){
-             this.status="Upgraded"
-        }else{
-            this.status="Downgraded"
-        }
+        var fOldPrice = Number(oUpgrade.fOAmount) || 0;
+        this.OldAmount = Number(oUpgrade.OldAmount) || 0;
+
+        if (fNewPrice > fOldPrice) {
+    this.status = "Upgraded";
+    this.fOldPrice=fOldPrice
+} else if (fNewPrice < fOldPrice) {
+    this.status = "Downgraded";
+    this.fOldPrice=fOldPrice
+}
+      
 
 
         fAmountPayable = Number(fAmountPayable).toFixed(2);
@@ -2530,11 +2557,13 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                             0,
                             0,
                             0,
+                            0,
                             iRemainingTrialDays
                         );
                     } else {
                         this.onUpgradePayNow(
                             oPackage,
+                            fNewPrice,
                             fAmountPayable,
                             fDiscountAmount,
                             finalamount,
@@ -2572,7 +2601,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
 
         /* UPGRADE: CALCULATE PAYABLE AMOUNT, CHARGE (IF ANY), THEN UPDATE THE EXISTING ROW */
       
-onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finalamount,iTrialDays) {
+onUpgradePayNow: async function (oPackage,fNewPrice, fAmountPayable,fDiscountAmount,finalamount,iTrialDays) {
     this._showBusy();
 
     try {
@@ -2617,7 +2646,8 @@ onUpgradePayNow: async function (oPackage, fAmountPayable,fDiscountAmount,finala
             FinalAmount:finalamount,
             SubscriptionStatus: fAmountPayable > 0 ? "Pending" : "Active",
             PaymentStatus: fAmountPayable > 0 ? "Success" : "Pending",
-            RemainingTrialDays:iRemainingTrialDays
+            RemainingTrialDays:iRemainingTrialDays,
+            fNewPrice:fNewPrice
         };
 
         this._hideBusy();
@@ -2745,6 +2775,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
         var mobileNo = oCompanyData[0]?.mobileNo || "";
 
         // Update Subscription
+        // here Amount if downgrade time add that package price not 0
         var oBody = {
             data: {
                 PackageID: oPayload.PackageID,
@@ -2754,7 +2785,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
                 PackageName: oPayload.PackageName,
                 StartDate: oPayload.StartDate,
                 EndDate: oPayload.EndDate,
-                Amount: oPayload.Amount,
+                Amount: this.status==="Downgraded" || Number(oPayload.Amount)===0? oPayload.fNewPrice : oPayload.Amount,
                 SubscriptionStatus: "Active",
                 PaymentStatus: oPayload.PaymentStatus,
                 IsTrial: oPayload.IsTrial,
@@ -2764,7 +2795,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
                 UserName: this.LoginModel.getProperty("/UserName") || "",
                 EmailID: this.LoginModel.getProperty("/EmailID") || "",
                 LoginRole: this.selectedPackage.PreferredPackage || "",
-                FinalAmount: oPayload.FinalAmount,
+                FinalAmount: Number(oPayload.Amount)===0 ? this.OldAmount : oPayload.FinalAmount,
                 Update: true,
                 mobileNo: mobileNo,
                 TrialDays: `${oPayload.RemainingTrialDays} Days`
@@ -2783,6 +2814,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
                 data: {
                     SubscriptionID: oPayload.SubscriptionID,
                     TransactionID: oPaymentResponse.razorpay_payment_id,
+                    oldPackageName:this.PackageName,
                     Amount: oPayload.Amount,
                     PaymentMethod: "UPI",
                     PaymentGateway: "Razorpay",
