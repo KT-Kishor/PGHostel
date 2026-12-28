@@ -3172,8 +3172,7 @@ CID_onPressGeneratePdf: async function () {
         const sFileName =
             (
                 "Subscription_Invoice_" +
-                Res_no + "_" +
-                sCustomerName
+                Res_no
             ).replace(
                 /[\\/:*?"<>| ]+/g,
                 "_"

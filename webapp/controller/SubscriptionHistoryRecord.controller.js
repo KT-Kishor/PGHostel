@@ -202,11 +202,10 @@ sap.ui.define([
                 return this._toTimestamp(b.DateTime) - this._toTimestamp(a.DateTime);
             }.bind(this));
 
-            return aSorted.map(function (oRow, iIndex) {
+            return aSorted.map(function (oRow) {
                 return {
                     ...oRow,
                     DateTimeSort: this._toTimestamp(oRow.DateTime),
-                    SlNo: iIndex + 1,
                     IsSelected: false
                 };
             }.bind(this));

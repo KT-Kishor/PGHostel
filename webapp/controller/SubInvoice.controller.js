@@ -17,7 +17,10 @@ sap.ui.define([
 		onInit: function () {
             this.getOwnerComponent().getRouter().getRoute("RouteSubscriptionInvoice").attachMatched(this._onRouteMatched, this);
         },
-		_onRouteMatched: async function () {
+        getGroupHeader: function (oGroup) {
+            return this.getStyledGroupHeader(oGroup);
+        },
+        _onRouteMatched: async function () {
 
     await this.commonLoginFunction("");
 

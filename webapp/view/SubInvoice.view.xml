@@ -109,11 +109,11 @@
     growingThreshold="20"
     growingScrollToLoad="true"
     updateFinished="onTableUpdateFinished"
-    items="{PaymentModel>/}"
+    items="{path: 'PaymentModel>/', sorter: [{ path: 'SubscriptionID', descending: false, group: true }], groupHeaderFactory: '.getGroupHeader'}"
 >
 				<headerToolbar>
 					<OverflowToolbar>
-                        <Title text="{= ${i18n>InvoiceList} + ' (' + ${PaymentModel>/}.length + ')' }" />
+                        <Title text="{= 'Subscription Invoice List (' + ${PaymentModel>/}.length + ')' }" />
 						<ToolbarSpacer />
                         
 
@@ -127,12 +127,6 @@
 					</OverflowToolbar>
 				</headerToolbar>
 				<columns>
-                <Column demandPopin="true">
-						<Text
-                            text="Subscription ID"
-                            tooltip="Subscription ID"
-                        />
-					</Column>
 					<Column demandPopin="true">
 						<Text
                             text="{i18n>invoiceNo}"
@@ -183,8 +177,6 @@
                         press="AD_onPressEditSubDetails"
                     >
 						<cells>
-							<Text text="{PaymentModel>SubscriptionID}" />
-                            
 							<Text text="{PaymentModel>InvoiceNo}" />
                             <Text
                                 text="{path:'PaymentModel>InvoiceDate',formatter: '.Formatter.formatDate'}"
@@ -200,7 +192,6 @@
                                 inverted="false"
                                 text="{PaymentModel>Status}"
                                 state="{ path: 'PaymentModel>Status', formatter: '.Formatter.formatObjectStatus'}"
-                                class="sapUiTinyMarginBottom"
                             />
 
 							

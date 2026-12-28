@@ -11,6 +11,15 @@ sap.ui.define([
 ], function (BaseController, JSONModel, MessageToast, MessageBox, BusyIndicator, Fragment, utils,Formatter) {
     "use strict";
 
+    function getPackagePriority(vPriority) {
+        if (vPriority === null || vPriority === undefined || String(vPriority).trim() === "") {
+            return null;
+        }
+
+        var iPriority = Number(vPriority);
+        return isFinite(iPriority) ? iPriority : null;
+    }
+
     return BaseController.extend("sap.ui.com.project1.controller.Subscription", {
         Formatter: Formatter,
 
@@ -58,6 +67,7 @@ sap.ui.define([
                     SubscriptionID: null,
                     OldPackageID: null,
                     OldPackageName: "",
+                    OldPackagePriority: null,
                     OldAmount: 0,
                     RemainingDays: 0,
                     UnusedValue: 0
@@ -254,6 +264,22 @@ _getCustomerSubscriptions: async function () {
             return sPackageName.replace(/\s*Package\s*$/i, "").trim();
         },
 
+        /* RETURN A NUMERIC PACKAGE PRIORITY, OR null WHEN NOT AVAILABLE */
+        _getPackagePriority: function (vPriority) {
+            return getPackagePriority(vPriority);
+        },
+
+        /* BUILD A SAFE PDF FILENAME: Subscription_Invoice_<InvoiceNo>.pdf */
+        _getSubscriptionPdfFileName: function (sInvoiceNo) {
+            return (
+                "Subscription_Invoice_" +
+                (sInvoiceNo || "Invoice")
+            ).replace(
+                /[\\/:*?"<>| ]+/g,
+                "_"
+            ) + ".pdf";
+        },
+
         /* GET PACKAGES (ENRICHED WITH SUBSCRIBED/NOT-SUBSCRIBED TAGS) */
        /* GET PACKAGES (WITH DISCOUNT, SUBSCRIPTION STATUS AND FREE TRIAL) */
 
@@ -278,6 +304,26 @@ _getPackages: async function () {
 
         var aPackages = oPkgResponse?.data || [];
         var aMySubs = oSubResponse?.data || [];
+
+        // SORT PACKAGES BY PRIORITY (ASCENDING) SO PLAN ACTIONS FOLLOW THE OFFER ORDER
+        aPackages.sort(function (oFirst, oSecond) {
+            var iFirstPriority = getPackagePriority(oFirst.PackagePriority);
+            var iSecondPriority = getPackagePriority(oSecond.PackagePriority);
+
+            if (iFirstPriority === null && iSecondPriority === null) {
+                return 0;
+            }
+
+            if (iFirstPriority === null) {
+                return 1;
+            }
+
+            if (iSecondPriority === null) {
+                return -1;
+            }
+
+            return iFirstPriority - iSecondPriority;
+        });
 
         this.SubScriptiondata = aMySubs;
 
@@ -788,6 +834,9 @@ fUnusedValue = Number(
                 SubscriptionID: oOldSub.SubscriptionID,
                 OldPackageID: oOldSub.PackageID,
                 OldPackageName: oOldPkg.PackageName || "Current Plan",
+                OldPackagePriority: this._getPackagePriority(
+                    oOldPkg.PackagePriority ?? oOldSub.PackagePriority
+                ),
                 OldAmount: fOldAmount,
                 RemainingDays: iRemainingDays,
                 DurationDays:iOldDuration,
@@ -1288,12 +1337,12 @@ _activateSubscription: async function (
                                       
                                 }
                             };
-                           var pdfBase64 = await that.CID_onPressGeneratePdf(PaymentPayload); 
+                           var pdfBase64 = await that.CID_onPressGeneratePdf(PaymentPayload);
                              PaymentPayload.data.pdfAttachment = {
-                                               fileName: "Invoice.pdf",
+                                               fileName: that._getSubscriptionPdfFileName(that.Res_no),
                                                mimeType: "application/pdf",
                                                content: pdfBase64
-                                                };      
+                                                };
                                     PaymentPayload.data.InvNo=that.Res_no 
 
                          await that.ajaxCreateWithJQuery("SubscriptionPayment", PaymentPayload);
@@ -1564,7 +1613,7 @@ CID_onPressGeneratePdf: async function (PaymentPayload) {
                 value: SubscriptionID || "-"
             },
             {
-                label: "Receipt No :",
+                label: "Invoice No :",
                 value: Res_no || "-"
             },
             {
@@ -2352,14 +2401,21 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
 
         var UsedDys= DurationDays - RemainingDays
 
+        // UI-ONLY: DETERMINE UPGRADE / DOWNGRADE FROM THE CURRENT PLAN (PRIORITY)
+        var bIsDowngrade = this._isDowngradePackage(oPackage, oUpgrade, fNewPrice, fOldPrice);
+        this._bIsDowngradeDisplay = bIsDowngrade;
 
+        // BACKEND STATUS: KEEP ORIGINAL PRICE-BASED DERIVATION
         if (fNewPrice > fOldPrice) {
-    this.status = "Upgraded";
-    this.fOldPrice=fOldPrice
-} else if (fNewPrice < fOldPrice) {
-    this.status = "Downgraded";
-    this.fOldPrice=fOldPrice
-}
+            this.status = "Upgraded";
+            this.fOldPrice = fOldPrice;
+        } else if (fNewPrice < fOldPrice) {
+            this.status = "Downgraded";
+            this.fOldPrice = fOldPrice;
+        }
+
+        var sPlanActionText = bIsDowngrade ? "downgraded" : "upgraded";
+        var sPlanBadgeText = bIsDowngrade ? "Paid Downgrade" : "Paid Upgrade";
       
 
 
@@ -2524,7 +2580,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
                     ]
                 }).addStyleClass("subDetailDividerTop sapUiTinyMarginTop"),
              new sap.m.MessageStrip({
-    text: "Your upgraded subscription will be valid for the next " 
+    text: "Your " + sPlanActionText + " subscription will be valid for the next "
         + oPackage.DurationDays + " days.",
     type: sap.ui.core.MessageType.Information,
     showIcon: true,
@@ -2541,7 +2597,7 @@ _confirmUpgrade: async function (oPackage, sButtonId) {
             ],
             contentRight: [
                 new sap.m.ObjectStatus({
-                    text: bIsFreeTrial ? "Trial Available" : "Paid Upgrade",
+                    text: bIsFreeTrial ? "Trial Available" : sPlanBadgeText,
                     state: bIsFreeTrial ? sap.ui.core.ValueState.Success : sap.ui.core.ValueState.Success
                 }).addStyleClass("trialBadgeGreen1")
             ]
@@ -2670,7 +2726,7 @@ onUpgradePayNow: async function (oPackage,fNewPrice, fAmountPayable,fDiscountAmo
           sap.m.MessageBox.success(
     bIsFreeTrial
         ? `Your ${iRemainingTrialDays}-days free trial for ${oPackage.PackageName} has been activated successfully!`
-        : "Subscription upgraded/downgraded successfully using your existing credits",
+        : "Subscription " + (this._bIsDowngradeDisplay ? "downgraded" : "upgraded") + " successfully using your existing credits",
     {
         title: "Success",
         actions: [sap.m.MessageBox.Action.OK],
@@ -2715,7 +2771,7 @@ onUpgradePayNow: async function (oPackage,fNewPrice, fAmountPayable,fDiscountAmo
         amount: order.amount,
         currency: order.currency,
         name: "StayVriksha",
-        description: "Subscription Upgrade",
+        description: "Subscription " + (this._bIsDowngradeDisplay ? "Downgrade" : "Upgrade"),
         order_id: order.id,
 
         handler: async function (response) {
@@ -2733,7 +2789,11 @@ onUpgradePayNow: async function (oPackage,fNewPrice, fAmountPayable,fDiscountAmo
                         response
                     );
 
-                    MessageToast.show("Subscription Upgraded Successfully");
+                    MessageToast.show(
+                        that._bIsDowngradeDisplay
+                            ? "Subscription Downgraded Successfully"
+                            : "Subscription Upgraded Successfully"
+                    );
 
                     that._oSubscriptionToUpgrade = null;
 
@@ -2847,7 +2907,7 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
             var pdfBase64 = await this.CID_onPressGeneratePdf(oPaymentPayload);
 
             oPaymentPayload.data.pdfAttachment = {
-                fileName: "Invoice.pdf",
+                fileName: this._getSubscriptionPdfFileName(this.Res_no),
                 mimeType: "application/pdf",
                 content: pdfBase64
             };
@@ -3306,7 +3366,56 @@ _finalizeUpgrade: async function (oPayload, oPaymentResponse) {
 },
 
         /* FORMATTER: button label reflects whether this package is already in the compare list */
-     
+        getPackageActionLabel: function (
+            sPackageID,
+            vPackagePriority,
+            sOldPackageID,
+            vOldPackagePriority,
+            bIsUpgradeMode,
+            bIsSubscribedActive
+        ) {
+            if (!bIsUpgradeMode) {
+                return bIsSubscribedActive ? "Current Plan" : "Subscribe";
+            }
+
+            if (String(sPackageID) === String(sOldPackageID)) {
+                return "Current Plan";
+            }
+
+            var iPackagePriority = getPackagePriority(vPackagePriority);
+            var iOldPackagePriority = getPackagePriority(vOldPackagePriority);
+
+            if (
+                iPackagePriority !== null &&
+                iOldPackagePriority !== null &&
+                iPackagePriority < iOldPackagePriority
+            ) {
+                return "Downgrade Plan";
+            }
+
+            return "Upgrade Plan";
+        },
+
+        /* UI-ONLY: DETERMINE WHETHER THE SELECTED PACKAGE IS A DOWNGRADE FROM THE CURRENT PLAN */
+        _isDowngradePackage: function (oPackage, oUpgrade, fNewPrice, fOldPrice) {
+            if (oPackage && oUpgrade &&
+                String(oPackage.PackageID) === String(oUpgrade.OldPackageID)) {
+                return false;
+            }
+
+            var iPackagePriority = getPackagePriority(oPackage && oPackage.PackagePriority);
+            var iOldPackagePriority = getPackagePriority(oUpgrade && oUpgrade.OldPackagePriority);
+
+            if (iPackagePriority !== null && iOldPackagePriority !== null) {
+                return iPackagePriority < iOldPackagePriority;
+            }
+
+            var iNewPrice = Number(fNewPrice) || 0;
+            var iOldAmount = Number(fOldPrice) || 0;
+            return iNewPrice < iOldAmount;
+        },
+
+
         onCloseCompareDialog: function () {
             this.oCompareDialog.close();
         },

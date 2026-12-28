@@ -87,9 +87,6 @@
                         <Column importance="High" width="4%" demandPopin="true">
                             <Text text=""/>
                         </Column>
-                        <Column importance="High" width="6%" demandPopin="true">
-                            <Text text="{i18n>slNo}"/>
-                        </Column>
                         <Column importance="High" width="16%" demandPopin="true">
                             <Text text="{i18n>packageName}"/>
                         </Column>
@@ -116,7 +113,6 @@
                                     select="onSelectHistoryRow"
                                     class="tealRadioBtn"
                                 />
-                                <Text text="{subscriptionHistoryRecord>SlNo}"/>
                                 <Text text="{subscriptionHistoryRecord>PackageName}"/>
                                 <Text text="{path: 'subscriptionHistoryRecord>DateTime', formatter: '.Formatter.formatDateTime'}"/>
                                 <Text text="{subscriptionHistoryRecord>Comment}"/>

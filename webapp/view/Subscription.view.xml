@@ -50,7 +50,7 @@
                     <MessageStrip
                         visible="{PageModeModel>/IsUpgradeMode}"
                         class="Messagestripcolor subscriptionUpgradeBanner"
-                        text="{= 'Upgrading from ' + ${upgradeModel>/OldPackageName} + '. You have \u20B9' + ${upgradeModel>/UnusedValue}.toFixed(2) + ' unused credit (' + ${upgradeModel>/RemainingDays} + ' days remaining) that will be applied automatically.' }">
+                        text="{= 'Current plan: ' + ${upgradeModel>/OldPackageName} + '. Unused credit of \u20B9' + ${upgradeModel>/UnusedValue}.toFixed(2) + ' for the remaining ' + ${upgradeModel>/RemainingDays} + ' ' + (${upgradeModel>/RemainingDays} === 1 ? 'day' : 'days') + ' will be adjusted automatically against your new plan when you switch.' }">
                         <layoutData>
                             <FlexItemData growFactor="1" shrinkFactor="1" minWidth="0"/>
                         </layoutData>
@@ -347,9 +347,14 @@
     <!-- SUBSCRIBE / UPGRADE -->
     <Button
     id="idSubscribeBtn"
-        text="{= ${PageModeModel>/IsUpgradeMode}
-            ? (${packageModel>PackageID} === ${upgradeModel>/OldPackageID} ? 'Current Plan' : 'Upgrade Plan')
-            : (${packageModel>IsSubscribedActive} ? 'Current Plan' : 'Subscribe') }"
+        text="{parts: [
+            {path: 'packageModel>PackageID'},
+            {path: 'packageModel>PackagePriority'},
+            {path: 'upgradeModel>/OldPackageID'},
+            {path: 'upgradeModel>/OldPackagePriority'},
+            {path: 'PageModeModel>/IsUpgradeMode'},
+            {path: 'packageModel>IsSubscribedActive'}
+        ], formatter: '.getPackageActionLabel'}"
         width="{= ${PageModeModel>/IsUpgradeMode} ? '48%' : (${packageModel>FreeTrialDays} > 0 ? '48%' : '48%') }"
         type="Emphasized"
         press="onSubscribe"

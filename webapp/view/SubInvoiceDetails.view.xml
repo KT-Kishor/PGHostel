@@ -523,8 +523,8 @@
                 </m:contentLeft>
                 <m:contentRight>
                   <m:Button
-                        text="Send Invoice"
-                        tooltip="Send Invoice"
+                        text="Send Invoice Mail"
+                        tooltip="Send Invoice Mail"
                         press="CID_onPressSendInvoice"
                         class="sendMail myUnifiedBtn marginedit"
                         visible="{= !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin' }"
