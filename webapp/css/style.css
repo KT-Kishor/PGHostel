@@ -6203,11 +6203,8 @@ width: 44px !important;
    45px tall, so its left/right/middle containers must use the full 2.8rem
    height (UI5 compact default) with symmetric vertical padding. */
 .sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarLeft,
-.sapUiSizeCompact .sapMPageFooter .sapMIBar .sapMBarLeft,
 .sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarRight,
-.sapUiSizeCompact .sapMPageFooter .sapMIBar .sapMBarRight,
-.sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarPH,
-.sapUiSizeCompact .sapMPageFooter .sapMIBar .sapMBarPH {
+.sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarPH {
     height: 2.8rem;
     padding-top: 0.25rem;
     padding-bottom: 0.25rem;
