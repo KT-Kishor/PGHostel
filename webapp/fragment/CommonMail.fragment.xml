@@ -145,7 +145,6 @@
             <Button
                 text="{i18n>close}"
                 tooltip="{i18n>close}"
-                width="80px"
                 class="myUnifiedBtn"
                 press="Mail_onPressClose"
             />

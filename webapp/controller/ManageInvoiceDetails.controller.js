@@ -1897,7 +1897,6 @@ sap.ui.define([
                             title: that.i18nModel.getText("success"),
                             type: sap.m.DialogType.Message,
                             state: sap.ui.core.ValueState.Success,
-                            class: "myUnifiedBtn",
                             content: new sap.m.Text({
                                 text: that.i18nModel.getText("invoiceCreatemsg")
                             }),

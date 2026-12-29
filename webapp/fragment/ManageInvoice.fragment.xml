@@ -285,7 +285,7 @@ items="{PaymentMode>/}"
                         <Button
                             text="{i18n>submit}"
                             tooltip="{i18n>submit}"
-                            class="sendMail myUnifiedBtn"
+                            class="myUnifiedBtn"
                             press="onChangePaymentRecived"
                         />
                         <Button
@@ -296,6 +296,7 @@ items="{PaymentMode>/}"
                         />
                     </HBox>
                     <HBox
+                        class="invFooterBtns"
                         justifyContent="End"
                         width="100%"
                         visible="{visiablityPlay>/Table}"

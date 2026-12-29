@@ -1020,7 +1020,10 @@
             </sections>
         </ObjectPageLayout>
         <m:footer>
-            <m:Bar id="invoicefooter">
+            <m:Bar
+                id="invoicefooter"
+                class="footerBtnBar"
+            >
                 <m:contentLeft>
                     <m:FlexBox
                         class="profile-footer-scroll-text"
@@ -1077,7 +1080,7 @@
                         text="{i18n>submit}"
                         tooltip="{i18n>submit}"
                         press="CID_onPressSubmit"
-                        class="sendMail myUnifiedBtn"
+                        class="myUnifiedBtn"
                     />
                     <!-- <m:Button
                          visible="{= ${visiablityPlay>/Edit}
@@ -1094,13 +1097,8 @@
                         class="myUnifiedBtn"
                     /> -->
                     <!-- Edit / Save -->
-                    <m:HBox
-                        justifyContent="End"
-                        alignItems="Center"
-                        renderType="Bare"
-                    >
-                        <m:Button
-                            visible="{= ${visiablityPlay>/Edit}
+                    <m:Button
+                        visible="{= ${visiablityPlay>/Edit}
             &amp;&amp; (
                 ${visiablityPlay>/effRole} === 'Admin'
                 || ${visiablityPlay>/effRole} === 'SuperAdmin'
@@ -1108,17 +1106,17 @@
                 || ${visiablityPlay>/effRole} === 'Front Office Employee'
             )
         }"
-                           text="{=
+                        text="{=
     ${visiablityPlay>/editable}
         ? ${i18n>save}
         : ${i18n>MSedit}
 }"
-                            press="CID_onPressEdit"
-                            class="sendMail myUnifiedBtn"
-                        />
+                        press="CID_onPressEdit"
+                        class="myUnifiedBtn"
+                    />
 
-                        <m:MenuButton
-                            visible="{=
+                    <m:MenuButton
+                        visible="{=
             ${visiablityPlay>/merge}
            &amp;&amp; (
                 ${visiablityPlay>/effRole} === 'Admin'
@@ -1131,16 +1129,16 @@
                 )
             )
         }"
-                            text="{i18n>generatePdf}"
-                            tooltip="{i18n>generatePdf}"
-                            class="myUnifiedBtn"
-                        >
-                            <m:menu>
-                                <m:Menu>
-                                    <m:MenuItem
-                                        text="{i18n>generatePdf}"
-                                        press="CID_onPressGeneratePdf"
-                                        visible="{=
+                        text="{i18n>generatePdf}"
+                        tooltip="{i18n>generatePdf}"
+                        class="myUnifiedBtn"
+                    >
+                        <m:menu>
+                            <m:Menu>
+                                <m:MenuItem
+                                    text="{i18n>generatePdf}"
+                                    press="CID_onPressGeneratePdf"
+                                    visible="{=
                                     (
                                         ${visiablityPlay>/effRole} === 'Admin'
                                         || ${visiablityPlay>/effRole} === 'SuperAdmin'
@@ -1152,20 +1150,20 @@
                                         &amp;&amp; ${SelectedCustomerModel>/Status} === 'Payment Received'
                                     )
                                 }"
-                                    />
-                                    <m:MenuItem
-                                        text="{i18n>printInvoice}"
-                                        press="CID_onPressGenerateSelectedPDF"
-                                        visible="{=
+                                />
+                                <m:MenuItem
+                                    text="{i18n>printInvoice}"
+                                    press="CID_onPressGenerateSelectedPDF"
+                                    visible="{=
                                         ${visiablityPlay>/effRole} === 'Admin'
                                         || ${visiablityPlay>/effRole} === 'Branch Manager'
                                         || ${visiablityPlay>/effRole} === 'Front Office Employee'
                                     }"
-                                    />
-                                    <m:MenuItem
-                                        text="{i18n>summaryInvoice}"
-                                        press="CID_onPressGenerateSummaryPDF"
-                                        visible="{=
+                                />
+                                <m:MenuItem
+                                    text="{i18n>summaryInvoice}"
+                                    press="CID_onPressGenerateSummaryPDF"
+                                    visible="{=
         ${BookinglocalModel>/PaymentType} !== 'Per Day'
         &amp;&amp;
         (
@@ -1181,11 +1179,10 @@
             )
         )
     }"
-                                    />
-                                </m:Menu>
-                            </m:menu>
-                        </m:MenuButton>
-                    </m:HBox>
+                                />
+                            </m:Menu>
+                        </m:menu>
+                    </m:MenuButton>
                 </m:contentRight>
             </m:Bar>
         </m:footer>

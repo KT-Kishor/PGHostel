@@ -509,7 +509,10 @@
             </sections>
         </ObjectPageLayout>
         <m:footer>
-            <m:Bar id="invoicefooter">
+            <m:Bar
+                id="invoicefooter"
+                class="footerBtnBar"
+            >
                 <m:contentLeft>
                     <m:FlexBox
                         class="profile-footer-scroll-text"
@@ -540,27 +543,27 @@
                         text="Send Invoice Mail"
                         tooltip="Send Invoice Mail"
                         press="CID_onPressSendInvoice"
-                        class="sendMail myUnifiedBtn marginedit"
+                        class="myUnifiedBtn"
                         visible="{= !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin' }"
                     />
                     <m:Button
                         text="{i18n>refundAmount}"
                         tooltip="{i18n>refundAmount}"
                         press="CID_onPressrefundAmount"
-                        class="sendMail myUnifiedBtn marginedit"
+                        class="myUnifiedBtn"
                         visible="{= ${InvoiceTotalModel>/RefundAmount} > 0 &amp;&amp; !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin'}"
                     />
 
                     <m:Button
                         text="Edit"
                         press="CID_onPressEdit"
-                        class="myUnifiedBtn marginedit"
+                        class="myUnifiedBtn"
                         visible="{= !${InvoiceUIModel>/IsEditing} &amp;&amp; ${LoginModel>/Role} === 'SuperAdmin' }"
                     />
                     <m:Button
                         text="Save"
                         press="CID_onPressSave"
-                        class="sendMail myUnifiedBtn"
+                        class="myUnifiedBtn"
                         visible="{InvoiceUIModel>/IsEditing}"
                     />
 

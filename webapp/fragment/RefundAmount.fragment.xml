@@ -99,7 +99,7 @@
                 text="Submit"
                 tooltip="Submit"
                 press="HM_onPressRefundAmount"
-                class="marginRight myUnifiedBtn"
+                class="myUnifiedBtn"
             />
         </beginButton>
         <endButton>

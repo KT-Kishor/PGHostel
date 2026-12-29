@@ -6199,6 +6199,20 @@ width: 44px !important;
     margin-top: 1.8px;
 }
 
+/* Keep the compact page-header title vertically centred: the header bar is
+   45px tall, so its left/right/middle containers must use the full 2.8rem
+   height (UI5 compact default) with symmetric vertical padding. */
+.sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarLeft,
+.sapUiSizeCompact .sapMPageFooter .sapMIBar .sapMBarLeft,
+.sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarRight,
+.sapUiSizeCompact .sapMPageFooter .sapMIBar .sapMBarRight,
+.sapUiSizeCompact .sapMPageHeader .sapMIBar .sapMBarPH,
+.sapUiSizeCompact .sapMPageFooter .sapMIBar .sapMBarPH {
+    height: 2.8rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+}
+
 .BranchCard {
     width: auto;
     height: auto;
@@ -18125,10 +18139,6 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     .svFooter .svQuickFooterBody .tpft-main:not(:has(.tpft-activities)) {
         grid-template-columns: 300px repeat(3, minmax(0, 1fr)) 300px;
     }
-}
-.marginedit{
-  margin-top: 1.8px !important;
-  padding: 4px !important;
 }
 .subDetailNote {
     color: #666666;
