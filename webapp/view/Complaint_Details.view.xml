@@ -96,24 +96,21 @@
                     <Column demandPopin="true" minScreenWidth="Tablet" width="4.5rem">
                         <Text text="{i18n>RoomNo}" tooltip="{i18n>RoomNo}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="5.5rem">
-                        <Text text="{i18n>estimatedate}" tooltip="{i18n>estimatedate}" />
-                    </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="5.5rem">
-                        <Text text="{i18n>Status}" tooltip="{i18n>Status}" />
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="8rem">
+                        <Text text="{i18n>assignedToEstimateDate}" tooltip="{i18n>assignedToEstimateDate}" />
                     </Column>
 
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="6rem">
-                        <Text text="{i18n>AssignedBy}" tooltip="{i18n>AssignedBy}" />
-                    </Column>
                     <Column demandPopin="true" width="6rem">
                         <Text text="{i18n>ResolutionDate}" tooltip="{i18n>ResolutionDate}" />
                     </Column>
-                    <Column demandPopin="true" width="3.5rem">
+                    <Column demandPopin="true" width="6rem">
                         <Text text="{i18n>image}" tooltip="{i18n>image}" />
                     </Column>
-                    <Column demandPopin="true" width="16rem">
+                    <Column demandPopin="true" width="10rem">
                         <Text text="{i18n>comments}" tooltip="{i18n>comments}" />
+                    </Column>
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="5.5rem">
+                        <Text text="{i18n>Status}" tooltip="{i18n>Status}" />
                     </Column>
                 </columns>
                 <items>
@@ -129,19 +126,19 @@
                             <Text text="{path:'ComplaintModel>ComplaintRaisedDate',formatter: '.Formatter.formatDate'}" />
                             <Text text="{ComplaintModel>RoomNo}" />
 
-                            <Text text="{= ${ComplaintModel>EstimatDate} === '1899-11-30T00:00:00.000Z'  ? '' : ${
-                                path: 'ComplaintModel>EstimatDate',
-                                formatter: '.Formatter.formatDate'
-                            }}" />
-
-                            <ObjectStatus inverted="false" text="{ComplaintModel>Status}" state="{ path: 'ComplaintModel>Status', formatter: '.Formatter.formatObjectStatus'}" />
-                            <Text text="{ComplaintModel>AssignedBy}" />
+                            <VBox>
+                                <Text text="{ComplaintModel>AssignedBy}" class="sapUiTinyMarginBottom" />
+                                <Text text="{= !${ComplaintModel>EstimatDate} || ${ComplaintModel>EstimatDate}.toString().startsWith('1899-11-30')
+                                    ? ''
+                                    : ${path: 'ComplaintModel>EstimatDate', formatter: '.Formatter.formatDate'}}" />
+                            </VBox>
                             <Text text="{= !${ComplaintModel>ResolutionDate}
                                       || ${ComplaintModel>ResolutionDate}.toString().startsWith('1899-11-30')
                                           ? ''
                                      : ${path: 'ComplaintModel>ResolutionDate', formatter: '.Formatter.formatDate'}}" />
-                            <Link text="{i18n>view}" press="CD_viewimage" class="tealTextLink"/>
+                            <Link text="{= ${ComplaintModel>File} ? ${i18n>view} : ${i18n>noImage} }" press="CD_viewimage" class="tealTextLink" enabled="{= !!${ComplaintModel>File} }"/>
                             <ExpandableText  maxCharacters="80" text="{ComplaintModel>Comment}" />
+                            <ObjectStatus inverted="false" text="{ComplaintModel>Status}" state="{ path: 'ComplaintModel>Status', formatter: '.Formatter.formatObjectStatus'}" />
                         </cells>
                     </ColumnListItem>
                 </items>

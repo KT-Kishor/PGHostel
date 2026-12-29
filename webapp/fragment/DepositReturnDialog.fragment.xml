@@ -95,14 +95,25 @@
     valueStateText="{i18n>SelValid}"
 >
                     <core:Item
-                        key="CASH"
-                        text="{i18n>cash}"
-                    />
-                    <core:Item
                         key="UPI"
                         text="{i18n>uPI}"
                     />
-             
+                    <core:Item
+                        key="Card"
+                        text="{i18n>paymentModeCard}"
+                    />
+                    <core:Item
+                        key="Online"
+                        text="{i18n>paymentModeOnline}"
+                    />
+                    <core:Item
+                        key="Cash"
+                        text="{i18n>cash_3910}"
+                    />
+                    <core:Item
+                        key="Other"
+                        text="{i18n>other}"
+                    />
 
                 </ComboBox>
 

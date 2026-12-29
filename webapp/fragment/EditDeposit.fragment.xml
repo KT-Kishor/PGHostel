@@ -76,6 +76,18 @@
                         key="Cash"
                         text="{i18n>cash_3910}"
                     />
+                    <core:ListItem
+                        key="Card"
+                        text="{i18n>paymentModeCard}"
+                    />
+                    <core:ListItem
+                        key="Online"
+                        text="{i18n>paymentModeOnline}"
+                    />
+                    <core:ListItem
+                        key="Other"
+                        text="{i18n>other}"
+                    />
 
                     </ComboBox>
                 <Label text="{i18n>invoiceTransactionID}"/>
@@ -83,7 +95,9 @@
                     id="depositTransactionID"
                     value="{DepositModel>DepositTransactionID}"
                     placeholder="{i18n>enterTransactionId_eac2}"
-                    enabled="{= ${DepositModel>DepositMode} === 'UPI' || ${DepositModel>DepositMode} === 'Card' }"/>
+                    valueStateText="{i18n>enterTransactionID}"
+                    liveChange="onDepositTxnLiveChange"
+                    enabled="{= ${DepositModel>DepositMode} !== 'Cash' }"/>
 
 
                 <!-- Received By -->
@@ -132,7 +146,18 @@
                         key="Cash"
                         text="{i18n>cash_3910}"
                     />
-            
+                    <core:ListItem
+                        key="Card"
+                        text="{i18n>paymentModeCard}"
+                    />
+                    <core:ListItem
+                        key="Online"
+                        text="{i18n>paymentModeOnline}"
+                    />
+                    <core:ListItem
+                        key="Other"
+                        text="{i18n>other}"
+                    />
 
                     </ComboBox>
                 <Label text="{i18n>invoiceTransactionID}"/>
@@ -141,7 +166,9 @@
                     visible="{=${DepositModel>Status} === 'Returned'}"
                     value="{DepositModel>ReturnDepositTransactionID}"
                     placeholder="{i18n>enterTransactionId_eac2}"
-                    enabled="{= ${DepositModel>ReturnDepositMode} === 'UPI' || ${DepositModel>ReturnDepositMode} === 'Card' }"/>
+                    valueStateText="{i18n>enterTransactionID}"
+                    liveChange="onReturnTxnLiveChange"
+                    enabled="{= ${DepositModel>ReturnDepositMode} !== 'Cash' }"/>
 
                 <!-- Return By -->
                 <Label text="{i18n>returnDepositBy}"/>

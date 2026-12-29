@@ -16242,6 +16242,9 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
 .whiteStatus .sapMObjStatusIcon {
     color: white !important;
 }
+.bookingStatusBold .sapMObjStatusText {
+    font-weight: 700 !important;
+}
 .priceBlock {
   border-top: 1px solid #eee;
   padding-top: 10px;

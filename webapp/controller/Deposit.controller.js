@@ -701,7 +701,7 @@ sap.ui.define([
             if (oModeInput && oTransactionIDInput) {
                 const currentMode = oModeInput.getSelectedKey() || oModeInput.getValue();
 
-                if (currentMode === "CASH") {
+                if ((currentMode || "").toLowerCase() === "cash") {
                     oTransactionIDInput.setEnabled(false);
                     oTransactionIDInput.setValue(""); // Clear any existing value
                 } else {
@@ -763,7 +763,7 @@ sap.ui.define([
             const transactionID = oTransactionIDInput ? oTransactionIDInput.getValue() : "";
 
             // Validate transaction ID only for non-cash transactions AND when field is enabled
-            if (returnMode !== "CASH" && oTransactionIDInput && oTransactionIDInput.getEnabled()) {
+            if ((returnMode || "").toLowerCase() !== "cash" && oTransactionIDInput && oTransactionIDInput.getEnabled()) {
                 if (!transactionID || transactionID.trim() === "") {
                     oTransactionIDInput.setValueState("Error");
                     MessageToast.show(this.getView().getModel("i18n").getResourceBundle().getText("transactionIdRequired"));
@@ -886,7 +886,7 @@ sap.ui.define([
                 const oTransactionID = sap.ui.getCore().byId(oView.createId("inReturnTransactionID"));
 
                 // Only validate Transaction ID if mode is not CASH and field is enabled
-                if (returnMode !== "CASH" && oTransactionID && oTransactionID.getEnabled()) {
+                if ((returnMode || "").toLowerCase() !== "cash" && oTransactionID && oTransactionID.getEnabled()) {
                     const transactionID = oTransactionID.getValue();
                     if (!transactionID || transactionID.trim() === "") {
                         oTransactionID.setValueState("Error");
@@ -953,7 +953,7 @@ sap.ui.define([
 
             // Update Transaction ID field state based on return mode
             if (oTransactionIDInput) {
-                if (returnMode === "CASH") {
+                if ((returnMode || "").toLowerCase() === "cash") {
                     // Disable and clear validation for Transaction ID when CASH is selected
                     oTransactionIDInput.setEnabled(false);
                     oTransactionIDInput.setRequired(false);
@@ -980,7 +980,7 @@ sap.ui.define([
             const returnMode = oModeInput ? (oModeInput.getSelectedKey() || oModeInput.getValue()) : "";
 
             // If CASH mode, no validation needed
-            if (returnMode === "CASH") {
+            if ((returnMode || "").toLowerCase() === "cash") {
                 oInput.setValueState("None");
                 return true;
             }
@@ -1030,7 +1030,7 @@ sap.ui.define([
 
             if (oReturnMode && oTransactionID) {
                 const returnMode = oReturnMode.getSelectedKey() || oReturnMode.getValue();
-                if (returnMode === "CASH") {
+                if ((returnMode || "").toLowerCase() === "cash") {
                     oTransactionID.setEnabled(false);
                     oTransactionID.setRequired(false);
                     oTransactionID.setValueState("None");
@@ -1226,22 +1226,36 @@ utils._LCvalidateMandatoryField(oEvent)
 onDepositmodeChange:function(oEvent){
 utils._LCstrictValidationComboBox(oEvent)
 var oInput = this.byId("depositTransactionID");
-if (oEvent.getSource().getSelectedKey() === "Cash") {
+if ((oEvent.getSource().getSelectedKey() || "").toLowerCase() === "cash") {
     this._depositTxnCache = oInput.getValue();
     oInput.setValue("");
 } else if (this._depositTxnCache) {
     oInput.setValue(this._depositTxnCache);
 }
+oInput.setValueState("None");
 },
 onreturnModechange:function(oEvent){
 utils._LCstrictValidationComboBox(oEvent)
 var oReturnInput = this.byId("returnTransactionID");
-if (oEvent.getSource().getSelectedKey() === "Cash") {
+if ((oEvent.getSource().getSelectedKey() || "").toLowerCase() === "cash") {
     this._returnTxnCache = oReturnInput.getValue();
     oReturnInput.setValue("");
 } else if (this._returnTxnCache) {
     oReturnInput.setValue(this._returnTxnCache);
 }
+oReturnInput.setValueState("None");
+},
+onDepositTxnLiveChange: function (oEvent) {
+    var oInput = oEvent.getSource();
+    if (String(oInput.getValue() || "").trim() !== "") {
+        oInput.setValueState("None");
+    }
+},
+onReturnTxnLiveChange: function (oEvent) {
+    var oInput = oEvent.getSource();
+    if (String(oInput.getValue() || "").trim() !== "") {
+        oInput.setValueState("None");
+    }
 },
 
 
@@ -1312,7 +1326,9 @@ onSaveDeposit: async function () {
     }
 
     // 4. Deposit Transaction ID - required only for UPI
-    if (oDepositMode.getSelectedKey() === "UPI" && !(oDepositTxn.getValue() || "").trim()) {
+    const sDepositModeKey = (oDepositMode.getSelectedKey() || "").trim();
+    const sDepositTxnVal = (oDepositTxn.getValue() || "").trim();
+    if (sDepositModeKey && sDepositModeKey.toLowerCase() !== "cash" && !sDepositTxnVal) {
         oDepositTxn.setValueState("Error");
         oDepositTxn.setValueStateText(this.getView().getModel("i18n").getResourceBundle().getText("enterTransactionID"));
         bValid = false;
@@ -1353,8 +1369,10 @@ onSaveDeposit: async function () {
             oReturnMode.setValueState("None");
         }
 
-        // 8. Return Transaction ID - required only for UPI
-        if (oReturnMode.getSelectedKey() === "UPI" && !(oReturnTxn.getValue() || "").trim()) {
+        // 8. Return Transaction ID - required for all modes except Cash
+        const sReturnModeKey = (oReturnMode.getSelectedKey() || "").trim().toLowerCase();
+        const sReturnTxnVal = (oReturnTxn.getValue() || "").trim();
+        if (sReturnModeKey && sReturnModeKey !== "cash" && !sReturnTxnVal) {
             oReturnTxn.setValueState("Error");
             oReturnTxn.setValueStateText(this.getView().getModel("i18n").getResourceBundle().getText("enterTransactionID"));
             bValid = false;

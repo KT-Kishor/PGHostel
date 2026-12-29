@@ -59,6 +59,21 @@
                             columnsM="1"
                             class="responsiveForm"
                         >
+<Label text="{i18n>bookingID}" />
+                            <Input
+                                id="EditBookBookingID_ID"
+                                value="{HostelModel>/BookingID}"
+                                editable="false"
+                            />
+
+                            <Label text="{i18n>bookingStatus}" />
+                            <ObjectStatus
+                                id="EditBookBookingStatus_ID"
+                                text="{HostelModel>/Status}"
+                                state="{path: 'HostelModel>/Status', formatter: '.Formatter.formatObjectStatus'}"
+                                class="bookingStatusBold"
+                            />
+
 <Label text="{i18n>property}" />
 
                             <Input
