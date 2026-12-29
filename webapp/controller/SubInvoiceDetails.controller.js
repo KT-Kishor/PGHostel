@@ -310,6 +310,10 @@ if (oPackageItem) {
         .setProperty("/MinStartDate", oStartDate);
           this.getView().getModel("InvoiceTotalModel")
         .setProperty("/MaxEndDate", oEndDate);
+      this.getView().getModel("InvoiceTotalModel")
+        .setProperty("/InvoiceStartDate", this._formatInvoiceDate(oPackageItem.StartDate));
+      this.getView().getModel("InvoiceTotalModel")
+        .setProperty("/InvoiceEndDate", this._formatInvoiceDate(oPackageItem.EndDate));
 }
 
                     this._oInvoiceHeader = {

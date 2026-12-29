@@ -70,6 +70,20 @@
                                             maxLength="100"
                                             editable="false"
                                         />
+                                        <m:Label text="Start Date" />
+                                        <m:DatePicker
+                                            id="ID_InvoiceStartDate"
+                                            value="{InvoiceTotalModel>/InvoiceStartDate}"
+                                            displayFormat="dd/MM/yyyy"
+                                            editable="false"
+                                        />
+                                        <m:Label text="End Date" />
+                                        <m:DatePicker
+                                            id="ID_InvoiceEndDate"
+                                            value="{InvoiceTotalModel>/InvoiceEndDate}"
+                                            displayFormat="dd/MM/yyyy"
+                                            editable="false"
+                                        />
                                         <m:Label text="Vendor Name" />
                                         <m:Input
                                             id="VendorName"

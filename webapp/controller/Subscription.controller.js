@@ -68,6 +68,7 @@ sap.ui.define([
                     OldPackageID: null,
                     OldPackageName: "",
                     OldPackagePriority: null,
+                    OldEndDate: "",
                     OldAmount: 0,
                     RemainingDays: 0,
                     UnusedValue: 0
@@ -837,6 +838,7 @@ fUnusedValue = Number(
                 OldPackagePriority: this._getPackagePriority(
                     oOldPkg.PackagePriority ?? oOldSub.PackagePriority
                 ),
+                OldEndDate: Formatter.formatDate(oOldSub.EndDate) || "",
                 OldAmount: fOldAmount,
                 RemainingDays: iRemainingDays,
                 DurationDays:iOldDuration,
