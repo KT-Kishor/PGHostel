@@ -1791,12 +1791,11 @@ onsendreminder: async function () {
             }
 
             this.getView().setModel(
-                new JSONModel({ BranchCode: "", BedTypeName: "", StartDate: "", EndDate: "" }),
+                new JSONModel({ BranchCode: "", StartDate: "", EndDate: "" }),
                 "RoomAvailabilityFilter"
             );
             this.getView().setModel(new JSONModel([]), "RoomAvailabilityModel");
             this.getView().setModel(new JSONModel([]), "RoomAvailabilitySummaryModel");
-            this.getView().setModel(new JSONModel([]), "RoomAvailabilityTypes");
             this.getView().setModel(new JSONModel({ activeTab: "summary" }), "RoomAvailabilityUI");
 
             // The IconTabBar keeps its runtime selected tab after the dialog
@@ -1816,7 +1815,7 @@ onsendreminder: async function () {
             }
 
             // Reset stale value states from a previous dialog session
-            ["roomAvailabilityBranch", "roomAvailabilityType", "roomAvailabilityStartDate", "roomAvailabilityEndDate"].forEach(function (sId) {
+            ["roomAvailabilityBranch", "roomAvailabilityStartDate", "roomAvailabilityEndDate"].forEach(function (sId) {
                 var oCombo = this.byId(sId);
                 if (oCombo) {
                     oCombo.setValueState("None");
@@ -1829,7 +1828,7 @@ onsendreminder: async function () {
                 this.getView().createId("roomAvailabilityEndDate")
             ]);
 
-            // Prefill defaults: first branch, its first bed type, and a
+            // Prefill defaults: first branch and a
             // Start = today / End = today + 3 days date range.
             this._applyRoomAvailabilityDefaults();
             this._setRoomAvailabilityDateLimits();
@@ -1861,26 +1860,9 @@ onsendreminder: async function () {
             }
         },
 
-        onRoomAvailabilityBranchChange: function (oEvent) {
-            var sBranchCode = oEvent.getSource().getSelectedKey();
-            var aTypes = this._getRoomAvailabilityTypes(sBranchCode);
-
-            this.getView().getModel("RoomAvailabilityFilter").setProperty("/BedTypeName", "");
-            this.getView().getModel("RoomAvailabilityTypes").setData(aTypes);
+        onRoomAvailabilityBranchChange: function () {
             this.getView().getModel("RoomAvailabilityModel").setData([]);
             this.getView().getModel("RoomAvailabilitySummaryModel").setData([]);
-        },
-
-        _getRoomAvailabilityTypes: function (sBranchCode) {
-            return this._getRoomRecords()
-                .filter(function (oRoom) { return !sBranchCode || oRoom.BranchCode === sBranchCode; })
-                .reduce(function (aResult, oRoom) {
-                    if (oRoom.BedTypeName && !aResult.some(function (oType) { return oType.BedTypeName === oRoom.BedTypeName; })) {
-                        aResult.push({ BedTypeName: oRoom.BedTypeName });
-                    }
-                    return aResult;
-                }, [])
-                .sort(function (a, b) { return a.BedTypeName.localeCompare(b.BedTypeName); });
         },
 
         _formatRoomAvailabilityDate: function (oDate) {
@@ -1908,10 +1890,6 @@ onsendreminder: async function () {
 
             var sBranchCode = aBranches[0].BranchID;
             oFilterModel.setProperty("/BranchCode", sBranchCode);
-
-            var aTypes = this._getRoomAvailabilityTypes(sBranchCode);
-            this.getView().getModel("RoomAvailabilityTypes").setData(aTypes);
-            oFilterModel.setProperty("/BedTypeName", aTypes.length ? aTypes[0].BedTypeName : "");
         },
 
         onRoomAvailabilityTabSelect: function (oEvent) {
@@ -1987,17 +1965,10 @@ onsendreminder: async function () {
 
         onLoadRoomAvailability: async function () {
             var oBranchCombo = this.byId("roomAvailabilityBranch");
-            var oTypeCombo = this.byId("roomAvailabilityType");
 
             // Validate one after another: stop at the first invalid field
             // (focus stays on the offending combo instead of jumping ahead).
             if (!utils._LCstrictValidationComboBox(oBranchCombo, "ID")) {
-                MessageToast.show(this.i18nModel.getText("mandetoryFields"));
-                return;
-            }
-            // Bed type is optional: only reject a manually typed value that
-            // matches no list item; an empty value loads all bed types.
-            if (!utils._LCstrictValidationComboBox(oTypeCombo, "ID")) {
                 MessageToast.show(this.i18nModel.getText("mandetoryFields"));
                 return;
             }
@@ -2034,22 +2005,20 @@ onsendreminder: async function () {
             }
 
             var sBranchCode = oBranchCombo.getSelectedKey() || oBranchCombo.getValue();
-            var sBedTypeName = oTypeCombo.getSelectedKey() || oTypeCombo.getValue();
 
             var aBranches = this.getView().getModel("BranchModel")?.getData() || [];
             var oBranch = aBranches.find(function (b) { return b.BranchID === sBranchCode; });
             var sPropertyType = (oBranch && oBranch.PropertyType) || "Hostel";
 
-            var aBedTypeNames = sBedTypeName
-                ? [sBedTypeName]
-                : this._getRoomRecords()
-                    .filter(function (oRoom) {
-                        return !sBranchCode || oRoom.BranchCode === sBranchCode;
-                    })
-                    .map(function (oRoom) { return oRoom.BedTypeName; })
-                    .filter(function (sName, i, aNames) {
-                        return sName && aNames.indexOf(sName) === i;
-                    });
+            // Always load availability for every bed type of the selected property.
+            var aBedTypeNames = this._getRoomRecords()
+                .filter(function (oRoom) {
+                    return !sBranchCode || oRoom.BranchCode === sBranchCode;
+                })
+                .map(function (oRoom) { return oRoom.BedTypeName; })
+                .filter(function (sName, i, aNames) {
+                    return sName && aNames.indexOf(sName) === i;
+                });
 
             if (!aBedTypeNames.length) {
                 this.getView().getModel(
