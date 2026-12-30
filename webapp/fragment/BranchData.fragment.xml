@@ -204,8 +204,9 @@
                     visible="{visiblePlay>/CC_id_CustInput}"
                     id="CC_id_custValue"
                     value="{MDmodel>/Value}"
-                    maxLength="2"
+                    maxLength="5"
                     liveChange="onTaxPercentageChange"
+                    change="onTaxPercentageChangeCommit"
                 />
 				<Label text="" />
 				<Label

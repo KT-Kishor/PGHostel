@@ -871,7 +871,25 @@ var isMandatoryValid = (
             const oGstInput = sap.ui.getCore().byId(oView.createId("MC_id_CustomGst"));
             const sGSTIN = ((oGstInput ? oGstInput.getValue() : Payload.GSTIN) || "").trim().toUpperCase();
             const bHasGSTIN = !!sGSTIN;
-                
+
+            // Tax percentage is required and must be greater than 0 and up to 99.99 when GST is applicable
+            if (bHasGSTIN) {
+                const oTaxInput = sap.ui.getCore().byId(oView.createId("CC_id_custValue"));
+                if (!this._normalizeTaxPercentage(oTaxInput)) {
+                    if (oTaxInput) {
+                        const sTaxErrorText = (oTaxInput.getValue() || "").trim() ?
+                            this.i18nModel.getText("Taxpercentagemustbebetween0and100") :
+                            this.i18nModel.getText("EnterTaxPercentage");
+                        oTaxInput.setValueState("Error");
+                        oTaxInput.setValueStateText(sTaxErrorText);
+                        oTaxInput.focus();
+                        sap.m.MessageToast.show(sTaxErrorText);
+                    }
+                    return;
+                }
+                Payload.Value = oTaxInput.getValue();
+            }
+
             var oData = {
                 Name: Payload.Name,
                 UserID: this.oSelectedData ? this.oSelectedData.UserID : this.getOwnerComponent().getModel("LoginModel").getData().EmployeeID,
@@ -1601,6 +1619,8 @@ this.getView().setModel(
                 const taxInput = this.byId("CC_id_custValue");
                 if (taxInput && oData.Value) {
                     taxInput.setValue(oData.Value.toString());
+                    // Normalize valid tax percentage to 2 decimals (e.g. 18 -> 18.00)
+                    this._normalizeTaxPercentage(taxInput);
                 }
             }, 0);
 
@@ -1699,7 +1719,8 @@ this.getView().setModel(
                 BD_id_CheckOutTime: "enterCheckOutTime",
                 BD_idPenalty: "enterPenalty",
                 BD_id_StartingPrice: "enterStartingPrice",
-                BD_id_EditBefore: "enterEditBefore"
+                BD_id_EditBefore: "enterEditBefore",
+                CC_id_custValue: "Taxpercentagemustbebetween0and100"
 
             };
 
@@ -2683,36 +2704,90 @@ this.getView().setModel(
             return true;
         },
 
+        // Validates a tax percentage value: greater than 0, up to 99.99, with at most 2 decimal places.
+        // Shows Error instead of silently trimming/clamping invalid input.
         onTaxPercentageChange: function(oEvent) {
             const oInput = oEvent.getSource();
-            const sValue = oInput.getValue();
             const dataModel = this.getView().getModel("MDmodel");
 
-            // Allow only numbers and optional single decimal point
-            let filteredValue = sValue.replace(/[^0-9.]/g, '');
-
-            // Ensure only one decimal point
-            const parts = filteredValue.split('.');
+            // Allow only numbers and a single decimal point, with at most 2 decimal places
+            let filteredValue = (oInput.getValue() || "").replace(/[^0-9.]/g, "");
+            const parts = filteredValue.split(".");
             if (parts.length > 2) {
-                filteredValue = parts[0] + '.' + parts.slice(1).join('');
+                filteredValue = parts[0] + "." + parts.slice(1).join("");
+            }
+            const aDecimalParts = filteredValue.split(".");
+            if (aDecimalParts.length === 2 && aDecimalParts[1].length > 2) {
+                filteredValue = aDecimalParts[0] + "." + aDecimalParts[1].substring(0, 2);
             }
 
-            // Limit to 2 decimal places
-            if (parts[1] && parts[1].length > 2) {
-                filteredValue = parts[0] + '.' + parts[1].substring(0, 2);
-            }
             oInput.setValue(filteredValue);
             dataModel.setProperty("/Value", filteredValue);
 
-            // Validate range (0-100)
+            // Tax percentage is mandatory while the field is shown
+            if (!filteredValue) {
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.i18nModel.getText("EnterTaxPercentage"));
+                return;
+            }
+
+            // 1-2 whole digits, optional dot with up to 2 decimals, greater than 0 and max 99.99
+            const bValidFormat = /^(?:\d{1,2})(?:\.\d{0,2})?$/.test(filteredValue);
             const numValue = parseFloat(filteredValue);
-            if (filteredValue && (numValue < 0 || numValue > 100)) {
+            const bValidRange = !isNaN(numValue) && numValue > 0 && numValue <= 99.99;
+
+            if (!bValidFormat || !bValidRange) {
                 oInput.setValueState("Error");
                 oInput.setValueStateText(this.i18nModel.getText("Taxpercentagemustbebetween0and100"));
             } else {
                 oInput.setValueState("None");
                 oInput.setValueStateText("");
             }
+        },
+
+        // On blur: normalize valid values to 2 decimals (e.g. 19.9 -> 19.90).
+        onTaxPercentageChangeCommit: function(oEvent) {
+            const oInput = oEvent.getSource();
+            const sValue = (oInput.getValue() || "").trim();
+
+            if (!sValue) {
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.i18nModel.getText("EnterTaxPercentage"));
+                this.getView().getModel("MDmodel").setProperty("/Value", "");
+                return;
+            }
+
+            if (!this._normalizeTaxPercentage(oInput)) {
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.i18nModel.getText("Taxpercentagemustbebetween0and100"));
+                return;
+            }
+
+            oInput.setValueState("None");
+            oInput.setValueStateText("");
+        },
+
+        // Normalizes a valid tax percentage to two decimals and updates the model.
+        // Returns false (and leaves the input untouched) when the value is invalid.
+        _normalizeTaxPercentage: function(oInput) {
+            if (!oInput) {
+                return false;
+            }
+            const sValue = (oInput.getValue() || "").trim();
+            if (!sValue) {
+                return false;
+            }
+
+            const bValidFormat = /^(?:\d{1,2})(?:\.\d{0,2})?$/.test(sValue);
+            const fValue = parseFloat(sValue);
+            if (!bValidFormat || isNaN(fValue) || fValue <= 0 || fValue > 99.99) {
+                return false;
+            }
+
+            const sNormalized = fValue.toFixed(2);
+            oInput.setValue(sNormalized);
+            this.getView().getModel("MDmodel").setProperty("/Value", sNormalized);
+            return true;
         },
 
     })
