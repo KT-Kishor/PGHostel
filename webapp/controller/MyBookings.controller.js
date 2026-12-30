@@ -27,6 +27,30 @@
                 minDate: new Date(1950, 0, 1),
                 maxdate: new Date()
             }), "controller");
+            this.getView().setModel(new JSONModel({
+                fullname: "",
+                Email: "",
+                Mobileno: "",
+                password: "",
+                comfirmpass: ""
+            }), "LoginMode");
+            // Acknowledgement state for the Deactivate Account dialog
+            this.getView().setModel(new JSONModel({
+                acknowledged: false
+            }), "deactivateModel");
+            // Request Support dialog state (identity comes from HM_Login)
+            this.getView().setModel(new JSONModel({
+                TicketID: "",
+                dialogTitle: "Support Request",
+                IssueName: "",
+                IssueType: "",
+                IssueDescription: "",
+                RaisedBy: "",
+                Email: "",
+                UserID: ""
+            }), "MP_SupportModel");
+            // Single image list of the Request Support dialog
+            this.getView().setModel(new JSONModel([]), "MP_SupportImages");
 
             this.getOwnerComponent().getRouter().getRoute("RouteMyBookings").attachMatched(this._onRouteMatched, this);
         },
@@ -38,15 +62,36 @@
                 Payments: [],
                 complain: [],
                 damage: [],
+                supportTickets: [],
                 bookingCount: 0,
                 memberCount: 0,
                 paymentCount: 0,
                 complainCount: 0,
                 damageCount: 0,
+                supportCount: 0,
                 BranchCombo: [],
                 AsgnRoomNo: [],
                 hasAssignedBooking: false,
-                selectedTab: "Booking History"
+                selectedTab: "Booking History",
+                // Profile header state
+                isEditMode: false,
+                isLoading: true,
+                photo: "",
+                initials: "",
+                name: "",
+                UserID: "",
+                Salutation: "",
+                email: "",
+                phone: "",
+                dob: "",
+                gender: "",
+                address: "",
+                State: "",
+                Country: "",
+                City: "",
+                STDCode: "",
+                role: "",
+                type: ""
             };
         },
 
@@ -69,15 +114,1339 @@
         },
 
         _onRouteMatched: async function () {
+            var oProfileModel = this.getView().getModel("profileData");
+            this._applyStoredLanguage();
+
+            if (oProfileModel) {
+                oProfileModel.setProperty("/isEditMode", false);
+                oProfileModel.setProperty("/isLoading", true);
+                this._setProfileLoading(true);
+            }
+            this._oSupportUserContext = null;
+            this.clearProfileValueStates();
+
+            // Inline typing in the DOB picker is disabled; the calendar is
+            // opened by the field click instead (same behaviour as profile).
+            if (!this._bDobReadOnlySet) {
+                this._bDobReadOnlySet = true;
+                this._ViewDatePickersReadOnly(["id_dob1"], this.getView());
+            }
+
             var bLoggedIn = await this.commonLoginFunction("MyBookings");
             if (!bLoggedIn) {
+                this._setProfileLoading(false);
                 return;
             }
+
+            this._populateProfileData();
 
             this.byId("idMyBookingsTabHeader").setSelectedKey("Booking History");
             this.getView().getModel("myBookings").setProperty("/selectedTab", "Booking History");
             this.i18nModel = this.getView().getModel("i18n").getResourceBundle();
             await this._loadBookings();
+
+            this._applyCountryStateCityFilters();
+            this._setProfileLoading(false);
+        },
+
+        /* ==================== PROFILE HEADER ==================== */
+
+        _populateProfileData: function () {
+            var oModel = this.getView().getModel("profileData");
+            var oUser = this._getLoggedInUser();
+            // LoginModel is the authoritative source; this only fills fields
+            // it does not carry (e.g. State / City after a fresh login).
+            var oLoginSource = this.getView().getModel("LoginModel") ||
+                this.getOwnerComponent().getModel("LoginModel") ||
+                sap.ui.getCore().getModel("LoginModel");
+            var oProfileUser = oLoginSource && oLoginSource.getData ? oLoginSource.getData() : {};
+            this._oLoggedInUser = oUser;
+
+            var sPhoto = oUser.FileContent
+                ? "data:image/png;base64," + oUser.FileContent
+                : (String(oUser.Photo || "").indexOf("data:") === 0 ? oUser.Photo : "");
+            var sName = oUser.UserName || oUser.EmployeeName || "";
+
+            oModel.setProperty("/photo", sPhoto);
+            oModel.setProperty("/initials", sName ? sName.charAt(0).toUpperCase() : "");
+            oModel.setProperty("/name", sName);
+            oModel.setProperty("/UserID", oUser.UserID || oUser.EmployeeID || "");
+            oModel.setProperty("/Salutation", oUser.Salutation || "");
+            oModel.setProperty("/email", oUser.EmailID || "");
+            oModel.setProperty("/phone", oUser.MobileNo || "");
+            oModel.setProperty("/dob", oUser.DateofBirth || oUser.DateOfBirth || "");
+            oModel.setProperty("/gender", oUser.Gender || "");
+            oModel.setProperty("/address", oUser.Address || oProfileUser.Address || "");
+            oModel.setProperty("/State", oUser.State || oProfileUser.State || "");
+            oModel.setProperty("/Country", oUser.Country || oProfileUser.Country || "");
+            oModel.setProperty("/City", oUser.City || oProfileUser.City || "");
+            oModel.setProperty("/STDCode", oUser.STDCode || oProfileUser.STDCode || "");
+            oModel.setProperty("/stdCode", oUser.STDCode || "");
+            oModel.setProperty("/role", oUser.Role || "");
+            oModel.setProperty("/type", oUser.Type || "");
+            oModel.setProperty("/isEditMode", false);
+            oModel.setProperty("/isLoading", false);
+        },
+
+        _setProfileLoading: function (bLoading) {
+            var aForms = [
+                this.byId("id_profileDisplayForm"),
+                this.byId("id_profileEditForm")
+            ];
+            var oBookingTable = this.byId("Id_MyBookingTable");
+            var oAvatarShimmer = this.byId("id_avatarShimmer");
+
+            if (this._iProfileFadeTimer) {
+                clearTimeout(this._iProfileFadeTimer);
+                this._iProfileFadeTimer = null;
+            }
+
+            if (bLoading) {
+                aForms.forEach(function (oForm) {
+                    if (oForm) {
+                        oForm.toggleStyleClass("profileLoadingFields", true);
+                        oForm.toggleStyleClass("profileFadingOut", false);
+                    }
+                });
+                if (oBookingTable) {
+                    oBookingTable.toggleStyleClass("profileTableLoading", true);
+                    oBookingTable.toggleStyleClass("profileTableFading", false);
+                }
+                if (oAvatarShimmer) {
+                    oAvatarShimmer.setVisible(true);
+                    oAvatarShimmer.toggleStyleClass("profileFadingOut", false);
+                }
+                return;
+            }
+
+            aForms.forEach(function (oForm) {
+                if (oForm) {
+                    oForm.toggleStyleClass("profileFadingOut", true);
+                }
+            });
+            if (oBookingTable) {
+                oBookingTable.toggleStyleClass("profileTableFading", true);
+            }
+            if (oAvatarShimmer) {
+                oAvatarShimmer.toggleStyleClass("profileFadingOut", true);
+            }
+
+            this._iProfileFadeTimer = setTimeout(function () {
+                this._iProfileFadeTimer = null;
+                aForms.forEach(function (oForm) {
+                    if (oForm) {
+                        oForm.removeStyleClass("profileLoadingFields");
+                        oForm.removeStyleClass("profileFadingOut");
+                    }
+                });
+                if (oBookingTable) {
+                    oBookingTable.removeStyleClass("profileTableLoading");
+                    oBookingTable.removeStyleClass("profileTableFading");
+                }
+                if (oAvatarShimmer) {
+                    oAvatarShimmer.setVisible(false);
+                }
+            }.bind(this), 520);
+        },
+
+        clearProfileValueStates: function () {
+            var aControls = [
+                "id_Name1", "id_mail1", "id_dob1", "id_country1", "id_state1",
+                "id_city1", "id_std1", "id_phone1", "id_gender1", "id_address1"
+            ];
+            aControls.forEach(function (sId) {
+                var oControl = this.byId(sId);
+                if (oControl && oControl.setValueState) {
+                    oControl.setValueState("None");
+                }
+            }.bind(this));
+        },
+
+        _resetValidationStates: function () {
+            var aControls = [
+                "id_Name1", "id_mail1", "id_dob1", "id_country1", "id_state1",
+                "id_city1", "id_phone1", "id_gender1", "id_address1"
+            ];
+            aControls.forEach(function (sId) {
+                var oControl = this.byId(sId);
+                if (oControl && oControl.setValueState) {
+                    oControl.setValueState("None");
+                }
+                if (oControl && oControl.setValueStateText) {
+                    oControl.setValueStateText("");
+                }
+            }.bind(this));
+        },
+
+        /* ==================== LANGUAGE ==================== */
+
+        _applyStoredLanguage: function () {
+            var sLanguage = localStorage.getItem("selectedLanguage") || "en";
+            sap.ui.getCore().getConfiguration().setLanguage(sLanguage);
+
+            var oLocaleMap = {
+                "en": "English",
+                "kn": "ಕನ್ನಡ",
+                "hi": "हिन्दी",
+                "kan": "ಕನ್ನಡ",
+                "k-n": "ಕನ್ನಡ"
+            };
+            var sLanguageText = oLocaleMap[sLanguage] || "English";
+            var oLangBtn = this.byId("id_languageBtn");
+            if (oLangBtn) {
+                oLangBtn.setText(sLanguageText);
+            }
+        },
+
+        onLanguagePress: function (oEvent) {
+            if (!this._oLanguagePopover) {
+                this._oLanguagePopover = new sap.m.Popover({
+                    title: this.getView().getModel("i18n").getResourceBundle().getText("Language"),
+                    placement: sap.m.PlacementType.Bottom,
+                    content: [
+                        new sap.m.List({
+                            items: [
+                                new sap.m.StandardListItem({
+                                    title: "English",
+                                    type: "Active",
+                                    press: this.onLanguageSelect.bind(this)
+                                }),
+                                new sap.m.StandardListItem({
+                                    title: "ಕನ್ನಡ",
+                                    type: "Active",
+                                    press: this.onLanguageSelect.bind(this)
+                                }),
+                                new sap.m.StandardListItem({
+                                    title: "हिन्दी",
+                                    type: "Active",
+                                    press: this.onLanguageSelect.bind(this)
+                                })
+                            ]
+                        })
+                    ]
+                });
+                this.getView().addDependent(this._oLanguagePopover);
+            }
+            this._oLanguagePopover.openBy(oEvent.getSource());
+        },
+
+        onLanguageSelect: function (oEvent) {
+            var sLanguage = oEvent.getSource().getTitle();
+            var oLocaleMap = {
+                "English": "en",
+                "ಕನ್ನಡ": "kn",
+                "हिन्दी": "hi"
+            };
+            var sLocale = oLocaleMap[sLanguage];
+
+            if (sLocale) {
+                sap.ui.getCore().getConfiguration().setLanguage(sLocale);
+                localStorage.setItem("selectedLanguage", sLocale);
+                this.byId("id_languageBtn").setText(sLanguage);
+
+                var oResourceModel = new sap.ui.model.resource.ResourceModel({
+                    bundleName: "sap.ui.com.project1.i18n.i18n",
+                    bundleLocale: sLocale
+                });
+                this.getView().setModel(oResourceModel, "i18n");
+                this.getView().getModel("i18n").refresh(true);
+                this.i18nModel = oResourceModel.getResourceBundle();
+            }
+
+            if (this._oLanguagePopover) {
+                this._oLanguagePopover.close();
+            }
+        },
+
+        /* ==================== PROFILE MENU ==================== */
+
+        onPressProfileMenu: function (oEvent) {
+            var oProfileModel = this.getView().getModel("profileData");
+            if (oProfileModel && oProfileModel.getProperty("/isEditMode")) {
+                this._closeProfileMenu();
+                this.onEditSaveProfile();
+                return;
+            }
+
+            var oAnchor = oEvent.getSource();
+            if (this._oProfileMenuPopover) {
+                this._oProfileMenuPopover.openBy(oAnchor);
+                return;
+            }
+
+            this.loadFragment({
+                name: "sap.ui.com.project1.fragment.ProfileMenu"
+            }).then(function (oPopover) {
+                this._oProfileMenuPopover = oPopover;
+                this.getView().addDependent(oPopover);
+                oPopover.openBy(oAnchor);
+            }.bind(this));
+        },
+
+        _closeProfileMenu: function () {
+            var oPopover = this._oProfileMenuPopover;
+            if (oPopover && oPopover.isOpen()) {
+                oPopover.close();
+            }
+        },
+
+        onProfileMenuEdit: function () {
+            var oProfileModel = this.getView().getModel("profileData");
+            if (!oProfileModel || oProfileModel.getProperty("/isLoading")) {
+                return;
+            }
+            this._closeProfileMenu();
+            this.onEditSaveProfile();
+        },
+
+        onProfileMenuDeactivate: function () {
+            this._closeProfileMenu();
+            this.onDeactivateAccountPress();
+        },
+
+        onProfileMenuSupport: function () {
+            this._closeProfileMenu();
+            this.onSupportRequest();
+        },
+
+        onProfileMenuLogout: function () {
+            this._closeProfileMenu();
+            this.onlogout();
+        },
+
+        /* ==================== AVATAR ==================== */
+
+        onPreviewProfilePhoto: function () {
+            var oProfileModel = this.getView().getModel("profileData");
+            var oLoginModel = this.getOwnerComponent().getModel("LoginModel");
+            var sPhoto = oProfileModel.getProperty("/photo");
+            if (!sPhoto) {
+                MessageToast.show(this.i18nModel.getText("noProfilePhotoAvailable"));
+                return;
+            }
+            if (sPhoto.indexOf("data:image") !== 0) {
+                sPhoto = "data:image/png;base64," + sPhoto;
+            }
+
+            if (oLoginModel) {
+                oLoginModel.setProperty("/Photo", sPhoto);
+            }
+            oProfileModel.setProperty("/photo", sPhoto);
+
+            if (!this._oProfilePreviewDialog) {
+                this._oProfilePreviewImage = new sap.ui.core.HTML({
+                    id: this.getView().createId("previewProfileImage"),
+                    content: ""
+                }).addStyleClass("previewPhotoContain");
+
+                this._oProfilePreviewDialog = new sap.m.Dialog({
+                    title: this.i18nModel.getText("profilePhoto"),
+                    contentWidth: "auto",
+                    contentHeight: "auto",
+                    verticalScrolling: false,
+                    content: this._oProfilePreviewImage,
+                    beginButton: new sap.m.Button({
+                        text: this.i18nModel.getText("close"),
+                        press: function () {
+                            this._oProfilePreviewDialog.close();
+                        }.bind(this)
+                    }).addStyleClass("myUnifiedBtn")
+                }).addStyleClass("previewPhotoDialog");
+                this.getView().addDependent(this._oProfilePreviewDialog);
+            }
+
+            this._oProfilePreviewDialog.setTitle(this.i18nModel.getText("profilePhoto"));
+            var oBeginBtn = this._oProfilePreviewDialog.getBeginButton();
+            if (oBeginBtn) {
+                oBeginBtn.setText(this.i18nModel.getText("close"));
+            }
+
+            this._oProfilePreviewImage.setContent(
+                "<img class='previewPhotoImg' src='" + sPhoto + "' alt='' />"
+            );
+            this._oProfilePreviewDialog.open();
+        },
+
+        onPressAvatarEdit: function (oEvent) {
+            if (!this._oAvatarMenuPopover) {
+                this._oAvatarMenuPopover = new sap.m.Popover({
+                    showHeader: false,
+                    placement: "Bottom",
+                    contentWidth: "auto",
+                    horizontalScrolling: false,
+                    content: new sap.m.List({
+                        showSeparators: "None",
+                        mode: "None",
+                        items: [
+                            new sap.m.StandardListItem({
+                                title: "{i18n>takePhoto}",
+                                icon: "sap-icon://add-photo",
+                                type: "Active",
+                                press: this.onTakePhoto.bind(this)
+                            }).addStyleClass("profileMenuTint"),
+                            new sap.m.StandardListItem({
+                                title: "{i18n>uploadFromGallery}",
+                                icon: "sap-icon://image-viewer",
+                                type: "Active",
+                                press: this.onUploadPhoto.bind(this)
+                            }).addStyleClass("profileMenuTint"),
+                            new sap.m.StandardListItem({
+                                title: "{i18n>removePhoto}",
+                                icon: "sap-icon://delete",
+                                type: "Active",
+                                press: this.onRemovePhoto.bind(this)
+                            }).addStyleClass("profileMenuTint")
+                        ]
+                    })
+                }).addStyleClass("profileAvatarPopover");
+                this.getView().addDependent(this._oAvatarMenuPopover);
+            }
+            this._oAvatarMenuPopover.openBy(oEvent.getSource());
+        },
+
+        _closeAvatarMenu: function () {
+            var oPopover = this._oAvatarMenuPopover;
+            if (oPopover && oPopover.isOpen()) {
+                oPopover.close();
+            }
+        },
+
+        onTakePhoto: function () {
+            this._closeAvatarMenu();
+
+            if (!this.oCameraDialog) {
+                sap.ui.core.Fragment.load({
+                    id: this.getView().getId(),
+                    name: "sap.ui.com.project1.fragment.SelfieCam",
+                    controller: this
+                }).then(function (oDialog) {
+                    this.oCameraDialog = oDialog;
+                    this.getView().addDependent(this.oCameraDialog);
+                    this.oCameraDialog.attachAfterOpen(this._StartCamera.bind(this));
+                    this.oCameraDialog.attachAfterClose(this._StopCamera.bind(this));
+                    this.oCameraDialog.open();
+                }.bind(this));
+            } else {
+                this.oCameraDialog.open();
+            }
+        },
+
+        onUploadPhoto: function () {
+            this._closeAvatarMenu();
+
+            var oUploader = this.byId("id_fileUploaderAvatar1");
+            if (!oUploader) {
+                return;
+            }
+
+            setTimeout(function () {
+                var oInput = oUploader.getFocusDomRef();
+                if (!oInput) {
+                    return;
+                }
+                oUploader.clear();
+                oUploader.setValue("");
+                oInput.value = "";
+                oInput.accept = "image/*";
+                oInput.capture = "";
+                oInput.click();
+            }, 200);
+        },
+
+        onAvatarFileSelected: async function (oEvent) {
+            var oFile = oEvent.getParameter("files") && oEvent.getParameter("files")[0];
+            if (!oFile) {
+                return;
+            }
+
+            var MAX_SIZE_KB = 400;
+            var iMaxSizeBytes = MAX_SIZE_KB * 1024;
+            var bIsImage = oFile.type.indexOf("image/") === 0;
+            var oProcessedFile = oFile;
+
+            if (oFile.size > iMaxSizeBytes) {
+                if (!bIsImage) {
+                    MessageToast.show(this.i18nModel.getText("Pleaseuploadafileunder400KB"));
+                    oEvent.getSource().clear();
+                    return;
+                }
+                if (typeof imageCompression === "undefined") {
+                    MessageToast.show(this.i18nModel.getText("Compressionlibrarynotavailable"));
+                    oEvent.getSource().clear();
+                    return;
+                }
+
+                var oAvatar = this.byId("id_profileAvatar");
+                if (oAvatar) {
+                    oAvatar.setBusy(true);
+                }
+                this.getBusyDialog();
+                try {
+                    oProcessedFile = await imageCompression(oFile, {
+                        maxSizeMB: (MAX_SIZE_KB - 10) / 1024,
+                        maxWidthOrHeight: 1920,
+                        useWebWorker: true,
+                        initialQuality: 0.95
+                    });
+                    if (oProcessedFile.size > iMaxSizeBytes) {
+                        MessageToast.show(this.i18nModel.getText("fileCompressionFailed", [oFile.name]));
+                        oEvent.getSource().clear();
+                        return;
+                    }
+                } finally {
+                    this.closeBusyDialog();
+                    if (oAvatar) {
+                        oAvatar.setBusy(false);
+                    }
+                }
+            }
+
+            var oReader = new FileReader();
+            oReader.onload = async function (e) {
+                var sFullDataURL = e.target.result;
+                var sBase64 = sFullDataURL.split(",")[1];
+
+                var oModel = this.getView().getModel("profileData");
+                var oLoginModel = this.getOwnerComponent().getModel("LoginModel");
+                oModel.setProperty("/photo", sFullDataURL);
+                if (oLoginModel) {
+                    oLoginModel.setProperty("/Photo", sFullDataURL);
+                }
+                await this.updateUserPhoto({
+                    fileName: oProcessedFile.name || oFile.name,
+                    fileType: oProcessedFile.type || oFile.type,
+                    fileContent: sBase64
+                });
+            }.bind(this);
+            oReader.readAsDataURL(oProcessedFile);
+        },
+
+        onRemovePhoto: async function () {
+            this._closeAvatarMenu();
+
+            var oModel = this.getView().getModel("profileData");
+            var oLoginModel = this.getOwnerComponent().getModel("LoginModel");
+            var sInitials = oModel.getProperty("/initials");
+
+            oModel.setProperty("/photo", "");
+            oModel.setProperty("/initials", sInitials);
+
+            if (oLoginModel) {
+                oLoginModel.setProperty("/Photo", "");
+            }
+            await this.updateUserPhoto({
+                fileName: "",
+                fileType: "",
+                fileContent: ""
+            });
+        },
+
+        _StartCamera: function () {
+            var oVideo = document.getElementById("video");
+            if (!oVideo) {
+                return;
+            }
+
+            if (!this.selfieSegmentation) {
+                this.selfieSegmentation = new SelfieSegmentation({
+                    locateFile: function (file) {
+                        return "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/" + file;
+                    }
+                });
+                this.selfieSegmentation.setOptions({
+                    modelSelection: 1
+                });
+                this.latestSegmentation = null;
+                this.selfieSegmentation.onResults(function (results) {
+                    this.latestSegmentation = results;
+                }.bind(this));
+            }
+
+            this.camera = new Camera(oVideo, {
+                onFrame: async function () {
+                    await this.selfieSegmentation.send({
+                        image: oVideo
+                    });
+                }.bind(this),
+                width: 640,
+                height: 640
+            });
+            this.camera.start();
+        },
+
+        _StopCamera: function () {
+            if (this.camera) {
+                this.camera.stop();
+                this.camera = null;
+            }
+            if (this._cameraStream) {
+                this._cameraStream.getTracks().forEach(function (track) {
+                    track.stop();
+                });
+                this._cameraStream = null;
+            }
+            var oVideo = document.getElementById("video");
+            if (oVideo) {
+                oVideo.srcObject = null;
+            }
+        },
+
+        IC_onCapturePress: function () {
+            var oVideo = document.getElementById("video");
+            if (!oVideo || !this.latestSegmentation) {
+                return;
+            }
+
+            var oCanvas = document.createElement("canvas");
+            var oContext = oCanvas.getContext("2d");
+            var iFrameWidth = oVideo.videoWidth;
+            var iFrameHeight = oVideo.videoHeight;
+            var iSide = Math.min(iFrameWidth, iFrameHeight);
+            var iSourceX = (iFrameWidth - iSide) / 2;
+            var iSourceY = (iFrameHeight - iSide) / 2;
+
+            oCanvas.width = iSide;
+            oCanvas.height = iSide;
+
+            oContext.fillStyle = "white";
+            oContext.fillRect(0, 0, iSide, iSide);
+            oContext.drawImage(oVideo, iSourceX, iSourceY, iSide, iSide, 0, 0, iSide, iSide);
+
+            var oMask = this.latestSegmentation.segmentationMask;
+            oContext.globalCompositeOperation = "destination-in";
+            oContext.drawImage(oMask, iSourceX, iSourceY, iSide, iSide, 0, 0, iSide, iSide);
+            oContext.globalCompositeOperation = "destination-over";
+            oContext.fillStyle = "white";
+            oContext.fillRect(0, 0, iSide, iSide);
+            oContext.globalCompositeOperation = "source-over";
+
+            var sBase64Image = oCanvas.toDataURL("image/png");
+            var sMimeType = "image/png";
+            var sImageName = "captured_image.png";
+            var sRawBase64 = sBase64Image.replace("data:" + sMimeType + ";base64,", "");
+
+            var oModel = this.getView().getModel("profileData");
+            var oLoginModel = this.getOwnerComponent().getModel("LoginModel");
+            oModel.setProperty("/fileName", sImageName);
+            oModel.setProperty("/fileType", sMimeType);
+            oModel.setProperty("/fileContent", sRawBase64);
+            oModel.setProperty("/photo", sBase64Image);
+            if (oLoginModel) {
+                oLoginModel.setProperty("/Photo", sBase64Image);
+            }
+
+            this.updateUserPhoto({
+                fileName: sImageName,
+                fileType: sMimeType,
+                fileContent: sRawBase64
+            });
+
+            this._StopCamera();
+            this.oCameraDialog.close();
+        },
+
+        IC_onPressCloseCameraDialog: function () {
+            this._StopCamera();
+            if (this.oCameraDialog) {
+                this.oCameraDialog.close();
+            }
+        },
+
+        updateUserPhoto: async function (oPhoto) {
+            try {
+                var sUserID = (this._oLoggedInUser && this._oLoggedInUser.UserID) || this._getLoggedInUserId();
+                var oPayload = {
+                    data: {
+                        FileName: oPhoto.fileName,
+                        FileType: oPhoto.fileType,
+                        FileContent: oPhoto.fileContent
+                    },
+                    filters: {
+                        UserID: sUserID
+                    }
+                };
+                await this.ajaxUpdateWithJQuery("HM_Login", oPayload);
+                if (this._oLoggedInUser) {
+                    this._oLoggedInUser.FileContent = oPhoto.fileContent;
+                    this._oLoggedInUser.Photo = "data:image/png;base64," + oPhoto.fileContent;
+                }
+
+                var oLoginModel = this.getOwnerComponent().getModel("LoginModel");
+                if (oLoginModel) {
+                    oLoginModel.setProperty("/Photo", oPhoto.fileContent ? "data:image/png;base64," + oPhoto.fileContent : "");
+                    oLoginModel.setProperty("/FileContent", oPhoto.fileContent || "");
+                }
+
+                if (!oPhoto.fileContent) {
+                    MessageToast.show(this.i18nModel.getText("profilephotoremovedsuccessfully"));
+                } else {
+                    MessageToast.show(this.i18nModel.getText("profilephotoupdatedsuccessfully"));
+                }
+            } catch (err) {
+                console.error(err);
+                MessageToast.show(this.i18nModel.getText("failedtoUpdateProfilePhoto"));
+            }
+        },
+
+        /* ==================== EDIT PROFILE ==================== */
+
+        onChangeSalutation: function (oEvent) {
+            var oSalutation = oEvent.getSource();
+            var sKey = oSalutation.getSelectedKey();
+            var oGender = this.byId("id_gender1");
+
+            if (!oGender) {
+                return;
+            }
+            oGender.setSelectedKey("");
+            oGender.setEnabled(true);
+
+            if (sKey === "Mr.") {
+                oGender.setSelectedKey("Male");
+                oGender.setEnabled(false);
+            } else if (sKey === "Ms." || sKey === "Mrs.") {
+                oGender.setSelectedKey("Female");
+                oGender.setEnabled(false);
+            } else if (sKey === "Other.") {
+                oGender.setSelectedKey("Other");
+                oGender.setEnabled(false);
+            }
+            utils._LCstrictValidationSelect(oSalutation);
+        },
+
+        onNameInputLiveChange: function (oEvent) {
+            utils._LCvalidateName(oEvent);
+        },
+
+        onEmailliveChange: function (oEvent) {
+            utils._LCvalidateEmail(oEvent);
+        },
+
+        MPonAddressChange: function (oEvent) {
+            utils._LCvalidateMandatoryField(oEvent.getSource(), "ID");
+        },
+
+        onChangeDOB: function (oEventOrControl) {
+            var oDP = (typeof oEventOrControl.getSource === "function") ? oEventOrControl.getSource() : oEventOrControl;
+            if (!oDP) {
+                return false;
+            }
+            var v = oDP.getDateValue();
+            if (!v) {
+                oDP.setValueState("Error");
+                oDP.setValueStateText(this.i18nModel.getText("dateofBirthisRequired"));
+                return false;
+            }
+
+            var oToday = new Date();
+            var iAge = oToday.getFullYear() - v.getFullYear();
+            var iMonth = oToday.getMonth() - v.getMonth();
+            if (iMonth < 0 || (iMonth === 0 && oToday.getDate() < v.getDate())) {
+                iAge--;
+            }
+            if (iAge < 10 || iAge > 100) {
+                oDP.setValueState("Error");
+                oDP.setValueStateText(this.i18nModel.getText("agemustbebetween10and100years"));
+                return false;
+            }
+            oDP.setValueState("None");
+
+            var sDob = v.getFullYear() + "-" +
+                String(v.getMonth() + 1).padStart(2, "0") + "-" +
+                String(v.getDate()).padStart(2, "0");
+            var oModel = this.getView().getModel("LoginMode");
+            if (oModel) {
+                oModel.setProperty("/DateOfBirth", sDob);
+            }
+            return true;
+        },
+
+        _applyCountryStateCityFilters: function () {
+            var oModel = this.getView().getModel("profileData");
+            if (!oModel) {
+                return;
+            }
+
+            var oCountryCB = this.byId("id_country1");
+            var oStateCB = this.byId("id_state1");
+            var oSourceCB = this.byId("id_city1");
+            if (!oCountryCB || !oStateCB || !oSourceCB) {
+                return;
+            }
+
+            var sCountry = oModel.getProperty("/Country") || "";
+            var sState = oModel.getProperty("/State") || "";
+            var sSource = oModel.getProperty("/City") || "";
+
+            oStateCB.getBinding("items")?.filter([]);
+            oSourceCB.getBinding("items")?.filter([]);
+
+            if (sCountry) {
+                var oCountryModel = this.getView().getModel("CountryModel");
+                var aCountryData = (oCountryModel && oCountryModel.getData()) || [];
+                var oCountryObj = aCountryData.find(function (c) {
+                    return c.countryName === sCountry;
+                });
+                if (oCountryObj) {
+                    var sCountryCode = oCountryObj.code;
+                    oStateCB.getBinding("items")?.filter([
+                        new sap.ui.model.Filter("countryCode", sap.ui.model.FilterOperator.EQ, sCountryCode)
+                    ]);
+                    if (sState) {
+                        oSourceCB.getBinding("items")?.filter([
+                            new sap.ui.model.Filter("stateName", sap.ui.model.FilterOperator.EQ, sState),
+                            new sap.ui.model.Filter("countryCode", sap.ui.model.FilterOperator.EQ, sCountryCode)
+                        ]);
+                    }
+                }
+            }
+
+            oCountryCB.setValue(sCountry);
+            oStateCB.setValue(sState);
+            oSourceCB.setValue(sSource);
+        },
+
+        onCountrySelectionChange: function (oEvent) {
+            var oCountry = oEvent.getSource();
+            var oModel = this.getView().getModel("profileData");
+
+            utils._LCvalidateMandatoryField(oEvent);
+
+            var oStateCB = this.byId("id_state1");
+            var oCityCB = this.byId("id_city1");
+            var oSTD = this.byId("id_std1");
+            var oMobile = this.byId("id_phone1");
+
+            oCountry.setValueState("None");
+
+            ["State", "City", "STDCode", "phone"].forEach(function (p) {
+                oModel.setProperty("/" + p, "");
+            });
+
+            oStateCB?.setSelectedKey("");
+            oCityCB?.setSelectedKey("");
+            oCityCB?.setValue("");
+            oSTD?.setValue("");
+            oMobile?.setValue("");
+
+            oStateCB?.getBinding("items")?.filter([]);
+            oCityCB?.getBinding("items")?.filter([]);
+
+            var oItem = oCountry.getSelectedItem();
+            if (!oItem) {
+                oModel.setProperty("/Country", "");
+                return;
+            }
+
+            var sCountryName = oItem.getText();
+            var sCountryCode = oItem.getAdditionalText()?.trim();
+            oModel.setProperty("/Country", sCountryName);
+
+            var oCountryModel = this.getOwnerComponent().getModel("CountryModel");
+            var aCountries = (oCountryModel && oCountryModel.getData()) || [];
+            var oCountryData = aCountries.find(function (c) {
+                return c.countryName === sCountryName;
+            });
+
+            if (oCountryData && oCountryData.stdCode) {
+                oModel.setProperty("/STDCode", oCountryData.stdCode);
+                oSTD.setValue(oCountryData.stdCode);
+                this._onProfileSTDChange();
+            }
+
+            if (sCountryCode) {
+                oStateCB?.getBinding("items")?.filter([
+                    new sap.ui.model.Filter("countryCode", sap.ui.model.FilterOperator.EQ, sCountryCode)
+                ]);
+            }
+        },
+
+        CC_onChangeState: function (oEvent) {
+            var oStateCB = oEvent.getSource();
+            var oModel = this.getView().getModel("profileData");
+            var oItem = oStateCB.getSelectedItem();
+            var sStateValue = (oStateCB.getValue() || "").trim();
+
+            var oCityCB = this.byId("id_city1");
+            var oCountryCB = this.byId("id_country1");
+
+            oModel.setProperty("/City", "");
+            oCityCB?.setSelectedKey("");
+            oCityCB?.setValue("");
+            oCityCB?.getBinding("items")?.filter([]);
+
+            if (!sStateValue) {
+                oModel.setProperty("/State", "");
+                oStateCB.setValueState("Error");
+                return;
+            }
+
+            var sStateName = oItem ? (oItem.getKey() || oItem.getText()) : sStateValue;
+            oModel.setProperty("/State", sStateName);
+            oStateCB.setValueState("None");
+
+            if (!oItem) {
+                return;
+            }
+
+            var sCountryCode = oCountryCB.getSelectedItem()?.getAdditionalText();
+            oCityCB?.getBinding("items")?.filter([
+                new sap.ui.model.Filter("stateName", sap.ui.model.FilterOperator.EQ, sStateName),
+                new sap.ui.model.Filter("countryCode", sap.ui.model.FilterOperator.EQ, sCountryCode)
+            ]);
+        },
+
+        _validateStateField: function () {
+            var oStateCB = this.byId("id_state1");
+            var oModel = this.getView().getModel("profileData");
+            var oSelectedItem = oStateCB.getSelectedItem();
+            var sValue = (oStateCB.getValue() || "").trim();
+
+            if (!sValue) {
+                oModel.setProperty("/State", "");
+                oStateCB.setValueState("Error").focus();
+                return false;
+            }
+            oModel.setProperty("/State", oSelectedItem?.getKey() || oSelectedItem?.getText() || sValue);
+            oStateCB.setValueState("None");
+            return true;
+        },
+
+        CC_onChangeCity: function (oEvent) {
+            utils._LCvalidateMandatoryField(oEvent);
+
+            var oModel = this.getView().getModel("profileData");
+            var oItem = oEvent.getSource().getSelectedItem();
+            oEvent.getSource().setValueState("None");
+
+            if (!oItem) {
+                oModel.setProperty("/City", "");
+                return;
+            }
+            oModel.setProperty("/City", oItem.getKey());
+        },
+
+        CC_onCityInputChange: function (oEvent) {
+            var oCityCB = oEvent.getSource();
+            var oModel = this.getView().getModel("profileData");
+            var sValue = (oCityCB.getValue() || "").trim();
+
+            if (!sValue) {
+                oModel.setProperty("/City", "");
+                oCityCB.setValueState("Error");
+                return;
+            }
+
+            var oSelectedItem = oCityCB.getSelectedItem();
+            if (oSelectedItem) {
+                oModel.setProperty("/City", oSelectedItem.getKey() || oSelectedItem.getText());
+            } else {
+                oModel.setProperty("/City", sValue);
+                oCityCB.setValue(sValue);
+            }
+            oCityCB.setValueState("None");
+        },
+
+        _validateCityField: function () {
+            var oCityCB = this.byId("id_city1");
+            if (!(oCityCB.getValue() || "").trim()) {
+                oCityCB.setValueState("Error").focus();
+                return false;
+            }
+            oCityCB.setValueState("None");
+            return true;
+        },
+
+        _onProfileSTDChange: function () {
+            var oSTD = this.byId("id_std1");
+            var oMobile = this.byId("id_phone1");
+            var sStd = oSTD.getValue();
+
+            oMobile.setValue("");
+            if (sStd === "+91") {
+                oMobile.setMaxLength(10);
+            } else {
+                oMobile.setMaxLength(18);
+            }
+        },
+
+        _validateProfileMobile: function () {
+            var oSTD = this.byId("id_std1");
+            var oMobile = this.byId("id_phone1");
+
+            if (!utils._LCstrictValidationComboBox(oSTD, "ID")) {
+                return false;
+            }
+            var sStdCode = (oSTD.getValue() || "").replace(/\s+/g, "");
+            oMobile.setMaxLength(sStdCode === "+91" ? 10 : 18);
+            return utils._LCvalidateISDmobile(oMobile, sStdCode);
+        },
+
+        MPonMobileLivechnage: function (oEvent) {
+            var oInput = oEvent.getSource();
+            var oSTD = this.byId("id_std1");
+            var sStd1 = oSTD.getValue();
+
+            if (sStd1 === "+91") {
+                oInput.setMaxLength(10);
+            } else {
+                oInput.setMaxLength(18);
+            }
+
+            var sVal = oInput.getValue().replace(/\D/g, "");
+            oInput.setValue(sVal);
+
+            var sStdRaw = oSTD.getValue() || "";
+            var sStd = sStdRaw.replace(/\s+/g, "").indexOf("+") === 0
+                ? sStdRaw.replace(/\s+/g, "")
+                : "+" + sStdRaw.replace(/\s+/g, "");
+
+            if (sVal.length === 0) {
+                oInput.setValueState("None");
+                return;
+            }
+            if (!sStd) {
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                return;
+            }
+            if (!utils._LCvalidateISDmobile(oInput, sStd)) {
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.i18nModel.getText("mobileNoValueState"));
+            } else {
+                oInput.setValueState("None");
+            }
+        },
+
+        onEditSaveProfile: async function () {
+            var oModel = this.getView().getModel("profileData");
+            var oData = oModel.getData();
+            var bEditMode = oModel.getProperty("/isEditMode");
+
+            if (!bEditMode) {
+                oModel.setProperty("/isEditMode", true);
+                oModel.setProperty("/Country", oData.Country);
+                this._oIdentitySnapshot = {
+                    Salutation: oModel.getProperty("/Salutation") || "",
+                    Name: oModel.getProperty("/name") || "",
+                    DateOfBirth: oModel.getData().dob || "",
+                    Gender: oModel.getProperty("/gender") || ""
+                };
+                if (oData.Salutation === "Dr.") {
+                    this.byId("id_gender1").setEnabled(true);
+                } else {
+                    this.byId("id_gender1").setEnabled(false);
+                }
+                return;
+            }
+
+            var bValid = (
+                utils._LCvalidateName(this.byId("id_Name1"), "ID") &&
+                utils._LCvalidateEmail(this.byId("id_mail1"), "ID") &&
+                this.onChangeDOB(this.byId("id_dob1"), "ID") &&
+                utils._LCstrictValidationComboBox(this.byId("id_country1"), "ID") &&
+                this._validateStateField() &&
+                this._validateCityField() &&
+                this._validateProfileMobile() &&
+                utils._LCstrictValidationComboBox(this.byId("id_gender1"), "ID") &&
+                utils._LCvalidateMandatoryField(this.byId("id_address1"), "ID")
+            );
+
+            if (!bValid) {
+                MessageToast.show(this.i18nModel.getText("mandetoryFields"));
+                return;
+            }
+
+            var oCityCB = this.byId("id_city1");
+            var oSelectedCityItem = oCityCB.getSelectedItem();
+            if (oSelectedCityItem) {
+                oModel.setProperty("/City", oSelectedCityItem.getKey() || oSelectedCityItem.getText());
+            } else {
+                oModel.setProperty("/City", (oCityCB.getValue() || "").trim());
+            }
+
+            var oPayload = {
+                data: {
+                    UserName: oModel.getProperty("/name"),
+                    Salutation: oModel.getProperty("/Salutation"),
+                    MobileNo: oModel.getProperty("/phone"),
+                    EmailID: oModel.getProperty("/email"),
+                    DateOfBirth: oModel.getData().dob ? oModel.getData().dob.split("/").reverse().join("-") : "",
+                    Gender: oModel.getProperty("/gender"),
+                    Address: oModel.getProperty("/address"),
+                    City: oModel.getProperty("/City"),
+                    State: oModel.getProperty("/State"),
+                    Country: oModel.getProperty("/Country"),
+                    STDCode: oModel.getProperty("/STDCode")
+                },
+                filters: {
+                    UserID: oModel.getProperty("/UserID")
+                }
+            };
+
+            try {
+                this.getBusyDialog();
+                await this.ajaxUpdateWithJQuery("HM_Login", oPayload);
+                Object.assign(this._oLoggedInUser || (this._oLoggedInUser = {}), oPayload.data);
+                var oLoginModel = this.getView().getModel("LoginModel");
+                if (oLoginModel) {
+                    oLoginModel.setProperty("/EmployeeName", oPayload.data.UserName);
+                    oLoginModel.setProperty("/UserName", oPayload.data.UserName);
+                    oLoginModel.setProperty("/Salutation", oPayload.data.Salutation);
+                    oLoginModel.setProperty("/EmailID", oPayload.data.EmailID);
+                    oLoginModel.setProperty("/MobileNo", oPayload.data.MobileNo);
+                    oLoginModel.setProperty("/Gender", oPayload.data.Gender);
+                    oLoginModel.setProperty("/Address", oPayload.data.Address);
+                    oLoginModel.setProperty("/City", oPayload.data.City);
+                    oLoginModel.setProperty("/State", oPayload.data.State);
+                    oLoginModel.setProperty("/Country", oPayload.data.Country);
+                    oLoginModel.setProperty("/STDCode", oPayload.data.STDCode);
+                    oLoginModel.refresh(true);
+                }
+
+                var bMemberSyncFailed = false;
+                if (this._hasIdentityFieldsChanged(oModel)) {
+                    try {
+                        await this._syncSelfMemberIdentity();
+                        if (oModel.getProperty("/selectedTab") === "Members") {
+                            await this._loadMembers();
+                        }
+                    } catch (oSyncError) {
+                        bMemberSyncFailed = true;
+                        console.warn("Self member identity sync failed:", oSyncError);
+                    }
+                }
+
+                if (bMemberSyncFailed) {
+                    MessageToast.show(this.i18nModel.getText("Profileupdatedbutmemberdetailscouldnotbesynced"));
+                } else {
+                    MessageToast.show(this.i18nModel.getText("profileUpdatedSuccessfully"));
+                }
+            } catch (err) {
+                this.closeBusyDialog();
+                MessageToast.show(this.i18nModel.getText("errorUpdatingProfile"));
+            } finally {
+                this.closeBusyDialog();
+                oModel.setProperty("/isEditMode", false);
+                oModel.refresh(true);
+                this._oIdentitySnapshot = null;
+            }
+        },
+
+        _hasIdentityFieldsChanged: function (oModel) {
+            if (!this._oIdentitySnapshot) {
+                return false;
+            }
+            var oCurrent = {
+                Salutation: oModel.getProperty("/Salutation") || "",
+                Name: oModel.getProperty("/name") || "",
+                DateOfBirth: oModel.getData().dob || "",
+                Gender: oModel.getProperty("/gender") || ""
+            };
+            return ["Salutation", "Name", "DateOfBirth", "Gender"].some(function (sField) {
+                return String(oCurrent[sField] || "").trim() !== String(this._oIdentitySnapshot[sField] || "").trim();
+            }.bind(this));
+        },
+
+        _syncSelfMemberIdentity: async function () {
+            var oModel = this.getView().getModel("profileData");
+            var sUserID = oModel.getProperty("/UserID") || "";
+            if (!sUserID) {
+                return;
+            }
+
+            var sSalutation = oModel.getProperty("/Salutation") || "";
+            var sName = oModel.getProperty("/name") || "";
+            var sDob = oModel.getData().dob || "";
+            var sGender = oModel.getProperty("/gender") || "";
+
+            var oSelfMember = (oModel.getProperty("/Members") || []).find(function (oMember) {
+                return String(oMember.Relation || "").trim().toLowerCase() === "self";
+            });
+
+            if (!oSelfMember) {
+                try {
+                    var oResp = await this.ajaxReadWithJQuery("HM_Memberonly", {
+                        UserID: sUserID
+                    });
+                    var aMemberData = Array.isArray(oResp && oResp.data) ? oResp.data : (oResp && oResp.data ? [oResp.data] : []);
+                    oSelfMember = aMemberData.find(function (oMember) {
+                        return String(oMember.Relation || "").trim().toLowerCase() === "self";
+                    });
+                } catch (oError) {
+                    oSelfMember = null;
+                }
+            }
+
+            var sMemberID = (oSelfMember && oSelfMember.MemberID) || sUserID;
+            await this.ajaxUpdateWithJQuery("HM_MemberDocument", {
+                data: [{
+                    Members: [{
+                        MemberID: sMemberID,
+                        Salutation: sSalutation,
+                        Name: sName,
+                        DateOfBirth: sDob ? sDob.split("/").reverse().join("-") : "",
+                        Gender: sGender,
+                        Relation: "Self",
+                        UserID: sUserID
+                    }]
+                }]
+            });
+        },
+
+        /* ==================== DEACTIVATE / LOGOUT ==================== */
+
+        onDeactivateAccountPress: function () {
+            var oDeactivateModel = this.getView().getModel("deactivateModel");
+            if (oDeactivateModel) {
+                oDeactivateModel.setProperty("/acknowledged", false);
+            }
+
+            if (!this._oDeactivateDialog) {
+                Fragment.load({
+                    id: this.getView().getId(),
+                    name: "sap.ui.com.project1.fragment.DeactivateAccount",
+                    controller: this
+                }).then(function (oDialog) {
+                    this._oDeactivateDialog = oDialog;
+                    oDialog.setModel(this.getView().getModel("deactivateModel"), "deactivateModel");
+                    this.getView().addDependent(oDialog);
+                    oDialog.open();
+                }.bind(this));
+                return;
+            }
+
+            this._oDeactivateDialog.open();
+        },
+
+        onDeactivateAccountCancel: function () {
+            if (this._oDeactivateDialog) {
+                this._oDeactivateDialog.close();
+            }
+        },
+
+        onDeactivateAccountEscape: function (oEvent) {
+            if (this._oDeactivateDialog) {
+                this._oDeactivateDialog.close();
+            }
+            if (oEvent && typeof oEvent.preventDefault === "function") {
+                oEvent.preventDefault();
+            }
+        },
+
+        onDeactivateAccountAfterClose: function () {
+            var oDeactivateModel = this.getView().getModel("deactivateModel");
+            if (oDeactivateModel) {
+                oDeactivateModel.setProperty("/acknowledged", false);
+            }
+        },
+
+        onDeactivateAccountConfirm: async function () {
+            if (this._bDeactivating) {
+                return;
+            }
+
+            var oProfileModel = this.getView().getModel("profileData");
+            var oLoginModel = this.getOwnerComponent().getModel("LoginModel");
+            var sUserID = (oProfileModel && oProfileModel.getProperty("/UserID")) ||
+                (oLoginModel && oLoginModel.getProperty("/UserID")) || "";
+            var sEmail = (oProfileModel && oProfileModel.getProperty("/email")) ||
+                (oLoginModel && oLoginModel.getProperty("/EmailID")) || "";
+            var sName = (oProfileModel && oProfileModel.getProperty("/name")) ||
+                (oLoginModel && oLoginModel.getProperty("/UserName")) || "";
+
+            if (!sUserID) {
+                MessageToast.show(this.i18nModel.getText("deactivateAccountFailed"));
+                return;
+            }
+
+            this._bDeactivating = true;
+            this.getBusyDialog();
+
+            try {
+                await this.ajaxUpdateWithJQuery("HM_ActiveDeactive", {
+                    data: {
+                        UserName: sName || "",
+                        EmailID: sEmail || "",
+                        Role: (oProfileModel && oProfileModel.getProperty("/role")) || "",
+                        Type: (oProfileModel && oProfileModel.getProperty("/type")) || "",
+                        Status: "Inactive",
+                        Password: "",
+                        FileName: "",
+                        FileType: "",
+                        FileContent: ""
+                    },
+                    filters: {
+                        UserID: sUserID
+                    }
+                });
+
+                MessageBox.alert(this.i18nModel.getText("deactivateAccountSuccess"), {
+                    title: this.i18nModel.getText("deactivateAccount"),
+                    styleClass: "myUnifiedBtn",
+                    onClose: function () {
+                        if (this._oDeactivateDialog) {
+                            this._oDeactivateDialog.close();
+                        }
+                        this._clearDeactivationState();
+                        this.CommonLogoutFunction();
+                    }.bind(this)
+                });
+            } catch (err) {
+                console.error("Account deactivation failed", err);
+                MessageToast.show(this.i18nModel.getText("deactivateAccountFailed"));
+            } finally {
+                this._bDeactivating = false;
+                this.closeBusyDialog();
+            }
+        },
+
+        _clearDeactivationState: function () {
+            var oProfileModel = this.getView().getModel("profileData");
+            if (oProfileModel) {
+                oProfileModel.setData({});
+            }
+            sap.ui.getCore().setModel(null, "profileData");
+
+            var oUserModel = this.getOwnerComponent().getModel("UserModel");
+            if (oUserModel) {
+                oUserModel.setData({});
+            }
+
+            var oUIModel = this.getOwnerComponent().getModel("UIModel");
+            if (oUIModel) {
+                oUIModel.setProperty("/isLoggedIn", false);
+            }
+
+            this._oLoggedInUser = {};
+            try {
+                sessionStorage.clear();
+            } catch (e) {
+                // Storage may be unavailable; nothing to clear.
+            }
+            localStorage.removeItem("lastActivity");
+        },
+
+        onlogout: function () {
+            var oProfileModel = this.getView().getModel("profileData");
+            if (oProfileModel) {
+                oProfileModel.setData({});
+                // Keep the mode flags defined: with setData({}) the bindings
+                // evaluate to undefined and UI5 falls back to visible=true for
+                // BOTH profile forms (display + edit).
+                oProfileModel.setProperty("/isEditMode", false);
+                oProfileModel.setProperty("/isLoading", false);
+            }
+            this._oLoggedInUser = {};
+            var oUserModel = this.getOwnerComponent().getModel("UserModel");
+            if (oUserModel) {
+                oUserModel.setData({});
+            }
+            this._resetValidationStates();
+            if (this.i18nModel) {
+                MessageToast.show(this.i18nModel.getText("logoutSuccessful"));
+            }
+            this.CommonLogoutFunction();
         },
 
         _getLoggedInUser: function () {
@@ -427,6 +1796,8 @@
                 await this._loadComplaints();
             } else if (sKey === "Damage") {
                 await this._loadDamage();
+            } else if (sKey === "Raised Support") {
+                await this._loadSupportTickets();
             } else {
                 await this._loadBookings();
             }
@@ -451,6 +1822,9 @@
             if (sSelectedTab === "Damage") {
                 return this.byId("Id_MyBookingDamageTable");
             }
+            if (sSelectedTab === "Raised Support") {
+                return this.byId("Id_SupportTable");
+            }
             return this.byId("Id_MyBookingTable");
         },
 
@@ -467,6 +1841,9 @@
             if (sSelectedTab === "Damage") {
                 return "/damageCount";
             }
+            if (sSelectedTab === "Raised Support") {
+                return "/supportCount";
+            }
             return "/bookingCount";
         },
 
@@ -482,6 +1859,9 @@
             }
             if (sSelectedTab === "Damage") {
                 return this._getDamageSearchFilters(sQuery);
+            }
+            if (sSelectedTab === "Raised Support") {
+                return this._getSupportSearchFilters(sQuery);
             }
             return this._getBookingSearchFilters(sQuery);
         },
@@ -541,6 +1921,8 @@
                 await this._loadComplaints();
             } else if (sSelectedTab === "Damage") {
                 await this._loadDamage();
+            } else if (sSelectedTab === "Raised Support") {
+                await this._loadSupportTickets();
             } else {
                 await this._loadBookings();
             }
@@ -601,6 +1983,21 @@
                 new Filter("ComplaintRaisedDate", FilterOperator.Contains, sQuery),
                 new Filter("ExpectedResolvedDate", FilterOperator.Contains, sQuery),
                 new Filter("AssignedTo", FilterOperator.Contains, sQuery)
+            ];
+        },
+
+        _getSupportSearchFilters: function (sQuery) {
+            return [
+                new Filter("TicketID", FilterOperator.Contains, sQuery),
+                new Filter("IssueName", FilterOperator.Contains, sQuery),
+                new Filter("IssueType", FilterOperator.Contains, sQuery),
+                new Filter("IssueDescription", FilterOperator.Contains, sQuery),
+                new Filter("RaisedBy", FilterOperator.Contains, sQuery),
+                new Filter("Email", FilterOperator.Contains, sQuery),
+                new Filter("CreatedDate", FilterOperator.Contains, sQuery),
+                new Filter("ResolvedDate", FilterOperator.Contains, sQuery),
+                new Filter("ResolvedDescription", FilterOperator.Contains, sQuery),
+                new Filter("Status", FilterOperator.Contains, sQuery)
             ];
         },
 
@@ -2356,6 +3753,744 @@
             this._openComplaintDialog(oComplaint);
         },
 
+        /* ==================== REQUEST SUPPORT ==================== */
+
+        _getSupportUserContext: async function () {
+            if (this._oSupportUserContext) {
+                return this._oSupportUserContext;
+            }
+
+            var oProfileModel = this.getView().getModel("profileData");
+            var oLoggedInUser = this._getLoggedInUser();
+            var sUserID = (oProfileModel && oProfileModel.getProperty("/UserID")) || oLoggedInUser.UserID || oLoggedInUser.EmployeeID || "";
+
+            var oContext = {
+                UserID: sUserID,
+                UserName: oLoggedInUser.UserName || oLoggedInUser.EmployeeName || "",
+                Email: oLoggedInUser.EmailID || ""
+            };
+
+            if (sUserID) {
+                try {
+                    var oResp = await this.ajaxReadWithJQuery("HM_Login", {
+                        UserID: sUserID
+                    });
+                    var oRow = Array.isArray(oResp && oResp.data) ? oResp.data[0] : (oResp && oResp.data);
+                    if (oRow) {
+                        oContext = {
+                            UserID: oRow.UserID || sUserID,
+                            UserName: oRow.UserName || oContext.UserName,
+                            Email: oRow.EmailID || oContext.Email
+                        };
+                    }
+                } catch (err) {
+                    console.error("Error reading HM_Login for support request", err);
+                }
+            }
+
+            this._oSupportUserContext = oContext;
+            return oContext;
+        },
+
+        onSupportRequest: async function () {
+            var oView = this.getView();
+            var oContext;
+
+            this.getBusyDialog();
+            try {
+                oContext = await this._getSupportUserContext();
+            } finally {
+                this.closeBusyDialog();
+            }
+
+            oView.getModel("MP_SupportModel").setData({
+                TicketID: "",
+                dialogTitle: "Support Request",
+                IssueName: "",
+                IssueType: "",
+                IssueDescription: "",
+                RaisedBy: oContext.UserName || "",
+                Email: oContext.Email || "",
+                UserID: oContext.UserID || ""
+            });
+            this._resetSupportDialogState();
+            oView.getModel("MP_SupportImages").setData([]);
+            this._iExistingSupportImageCount = 0;
+            this._bSupportImagesLoaded = false;
+
+            await this._openSupportDialog();
+        },
+
+        onPressSupportRow: async function (oEvent) {
+            // The Raised Support table is bound to "myBookings>", so the row
+            // context must be resolved with that model name.
+            var oContext = oEvent.getSource().getBindingContext("myBookings") ||
+                oEvent.getSource().getBindingContext("profileData");
+            var oTicket = oContext && oContext.getObject();
+
+            if (!oTicket || !oTicket.TicketID) {
+                MessageToast.show(this.i18nModel.getText("TicketIDnotfound"));
+                return;
+            }
+
+            var sStatus = (oTicket.Status || "").trim().toLowerCase();
+            if (sStatus !== "open") {
+                MessageToast.show(this.i18nModel.getText("Onlyopensupportrequestscanbeedited"));
+                return;
+            }
+
+            var oView = this.getView();
+            var oUserContext = await this._getSupportUserContext();
+
+            oView.getModel("MP_SupportModel").setData({
+                TicketID: oTicket.TicketID,
+                dialogTitle: "Edit Support Request",
+                IssueName: oTicket.IssueName || "",
+                IssueType: oTicket.IssueType || "",
+                IssueDescription: oTicket.IssueDescription || "",
+                RaisedBy: oTicket.RaisedBy || oUserContext.UserName || "",
+                Email: oTicket.Email || oUserContext.Email || "",
+                UserID: oUserContext.UserID || ""
+            });
+
+            this._resetSupportDialogState();
+            await this._loadSupportTicketImages(oTicket.TicketID);
+            await this._openSupportDialog();
+        },
+
+        _loadSupportTicketImages: async function (sTicketID) {
+            var oImagesModel = this.getView().getModel("MP_SupportImages");
+            if (oImagesModel) {
+                oImagesModel.setData([]);
+            }
+            this._iExistingSupportImageCount = 0;
+            this._bSupportImagesLoaded = false;
+
+            if (!sTicketID) {
+                return;
+            }
+
+            this.getBusyDialog();
+            try {
+                var aImages = await this._fetchSupportTicketImages(sTicketID);
+                this._bSupportImagesLoaded = true;
+                if (oImagesModel) {
+                    oImagesModel.setData(aImages);
+                }
+                this._iExistingSupportImageCount = aImages.length;
+            } catch (err) {
+                console.error("Error loading support ticket images", err);
+            } finally {
+                this.closeBusyDialog();
+            }
+        },
+
+        _fetchSupportTicketImages: async function (sTicketID) {
+            var oResp = await this.ajaxReadWithJQuery("HM_Supportdata", {
+                TicketID: sTicketID
+            });
+
+            var oRecord = Array.isArray(oResp && oResp.data) ? oResp.data[0] : (oResp && oResp.data);
+            if (!oRecord) {
+                return [];
+            }
+
+            var aImages = [];
+            [1, 2, 3].forEach(function (i) {
+                var sContent = oRecord["Photo" + i];
+                if (!sContent) {
+                    return;
+                }
+                aImages.push({
+                    key: "Photo" + i,
+                    name: oRecord["Photo" + i + "Name"] || "Image " + i,
+                    type: oRecord["Photo" + i + "Type"] || "",
+                    content: sContent,
+                    source: "existing"
+                });
+            });
+
+            return aImages;
+        },
+
+        onPressSupportImageView: async function (oEvent) {
+            // The Raised Support table is bound to "myBookings>", so the row
+            // context must be resolved with that model name.
+            var oContext = oEvent.getSource().getBindingContext("myBookings") ||
+                oEvent.getSource().getBindingContext("profileData");
+            var oTicket = oContext && oContext.getObject();
+
+            if (!oTicket || !oTicket.TicketID) {
+                MessageToast.show(this.i18nModel.getText("TicketIDnotfound"));
+                return;
+            }
+
+            this.getBusyDialog();
+            var aImages = [];
+            try {
+                aImages = await this._fetchSupportTicketImages(oTicket.TicketID);
+            } catch (err) {
+                console.error("Error loading support images", err);
+                MessageToast.show(err?.message || err?.responseText || this.getView().getModel("i18n").getResourceBundle().getText("failedLoadImages"));
+                return;
+            } finally {
+                this.closeBusyDialog();
+            }
+
+            if (!aImages.length) {
+                MessageBox.information(this.getView().getModel("i18n").getResourceBundle().getText("noImagesUploaded"), {
+                    styleClass: "myUnifiedBtn"
+                });
+                return;
+            }
+
+            this._openSupportImageCarousel(aImages);
+        },
+
+        _openSupportImageCarousel: function (aImages) {
+            var aCarouselPages = aImages.map(function (oImage) {
+                var sBase64 = this._fileToBase64(oImage.content).replace(/\s/g, "");
+                if (sBase64.indexOf("data:image") !== 0) {
+                    var sType = oImage.type || "";
+                    if (sType.indexOf("image/") !== 0) {
+                        sType = sBase64.indexOf("/9j") === 0 ? "image/jpeg" :
+                            (sBase64.indexOf("UklGR") === 0 ? "image/webp" : "image/png");
+                    }
+                    sBase64 = "data:" + sType + ";base64," + sBase64;
+                }
+
+                return new sap.m.FlexBox({
+                    width: "100%",
+                    height: "100%",
+                    alignItems: "Center",
+                    justifyContent: "Center",
+                    renderType: "Bare",
+                    items: [
+                        new sap.m.Image({
+                            src: sBase64,
+                            densityAware: false,
+                            decorative: false
+                        }).addStyleClass("supportCarouselImage")
+                    ]
+                }).addStyleClass("supportCarouselImagePage");
+            }.bind(this));
+
+            var oCarousel = new sap.m.Carousel({
+                pages: aCarouselPages,
+                width: "100%",
+                height: "100%",
+                showPageIndicator: false
+            }).addStyleClass("supportImageCarousel");
+
+            if (this._oSupportImageDialog) {
+                this._oSupportImageDialog.destroy();
+            }
+
+            this._oSupportImageDialog = new sap.m.Dialog({
+                title: "Support Images",
+                contentWidth: "80vw",
+                contentHeight: "80vh",
+                resizable: true,
+                draggable: true,
+                verticalScrolling: false,
+                content: [oCarousel],
+                endButton: new sap.m.Button({
+                    text: "Close",
+                    press: function () {
+                        this._oSupportImageDialog.close();
+                    }.bind(this)
+                }).addStyleClass("myUnifiedBtn"),
+                afterClose: function () {
+                    this._oSupportImageDialog.destroy();
+                    this._oSupportImageDialog = null;
+                }.bind(this)
+            }).addStyleClass("supportImageDialog");
+
+            this._oSupportImageDialog.open();
+        },
+
+        _openSupportDialog: async function () {
+            var oView = this.getView();
+
+            if (!this._oSupportRequestDialog) {
+                this._oSupportRequestDialog = await Fragment.load({
+                    id: oView.getId(),
+                    name: "sap.ui.com.project1.fragment.ManageProfileSupportRequest",
+                    controller: this
+                });
+
+                oView.addDependent(this._oSupportRequestDialog);
+                this._oSupportRequestDialog.setModel(oView.getModel("MP_SupportModel"), "MP_SupportModel");
+                this._oSupportRequestDialog.setModel(oView.getModel("MP_SupportImages"), "MP_SupportImages");
+            }
+
+            this._oSupportRequestDialog.open();
+        },
+
+        _resetSupportDialogState: function () {
+            var oImagesModel = this.getView().getModel("MP_SupportImages");
+            if (oImagesModel) {
+                oImagesModel.setData([]);
+            }
+            this._bSupportImageProcessing = false;
+
+            ["MPSR_id_IssueName", "MPSR_id_IssueType", "MPSR_id_IssueDescription"].forEach(function (sId) {
+                var oControl = this.byId(sId);
+                if (oControl && oControl.setValueState) {
+                    oControl.setValueState("None");
+                }
+            }.bind(this));
+
+            var oUploader = this.byId("MPSR_id_FileUploader");
+            if (oUploader) {
+                oUploader.clear();
+            }
+        },
+
+        onMPSupportDialogCancel: function () {
+            this._resetSupportDialogState();
+
+            var oSupportModel = this.getView().getModel("MP_SupportModel");
+            if (oSupportModel) {
+                oSupportModel.setData({
+                    TicketID: "",
+                    dialogTitle: "Support Request",
+                    IssueName: "",
+                    IssueType: "",
+                    IssueDescription: "",
+                    RaisedBy: "",
+                    Email: "",
+                    UserID: ""
+                });
+            }
+
+            var oImagesModel = this.getView().getModel("MP_SupportImages");
+            if (oImagesModel) {
+                oImagesModel.setData([]);
+            }
+
+            if (this._oSupportRequestDialog) {
+                this._oSupportRequestDialog.close();
+            }
+        },
+
+        onMPSupportIssueNameChange: function (oEvent) {
+            utils._LCvalidateMandatoryField(oEvent);
+        },
+
+        onMPSupportIssueTypeChange: function (oEvent) {
+            utils._LCstrictValidationComboBox(oEvent);
+        },
+
+        onMPSupportDescriptionChange: function (oEvent) {
+            utils._LCvalidateMandatoryField(oEvent);
+        },
+
+        onMPSupportFileChange: async function (oEvent) {
+            var oFiles = oEvent.getParameter("files");
+            if (!oFiles || oFiles.length === 0) {
+                return;
+            }
+
+            if (this._bSupportImageProcessing) {
+                MessageToast.show(this.i18nModel.getText("Pleasewaitimagesarestillbeingprocessed"));
+                oEvent.getSource().clear();
+                return;
+            }
+
+            var oView = this.getView();
+            var oImagesModel = oView.getModel("MP_SupportImages");
+            var aImages = oImagesModel.getData() || [];
+            var aExisting = aImages.filter(function (image) {
+                return image.source === "existing";
+            });
+            var aNew = aImages.filter(function (image) {
+                return image.source === "new";
+            });
+
+            var sTicketID = oView.getModel("MP_SupportModel").getProperty("/TicketID") || "";
+            var bIsEdit = !!sTicketID;
+
+            if (bIsEdit) {
+                var iRemaining = 3 - aExisting.length;
+                if (aNew.length + oFiles.length > iRemaining) {
+                    MessageToast.show(this.i18nModel.getText("Maximumimagesallowed"));
+                    oEvent.getSource().clear();
+                    return;
+                }
+            } else if (aNew.length + oFiles.length > 3) {
+                MessageToast.show(this.i18nModel.getText("canUploadthree"));
+                oEvent.getSource().clear();
+                return;
+            }
+
+            for (var i = 0; i < oFiles.length; i++) {
+                var oFile = oFiles[i];
+                var bDuplicate = aNew.some(function (image) {
+                    return image.originalFilename === oFile.name;
+                });
+                if (bDuplicate) {
+                    MessageToast.show(this.i18nModel.getText("Thisfileisalreadyuploadedandcannotbeuploadedagain"));
+                    oEvent.getSource().clear();
+                    return;
+                }
+                if (!oFile.type.match(/^image\/(jpeg|jpg|png)$/)) {
+                    MessageToast.show(this.i18nModel.getText("invalidImageFile", [oFile.name]));
+                    oEvent.getSource().clear();
+                    return;
+                }
+            }
+
+            var sIssueType = oView.getModel("MP_SupportModel").getProperty("/IssueType") || "";
+            var sBaseName = sIssueType || "support";
+
+            var iMaxNamedSuffix = aImages.reduce(function (iMax, image) {
+                var oMatch = new RegExp("^" + sBaseName + " (\\d+)$").exec(image.name || "");
+                return oMatch ? Math.max(iMax, parseInt(oMatch[1], 10)) : iMax;
+            }, 0);
+
+            this._bSupportImageProcessing = true;
+            oImagesModel.setData(aImages.concat([{
+                key: "processing",
+                name: "Compressing...",
+                source: "processing"
+            }]));
+
+            await this._yieldForRender();
+
+            try {
+                var aAdded = [];
+                for (var j = 0; j < oFiles.length; j++) {
+                    var oCurrentFile = oFiles[j];
+                    var oProcessedFile = oCurrentFile;
+                    var MAX_SIZE_KB = 400;
+                    var iMaxSizeBytes = MAX_SIZE_KB * 1024;
+                    var bIsImage = oCurrentFile.type === "image/jpeg" || oCurrentFile.type === "image/jpg" || oCurrentFile.type === "image/png";
+
+                    if (oCurrentFile.size > iMaxSizeBytes && bIsImage) {
+                        if (typeof imageCompression === "undefined") {
+                            throw new Error("Compression library missing");
+                        }
+                        oProcessedFile = await imageCompression(oCurrentFile, {
+                            maxSizeMB: (MAX_SIZE_KB - 10) / 1024,
+                            maxWidthOrHeight: 1920,
+                            useWebWorker: true,
+                            initialQuality: 0.95
+                        });
+                        if (oProcessedFile.size > iMaxSizeBytes) {
+                            throw new Error(oCurrentFile.name + " could not be compressed below 400 KB.");
+                        }
+                    }
+
+                    var sBase64 = await new Promise(function (resolve, reject) {
+                        var oReader = new FileReader();
+                        oReader.onload = function () {
+                            resolve(oReader.result.split(",")[1]);
+                        };
+                        oReader.onerror = reject;
+                        oReader.readAsDataURL(oProcessedFile);
+                    });
+
+                    var sFileName = sBaseName + " " + (iMaxNamedSuffix + j + 1);
+                    aAdded.push({
+                        key: sFileName,
+                        name: sFileName,
+                        type: oProcessedFile.type || oCurrentFile.type,
+                        content: sBase64,
+                        source: "new",
+                        originalFilename: oCurrentFile.name
+                    });
+                }
+
+                oImagesModel.setData(aImages.concat(aAdded));
+            } catch (err) {
+                oImagesModel.setData(aImages);
+                MessageToast.show(err.message || this.getView().getModel("i18n").getResourceBundle().getText("failedProcessImage"));
+            } finally {
+                this._bSupportImageProcessing = false;
+                oEvent.getSource().clear();
+            }
+        },
+
+        _yieldForRender: function () {
+            return new Promise(function (resolve) {
+                window.requestAnimationFrame(function () {
+                    window.requestAnimationFrame(function () {
+                        resolve();
+                    });
+                });
+            });
+        },
+
+        onMPSupportImagePress: function (oEvent) {
+            var oCtx = oEvent.getSource().getBindingContext("MP_SupportImages");
+            var oImage = oCtx && oCtx.getObject();
+
+            if (!oImage || !oImage.content) {
+                MessageToast.show(this.i18nModel.getText("Imagenotavailableforpreview"));
+                return;
+            }
+
+            this._previewSupportImage(oImage.content, oImage.type, oImage.name);
+        },
+
+        onMPSupportImageRemove: function (oEvent) {
+            var oCtx = oEvent.getSource().getBindingContext("MP_SupportImages");
+            var sKey = oCtx && oCtx.getProperty("key");
+            if (!sKey) {
+                return;
+            }
+            var oImagesModel = this.getView().getModel("MP_SupportImages");
+            var aImages = (oImagesModel.getData() || []).filter(function (image) {
+                return image.key !== sKey;
+            });
+            oImagesModel.setData(aImages);
+            MessageToast.show(this.i18nModel.getText("ImageremovedSavetherequesttoapplythechange"));
+        },
+
+        _previewSupportImage: async function (oContent, sMimeType, sFileName) {
+            var sBase64 = this._normalizeSupportBase64(oContent);
+            if (!sBase64) {
+                MessageToast.show(this.i18nModel.getText("Imagenotavailableforpreview"));
+                return;
+            }
+
+            var sType = sMimeType || "";
+            if (sBase64.indexOf("iVB") === 0) {
+                sType = "image/png";
+            } else if (sBase64.indexOf("/9j") === 0) {
+                sType = "image/jpeg";
+            } else if (sBase64.indexOf("UklGR") === 0) {
+                sType = "image/webp";
+            }
+            if (sType.indexOf("image/") !== 0) {
+                sType = "image/png";
+            }
+
+            this._previewDocument({
+                File: sBase64,
+                FileType: sType,
+                FileName: sFileName || "Image Preview"
+            });
+        },
+
+        _normalizeSupportBase64: function (oValue) {
+            if (!oValue) {
+                return "";
+            }
+            var sBase64 = this._fileToBase64(oValue).replace(/\s/g, "");
+            for (var i = 0; i < 5; i++) {
+                if (sBase64.indexOf("iVB") === 0 || sBase64.indexOf("/9j") === 0 || sBase64.indexOf("UklGR") === 0) {
+                    return sBase64;
+                }
+                try {
+                    sBase64 = atob(sBase64);
+                } catch (e) {
+                    break;
+                }
+            }
+            return sBase64;
+        },
+
+        _removeEmptySupportPhotoSlots: function (oData) {
+            [1, 2, 3].forEach(function (i) {
+                if (!oData["Photo" + i]) {
+                    delete oData["Photo" + i];
+                    delete oData["Photo" + i + "Name"];
+                    delete oData["Photo" + i + "Type"];
+                }
+            });
+            return oData;
+        },
+
+        onMPSupportSubmit: async function () {
+            var oView = this.getView();
+            var oSupportModel = oView.getModel("MP_SupportModel").getData();
+            var sTicketID = oSupportModel.TicketID || "";
+            var bIsEdit = !!sTicketID;
+
+            var bValid = (
+                utils._LCvalidateMandatoryField(this.byId("MPSR_id_IssueName"), "ID") &&
+                utils._LCstrictValidationComboBox(this.byId("MPSR_id_IssueType"), "ID") &&
+                utils._LCvalidateMandatoryField(this.byId("MPSR_id_IssueDescription"), "ID")
+            );
+            if (!bValid) {
+                MessageToast.show(this.i18nModel.getText("mandetoryFields"));
+                return;
+            }
+
+            var aListData = oView.getModel("MP_SupportImages").getData() || [];
+            if (aListData.some(function (image) {
+                return image.source === "processing";
+            })) {
+                MessageToast.show(this.i18nModel.getText("Pleasewaitimagesarestillbeingprocessed"));
+                return;
+            }
+
+            var aImages = aListData.filter(function (image) {
+                return image.source !== "processing";
+            });
+            var aExisting = aImages.filter(function (image) {
+                return image.source === "existing";
+            });
+            var aNew = aImages.filter(function (image) {
+                return image.source === "new";
+            });
+
+            var aSlots = aImages.slice(0, 3).map(function (image) {
+                return {
+                    content: image.source === "existing" ? this._fileToBase64(image.content) : image.content,
+                    name: image.name,
+                    type: image.type
+                };
+            }.bind(this));
+
+            var oPhotoPayload = {
+                Photo1: "", Photo1Name: "", Photo1Type: "",
+                Photo2: "", Photo2Name: "", Photo2Type: "",
+                Photo3: "", Photo3Name: "", Photo3Type: ""
+            };
+            aSlots.forEach(function (oSlot, index) {
+                var i = index + 1;
+                oPhotoPayload["Photo" + i] = oSlot.content || "";
+                oPhotoPayload["Photo" + i + "Name"] = oSlot.name || "";
+                oPhotoPayload["Photo" + i + "Type"] = oSlot.type || "";
+            });
+
+            var oContext = await this._getSupportUserContext();
+            var sTodayDate = new Date().toISOString().split("T")[0];
+
+            var oData = Object.assign({
+                IssueName: oSupportModel.IssueName,
+                IssueType: oSupportModel.IssueType,
+                IssueDescription: oSupportModel.IssueDescription,
+                RaisedBy: oContext.UserName || oSupportModel.RaisedBy,
+                Email: oContext.Email || oSupportModel.Email,
+                UserID: oContext.UserID || oSupportModel.UserID,
+                CreatedDate: sTodayDate,
+                Status: "Open"
+            }, oPhotoPayload);
+
+            this.getBusyDialog();
+            try {
+                if (bIsEdit) {
+                    var oEditData = Object.assign({}, oData);
+                    oEditData.TicketID = sTicketID;
+                    delete oEditData.CreatedDate;
+                    delete oEditData.Status;
+
+                    if (!this._bSupportImagesLoaded) {
+                        this._removeEmptySupportPhotoSlots(oEditData);
+                    } else {
+                        var bImagesChanged = aNew.length > 0 ||
+                            aExisting.length !== (this._iExistingSupportImageCount || 0);
+                        if (!bImagesChanged) {
+                            [1, 2, 3].forEach(function (i) {
+                                delete oEditData["Photo" + i];
+                                delete oEditData["Photo" + i + "Name"];
+                                delete oEditData["Photo" + i + "Type"];
+                            });
+                        }
+                    }
+
+                    await this.ajaxUpdateWithJQuery("HM_Support", {
+                        data: oEditData,
+                        filters: {
+                            TicketID: sTicketID
+                        }
+                    });
+                    MessageToast.show(this.i18nModel.getText("Supportrequestupdatedsuccessfully"));
+                } else {
+                    await this.ajaxCreateWithJQuery("HM_Support", {
+                        data: oData
+                    });
+                    MessageToast.show(this.i18nModel.getText("Supportrequestsubmittedsuccessfully"));
+                }
+
+                this.onMPSupportDialogCancel();
+
+                if (!bIsEdit) {
+                    this._openRaisedSupportTab();
+                }
+                await this._loadSupportTickets(true);
+            } catch (err) {
+                console.error("Error saving support request", err);
+                MessageToast.show(err?.message || err?.responseText ||
+                    (bIsEdit ? this.getView().getModel("i18n").getResourceBundle().getText("errorWhileUpdating") : this.getView().getModel("i18n").getResourceBundle().getText("errorWhileSubmitting")));
+            } finally {
+                this.closeBusyDialog();
+            }
+        },
+
+        _openRaisedSupportTab: function () {
+            var oProfileModel = this.getView().getModel("profileData");
+            if (oProfileModel) {
+                oProfileModel.setProperty("/selectedTab", "Raised Support");
+            }
+            var oTabBar = this.byId("idMyBookingsTabHeader");
+            if (oTabBar) {
+                oTabBar.setSelectedKey("Raised Support");
+            }
+        },
+
+        _loadSupportTickets: async function (bSilent) {
+            var oProfileModel = this.getView().getModel("profileData");
+            if (!oProfileModel) {
+                return;
+            }
+
+            var oContext = await this._getSupportUserContext();
+            var sEmail = oContext.Email || "";
+            if (!sEmail) {
+                if (!bSilent) {
+                    MessageToast.show(this.i18nModel.getText("Emailnotfound"));
+                }
+                return;
+            }
+
+            try {
+                if (!bSilent) {
+                    this.getBusyDialog();
+                }
+                var oResp = await this.ajaxReadWithJQuery("HM_Support", {
+                    Email: sEmail
+                });
+
+                var aRaw = Array.isArray(oResp && oResp.data) ? oResp.data :
+                    (oResp && oResp.data ? [oResp.data] :
+                        (Array.isArray(oResp && oResp.SupportData) ? oResp.SupportData : []));
+
+                var aTickets = aRaw.map(function (ticket) {
+                    return {
+                        TicketID: ticket.TicketID || "",
+                        IssueName: ticket.IssueName || "",
+                        IssueType: ticket.IssueType || "",
+                        IssueDescription: ticket.IssueDescription || "",
+                        RaisedBy: ticket.RaisedBy || "",
+                        Email: ticket.Email || "",
+                        CreatedDate: ticket.CreatedDate || "",
+                        ResolvedDate: ticket.ResolvedDate || "",
+                        ResolvedDescription: ticket.ResolvedDescription || "",
+                        Status: ticket.Status || ""
+                    };
+                });
+
+                oProfileModel.setProperty("/supportTickets", aTickets);
+                oProfileModel.setProperty("/supportCount", aTickets.length);
+                oProfileModel.updateBindings(true);
+            } catch (err) {
+                console.error("Error loading support tickets", err);
+                if (!bSilent) {
+                    MessageToast.show(err?.message || err?.responseText || this.getView().getModel("i18n").getResourceBundle().getText("errorLoadingSupport"));
+                }
+            } finally {
+                if (!bSilent) {
+                    this.closeBusyDialog();
+                }
+                this._updateRowCount();
+            }
+        },
+
         onExit: function () {
             if (this._oComplaintDialog) {
                 this._oComplaintDialog.destroy();
@@ -2369,6 +4504,31 @@
                 this._oPreviewDialog.destroy();
                 this._oPreviewDialog = null;
             }
+            if (this._oSupportRequestDialog) {
+                this._oSupportRequestDialog.destroy();
+                this._oSupportRequestDialog = null;
+            }
+            if (this._oSupportImageDialog) {
+                this._oSupportImageDialog.destroy();
+                this._oSupportImageDialog = null;
+            }
+            if (this._oDeactivateDialog) {
+                this._oDeactivateDialog.destroy();
+                this._oDeactivateDialog = null;
+            }
+            if (this._oProfilePreviewDialog) {
+                this._oProfilePreviewDialog.destroy();
+                this._oProfilePreviewDialog = null;
+            }
+            if (this.oCameraDialog) {
+                this._StopCamera();
+                this.oCameraDialog.destroy();
+                this.oCameraDialog = null;
+            }
+        },
+
+        getGroupHeader: function (oGroup) {
+            return this.getStyledGroupHeader(oGroup);
         },
 
         onNavBack: function () {
