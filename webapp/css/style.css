@@ -7257,6 +7257,15 @@ html, body {
     width: 53.33333333%;
 }
 
+/* SubInvoiceDetails form: widen labels to 40% and narrow value fields to 60%
+   (base ColumnLayout with labelSpanL=3 is 25% label / 75% field). */
+.subInvoiceDetailsForm .sapUiFormCL.sapUiFormCLWideColumns .sapUiFormCLElement>.sapUiFormElementLbl.sapUiFormCLCellsL3 {
+    width: 27%;
+}
+.subInvoiceDetailsForm .sapUiFormCL.sapUiFormCLWideColumns .sapUiFormCLElement>.sapUiFormCLCellsL9 {
+    width: 73%;
+}
+
 .BookBGBlur {
   position: relative;
   overflow: hidden;
