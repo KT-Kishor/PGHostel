@@ -402,6 +402,45 @@ sap.ui.define([
       }
     },
 
+    // Reusable read-only text dialog (fragment: DetailsViewDialog).
+    // Usage: this.openDetailsViewDialog("Column Title", "content text")
+    openDetailsViewDialog: function (sTitle, sText) {
+      if (!this._pDetailsViewDialog) {
+        this._pDetailsViewDialog = sap.ui.core.Fragment.load({
+          name: "sap.ui.com.project1.fragment.DetailsViewDialog",
+          controller: this
+        }).then(function (oDialog) {
+          this.getView().addDependent(oDialog);
+          return oDialog;
+        }.bind(this));
+      }
+
+      return this._pDetailsViewDialog.then(function (oDialog) {
+        if (!this._oDetailsDialogModel) {
+          this._oDetailsDialogModel = new JSONModel({ title: "", text: "" });
+          oDialog.setModel(this._oDetailsDialogModel, "detailsDialog");
+        }
+        this._oDetailsDialogModel.setProperty("/title", sTitle || "");
+        this._oDetailsDialogModel.setProperty("/text", sText || "");
+        oDialog.open();
+      }.bind(this));
+    },
+
+    closeDetailsViewDialog: function () {
+      if (!this._pDetailsViewDialog) {
+        return;
+      }
+      this._pDetailsViewDialog.then(function (oDialog) {
+        if (oDialog.isOpen()) {
+          oDialog.close();
+        }
+      });
+    },
+
+    onDetailsViewDialogClose: function () {
+      this.closeDetailsViewDialog();
+    },
+
     _fetchCommonData: async function (entityName, modelName, filter = "") {
       if (modelName.split(" ")[1] === "TraineeFlag") {
         var flag = modelName.split(" ")[1]

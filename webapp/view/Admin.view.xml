@@ -146,6 +146,55 @@
 				</fb:filterGroupItems>
 				<fb:filterGroupItems>
 					<fb:FilterGroupItem
+                        name="Booking Type"
+                        label="{i18n>bookingtype}"
+                        groupName="Group"
+                        visibleInFilterBar="true"
+                    >
+						<fb:control>
+							<ComboBox
+                                id="PO_id_BookingType"
+                                showClearIcon="true"
+                            >
+								<core:Item
+                                    key="Per Day"
+                                    text="{i18n>perDay}"
+                                />
+								<core:Item
+                                    key="Per Month"
+                                    text="{i18n>perMonth}"
+                                />
+								<core:Item
+                                    key="Per Year"
+                                    text="{i18n>perYear}"
+                                />
+							</ComboBox>
+						</fb:control>
+					</fb:FilterGroupItem>
+				</fb:filterGroupItems>
+				<fb:filterGroupItems>
+					<fb:FilterGroupItem
+                        name="Property Type"
+                        label="{i18n>propertyType}"
+                        groupName="Group"
+                        visibleInFilterBar="true"
+                    >
+						<fb:control>
+							<ComboBox
+                                id="PO_id_PropertyType"
+                                items="{PropertyType>/}"
+                                showClearIcon="true"
+                            >
+								<core:ListItem
+                                    key="{PropertyType>PropertyType}"
+                                    text="{PropertyType>PropertyType}"
+                                />
+							</ComboBox>
+						</fb:control>
+					</fb:FilterGroupItem>
+				</fb:filterGroupItems>
+				<fb:filterGroupItems>
+					<fb:FilterGroupItem
                         name="StartDate"
                         label="{i18n>StartEndDate}"
                         groupName="Group"

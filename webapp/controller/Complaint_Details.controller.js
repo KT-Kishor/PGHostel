@@ -496,6 +496,22 @@ oAssignedTo.setSelectedItem(
                 this._setCurrentMonthComplaintDate();
             }
         },
+        CD_viewDescription: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("ComplaintModel");
+            var oData = oContext ? oContext.getObject() : {};
+            var oBundle = this.getView().getModel("i18n").getResourceBundle();
+
+            this.openDetailsViewDialog(oBundle.getText("Description"), oData.Description || "");
+        },
+
+        CD_viewComment: function (oEvent) {
+            var oContext = oEvent.getSource().getBindingContext("ComplaintModel");
+            var oData = oContext ? oContext.getObject() : {};
+            var oBundle = this.getView().getModel("i18n").getResourceBundle();
+
+            this.openDetailsViewDialog(oBundle.getText("comments"), oData.Comment || "");
+        },
+
         CD_viewimage: function (oEvent) {
             var oContext = oEvent.getSource().getBindingContext("ComplaintModel");
             var oData = oContext.getObject();

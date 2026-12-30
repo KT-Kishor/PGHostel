@@ -81,32 +81,32 @@
                     </OverflowToolbar>
                 </headerToolbar>
                 <columns>
-                    <Column demandPopin="true" width="8rem">
+                    <Column demandPopin="true" width="12rem">
                         <Text text="{i18n>Studentname}" tooltip="{i18n>Studentname}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="6.5rem">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="12rem">
                         <Text text="{i18n>ComplaintType}" tooltip="{i18n>ComplaintType}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="16rem">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="7rem">
                         <Text text="{i18n>Description}" tooltip="{i18n>Description}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="7rem">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="9rem">
                         <Text text="{i18n>ComplaintRaisedDate}" tooltip="{i18n>ComplaintRaisedDate}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="4.5rem">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="6.5rem">
                         <Text text="{i18n>RoomNo}" tooltip="{i18n>RoomNo}" />
                     </Column>
-                    <Column demandPopin="true" minScreenWidth="Tablet" width="8rem">
+                    <Column demandPopin="true" minScreenWidth="Tablet" width="11rem">
                         <Text text="{i18n>assignedToEstimateDate}" tooltip="{i18n>assignedToEstimateDate}" />
                     </Column>
 
-                    <Column demandPopin="true" width="6rem">
+                    <Column demandPopin="true" width="8rem">
                         <Text text="{i18n>ResolutionDate}" tooltip="{i18n>ResolutionDate}" />
                     </Column>
                     <Column demandPopin="true" width="6rem">
                         <Text text="{i18n>image}" tooltip="{i18n>image}" />
                     </Column>
-                    <Column demandPopin="true" width="10rem">
+                    <Column demandPopin="true" width="7rem">
                         <Text text="{i18n>comments}" tooltip="{i18n>comments}" />
                     </Column>
                     <Column demandPopin="true" minScreenWidth="Tablet" width="5.5rem">
@@ -122,7 +122,7 @@
                                 <Text text="{ComplaintModel>BookingID}" />
                             </VBox>
                             <Text text="{ComplaintModel>ComplaintType}" />
-                            <ExpandableText maxCharacters="80" text="{ComplaintModel>Description}" />
+                            <Link text="{i18n>view}" tooltip="{i18n>Description}" press="CD_viewDescription" class="tealTextLink" />
                             <Text text="{path:'ComplaintModel>ComplaintRaisedDate',formatter: '.Formatter.formatDate'}" />
                             <Text text="{ComplaintModel>RoomNo}" />
 
@@ -137,7 +137,7 @@
                                           ? ''
                                      : ${path: 'ComplaintModel>ResolutionDate', formatter: '.Formatter.formatDate'}}" />
                             <Link text="{= ${ComplaintModel>File} ? ${i18n>view} : ${i18n>noImage} }" press="CD_viewimage" class="tealTextLink" enabled="{= !!${ComplaintModel>File} }"/>
-                            <ExpandableText  maxCharacters="80" text="{ComplaintModel>Comment}" />
+                            <Link text="{i18n>view}" tooltip="{i18n>comments}" press="CD_viewComment" class="tealTextLink" />
                             <ObjectStatus inverted="false" text="{ComplaintModel>Status}" state="{ path: 'ComplaintModel>Status', formatter: '.Formatter.formatObjectStatus'}" />
                         </cells>
                     </ColumnListItem>

@@ -54,6 +54,8 @@ sap.ui.define([
                 this.getView().byId("PO_id_BookingId").setSelectedKey("")
                 this.getView().byId("PO_id_CustomerName").setSelectedKey("")
                 this.getView().byId("PO_id_PropertyName").setSelectedKey("")
+                this.getView().byId("PO_id_BookingType").setSelectedKey("")
+                this.getView().byId("PO_id_PropertyType").setSelectedKey("")
 
             }
 
@@ -218,6 +220,11 @@ var uniqueData = Array.from(
 
                 const sBedtype = this.byId("PO_id_Bedtype").getSelectedKey()
 
+                const sBookingType = this.byId("PO_id_BookingType").getSelectedKey()
+                    || this.byId("PO_id_BookingType").getValue();
+
+                const sPropertyType = this.byId("PO_id_PropertyType").getSelectedKey()
+                    || this.byId("PO_id_PropertyType").getValue();
 
                 const oDateRange = this.byId("PO_id_BookingDate");
                 const oStartDate = oDateRange.getDateValue();
@@ -282,6 +289,8 @@ var uniqueData = Array.from(
                 if (sCustomerName) filters.CustomerName = sCustomerName;
                 if (sBranchName) filters.BranchCode = sBranchName;
                 if (sBedtype) filters.BedType = sBedtype;
+                if (sBookingType) filters.PaymentType = sBookingType;
+                if (sPropertyType) filters.PropertyType = sPropertyType;
 
 
 
@@ -1437,6 +1446,8 @@ if (this.data.Status === "Assigned") {
             this.getView().byId("PO_id_CustomerName").setSelectedKey("")
             this.getView().byId("PO_id_Bedtype").setSelectedKey("").setEnabled(false)
             this.getView().byId("PO_id_PropertyName").setSelectedKey("")
+            this.getView().byId("PO_id_BookingType").setSelectedKey("")
+            this.getView().byId("PO_id_PropertyType").setSelectedKey("")
 
 
             this.byId("PO_id_Date").setValue("");

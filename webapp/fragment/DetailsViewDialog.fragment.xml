@@ -1,0 +1,28 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Dialog
+        id="detailsViewDialog"
+        title="{detailsDialog>/title}"
+        class="sapUiContentPadding"
+        draggable="true"
+        resizable="true"
+        stretchOnPhone="true"
+        contentWidth="30rem"
+        contentHeight="auto">
+        <content>
+            <VBox class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                <Text
+                    text="{= ${detailsDialog>/text} ? ${detailsDialog>/text} : '-' }"
+                    wrapping="true" />
+            </VBox>
+        </content>
+
+        <endButton>
+            <Button
+                text="{i18n>close}"
+                press=".onDetailsViewDialogClose"
+                class="myUnifiedBtn" />
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
