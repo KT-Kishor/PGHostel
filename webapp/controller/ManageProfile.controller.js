@@ -2457,7 +2457,7 @@ if (sLocale) {
         /**
          * Validates the contact fields of the member dialog when saving.
          * STD code / mobile are optional, but a value must match the same
-         * rules used by the admin signup form. Address is mandatory.
+         * rules used by the admin signup form. Address is optional.
          */
         _validateMemberContactFields: function () {
             const oSTD = this._getMemberDialogControl("MemberSTDCode");
@@ -2521,14 +2521,8 @@ if (sLocale) {
             }
 
             if (oAddress) {
-                const sAddress = String(oAddress.getValue() || "").trim();
-                if (!sAddress) {
-                    oAddress.setValueState("Error");
-                    oAddress.setValueStateText(this.i18nModel.getText("vrErrAddress"));
-                    bValid = false;
-                } else {
-                    oAddress.setValueState("None");
-                }
+                // Address is optional; clear any previous error state.
+                oAddress.setValueState("None");
             }
 
             return bValid;

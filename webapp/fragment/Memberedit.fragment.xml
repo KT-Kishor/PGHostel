@@ -238,7 +238,6 @@
                 </HBox>
                 <Label
                     text="{i18n>address}"
-                    required="true"
                 />
                 <TextArea
                     id="MemberAddress"
