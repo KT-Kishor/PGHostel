@@ -90,7 +90,7 @@
                 <VBox renderType="Bare" class="tpft-list">
                     <Link
                         id="idMyBookingBtn"
-                        text="{i18n>tour_title_mybookings}"
+                        text="{i18n>myProfile}"
                         press=".onMyBookingsPress"
                         accessibleRole="Button"
                         wrapping="true"/>

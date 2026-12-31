@@ -334,6 +334,10 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
             this.getOwnerComponent().getRouter().navTo("RouteMyBookings");
         },
 
+        TileV_onpressMyProfile: function () {
+            this.onMyBookingsPress();
+        },
+
         TileV_onpressInbox: function () {
             var oRouter = this.getOwnerComponent().getRouter();
             oRouter.navTo("RouteAdmin",{
@@ -993,7 +997,7 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                 },
                 {
                     id: "idMyBookingBtn",
-                    headerKey: "tour_title_mybookings",
+                    headerKey: "myProfile",
                     descKey: "tour_desc_mybookings"
                 },
                 {

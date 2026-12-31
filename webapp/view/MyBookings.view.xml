@@ -8,7 +8,7 @@
 >
     <Page
         id="idMyBookingsPage"
-        title="{i18n>tour_title_mybookings}"
+        title="{i18n>myProfile}"
         showNavButton="true"
         navButtonPress="onNavBack"
         class="defaultBGBlur"
@@ -25,7 +25,7 @@
                 </contentLeft>
                 <contentMiddle>
                     <Title
-                        text="{i18n>tour_title_mybookings}"
+                        text="{i18n>myProfile}"
                         level="H4" class="sapUiTinyMarginTop"
                     />
                 </contentMiddle>

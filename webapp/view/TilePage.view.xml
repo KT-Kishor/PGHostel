@@ -251,6 +251,16 @@
 							<ImageContent src="sap-icon://crm-sales" />
 						</TileContent>
 					</GenericTile>
+					<GenericTile
+                    id="myProfileTile"
+                    class="sapUiTinyMargin glassTile"
+                    header="{i18n>myProfile}"
+                    press="TileV_onpressMyProfile"
+                >
+							<TileContent unit="{i18n>viewProfile}">
+								<ImageContent src="sap-icon://customer" />
+							</TileContent>
+						</GenericTile>
 
 				</FlexBox>
 			</VBox>
