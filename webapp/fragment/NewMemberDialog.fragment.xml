@@ -160,6 +160,67 @@
                     />
                 </ComboBox>
 
+                <Label text="{i18n>MSmobileNo}" />
+                <HBox
+                    width="100%"
+                    alignItems="Center"
+                >
+                    <VBox width="35%">
+                        <ComboBox
+                            id="newMemberSTDCode"
+                            selectedKey="{BookingView>/NewMemberDraft/STDCode}"
+                            value="{BookingView>/NewMemberDraft/STDCode}"
+                            items="{path:'CountryModel>/', length:1000}"
+                            showSecondaryValues="true"
+                            filterSecondaryValues="true"
+                            width="100%"
+                            placeholder="{i18n>code}"
+                            valueStateText="{i18n>stdCodeRequired}"
+                            selectionChange="onMemberSTDChange"
+                            change="onMemberSTDChange"
+                            editable="{= ${BookingView>/NewMemberDraft/id} !== 'SELF' }"
+                        >
+                            <core:ListItem
+                                key="{CountryModel>stdCode}"
+                                text="{CountryModel>stdCode}"
+                                additionalText="{CountryModel>code}"
+                            />
+                        </ComboBox>
+                    </VBox>
+                    <VBox
+                        width="65%"
+                        class="sapUiTinyMarginBegin"
+                    >
+                        <Input
+                            id="newMemberMobileNo"
+                            value="{BookingView>/NewMemberDraft/MobileNo}"
+                            type="Tel"
+                            maxLength="18"
+                            width="100%"
+                            placeholder="{i18n>enterContactNumber}"
+                            valueStateText="{i18n>MSmobileNoValueStateIN}"
+                            liveChange="onMemberMobileLiveChange"
+                            change="onMemberMobileLiveChange"
+                            editable="{= ${BookingView>/NewMemberDraft/id} !== 'SELF' }"
+                        />
+                    </VBox>
+                </HBox>
+
+                <Label text="{i18n>address}" />
+                <TextArea
+                    id="newMemberAddress"
+                    value="{BookingView>/NewMemberDraft/Address}"
+                    rows="3"
+                    maxLength="100"
+                    growing="false"
+                    width="100%"
+                    placeholder="{i18n>enterAddress}"
+                    valueStateText="{i18n>vrErrAddress}"
+                    liveChange="onMemberAddressChange"
+                    change="onMemberAddressChange"
+                    editable="{= ${BookingView>/NewMemberDraft/id} !== 'SELF' }"
+                />
+
                 <Label text="{i18n>uploadDocument}" />
                 <HBox
                     width="100%"

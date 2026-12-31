@@ -42,6 +42,8 @@
                         <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Age" /></Column>
                         <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Gender" /></Column>
                         <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Relationship" /></Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Contact" /></Column>
+                        <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Address" /></Column>
                         <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Document Type" /></Column>
                         <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Document" /></Column>
                         <Column width="5rem"><Text text="" /></Column>
@@ -53,6 +55,8 @@
                                 <Text text="{path: 'BookingView>DateOfBirth', formatter: '.Formatter.formatAgeFromDOBOrAge'}" />
                                 <Text text="{BookingView>Gender}" />
                                 <Text text="{BookingView>Relation}" />
+                                <Text text="{= ${BookingView>STDCode} ? ${BookingView>STDCode} + ' ' + ${BookingView>MobileNo} : ${BookingView>MobileNo} }" />
+                                <Text text="{BookingView>Address}" wrapping="true" />
                                 <Text text="{BookingView>Documents/0/DocumentType}" />
                                 <!-- <Text text="{BookingView>DocumentName}" /> -->
                                 <Link

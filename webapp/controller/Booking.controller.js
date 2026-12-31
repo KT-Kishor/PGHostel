@@ -335,6 +335,9 @@
                     Name: "",
                     Relation: "",
                     Gender: "",
+                    STDCode: "",
+                    MobileNo: "",
+                    Address: "",
                     DocumentType: "",
                     DocumentName: "",
                     Document: "",
@@ -2932,6 +2935,244 @@
             return aOptions;
         },
 
+        _isSelfMemberRelation: function (sRelation) {
+            return String(sRelation || "").trim().toLowerCase() === "self";
+        },
+
+        _getNewMemberDraftControl: function (sId) {
+            return this.byId(sId) || this.getView().byId(sId);
+        },
+
+        _getNewMemberLoginContact: function () {
+            const oLoginModel = this.getOwnerComponent().getModel("LoginModel") ||
+                this.getView().getModel("LoginModel") ||
+                sap.ui.getCore().getModel("LoginModel");
+            const oUser = (oLoginModel && oLoginModel.getData()) || {};
+            return {
+                STDCode: oUser.STDCode || "",
+                MobileNo: oUser.MobileNo || "",
+                Address: oUser.Address || ""
+            };
+        },
+
+        /**
+         * Contact fields for the Self member. Admin "book on behalf" bookings
+         * carry the customer identity on HostelModel instead of the logged-in admin.
+         */
+        _getSelfMemberContact: function () {
+            const oHostelModel = this.getView().getModel("HostelModel");
+            const oLoginContact = this._getNewMemberLoginContact();
+            if (oHostelModel && oHostelModel.getProperty("/BookingOnBehalf")) {
+                return {
+                    STDCode: oHostelModel.getProperty("/STDCode") || oLoginContact.STDCode || "",
+                    MobileNo: oHostelModel.getProperty("/MobileNo") || oLoginContact.MobileNo || "",
+                    Address: oHostelModel.getProperty("/Address") || oLoginContact.Address || ""
+                };
+            }
+            return oLoginContact;
+        },
+
+        _applyNewMemberContactValues: function (oDraft) {
+            const sSTDCode = String(oDraft.STDCode || "").trim();
+            const sMobileNo = String(oDraft.MobileNo || "").replace(/\D/g, "");
+            const sAddress = String(oDraft.Address || "").trim();
+
+            const oSTDControl = this._getNewMemberDraftControl("newMemberSTDCode");
+            if (oSTDControl) {
+                oSTDControl.setValue(sSTDCode).setValueState("None");
+            }
+            this._syncNewMemberMobileMaxLength(sSTDCode);
+            const oMobileControl = this._getNewMemberDraftControl("newMemberMobileNo");
+            if (oMobileControl) {
+                oMobileControl.setValue(sMobileNo).setValueState("None");
+            }
+            const oAddressControl = this._getNewMemberDraftControl("newMemberAddress");
+            if (oAddressControl) {
+                oAddressControl.setValue(sAddress).setValueState("None");
+            }
+        },
+
+        _validateNewMemberContactFields: function () {
+            const oSTD = this._getNewMemberDraftControl("newMemberSTDCode");
+            const oMobile = this._getNewMemberDraftControl("newMemberMobileNo");
+            const oAddress = this._getNewMemberDraftControl("newMemberAddress");
+            const oBookingView = this.getView().getModel("BookingView");
+            const oBundle = this.getView().getModel("i18n").getResourceBundle();
+            const sSTD = this._getNewMemberSTDValue();
+            const sMobile = String((oMobile && oMobile.getValue()) || "").replace(/\D/g, "");
+            const bIsSelfDraft = oBookingView.getProperty("/NewMemberDraft/id") === "SELF";
+            let bValid = true;
+
+            if (bIsSelfDraft) {
+                if (oSTD) oSTD.setValueState("None");
+                if (oMobile) oMobile.setValueState("None");
+                if (oAddress) oAddress.setValueState("None");
+                return true;
+            }
+
+            if (oSTD) {
+                if (sSTD && !/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(oBundle.getText("STDPlusicon"));
+                    bValid = false;
+                } else {
+                    oSTD.setValueState("None");
+                }
+            }
+
+            if (oMobile) {
+                this._syncNewMemberMobileMaxLength(sSTD);
+                oMobile.setValue(sMobile);
+                // STD code and mobile number form a pair: both filled or both empty.
+                if (!sSTD && !sMobile) {
+                    oMobile.setValueState("None");
+                } else if (!sSTD && sMobile) {
+                    if (oSTD) {
+                        oSTD.setValueState("Error");
+                        oSTD.setValueStateText(oBundle.getText("selectISDCodeFirst"));
+                    }
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(oBundle.getText("selectISDCodeFirst"));
+                    bValid = false;
+                } else if (sSTD && !sMobile) {
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(oBundle.getText("enterContactNumber"));
+                    bValid = false;
+                } else if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(oBundle.getText("selectISDCodeFirst"));
+                    bValid = false;
+                } else {
+                    const bMobileValid = utils._LCvalidateISDmobile(oMobile, sSTD);
+                    oMobile.setValueStateText(oBundle.getText(
+                        sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                    ));
+                    if (!bMobileValid) {
+                        oMobile.setValueState("Error");
+                        bValid = false;
+                    }
+                }
+            }
+
+            if (oAddress) {
+                oAddress.setValueState("None");
+            }
+
+            return bValid;
+        },
+
+        _getNewMemberSTDValue: function () {
+            const oSTD = this._getNewMemberDraftControl("newMemberSTDCode");
+            return String((oSTD && (oSTD.getSelectedKey() || oSTD.getValue())) || "").trim();
+        },
+
+        _syncNewMemberMobileMaxLength: function (sSTDCode) {
+            const oMobile = this._getNewMemberDraftControl("newMemberMobileNo");
+            if (!oMobile) {
+                return 18;
+            }
+            const sSTD = String(sSTDCode !== undefined ? sSTDCode : this._getNewMemberSTDValue()).trim();
+            const iMaxLength = sSTD === "+91" ? 10 : 18;
+            oMobile.setMaxLength(iMaxLength);
+            const sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+            if (sMobile.length > iMaxLength) {
+                oMobile.setValue(sMobile.slice(0, iMaxLength));
+            }
+            return iMaxLength;
+        },
+
+        onMemberSTDChange: function (oEvent) {
+            const oSTD = oEvent.getSource();
+            const oMobile = this._getNewMemberDraftControl("newMemberMobileNo");
+            const oBundle = this.getView().getModel("i18n").getResourceBundle();
+            const sValue = String(oSTD.getSelectedKey() || oSTD.getValue() || "").trim().slice(0, 10);
+            const bValidSTD = !sValue || /^\+[1-9][0-9]{0,8}$/.test(sValue);
+            if (oSTD.getValue() !== sValue) {
+                oSTD.setValue(sValue);
+            }
+            this.getView().getModel("BookingView").setProperty("/NewMemberDraft/STDCode", sValue);
+
+            if (!sValue) {
+                oSTD.setValueState("None");
+            } else if (!bValidSTD) {
+                oSTD.setValueState("Error");
+                oSTD.setValueStateText(oBundle.getText("STDPlusicon"));
+            } else {
+                oSTD.setValueState("None");
+            }
+
+            if (oMobile) {
+                const bIndia = sValue === "+91";
+                this._syncNewMemberMobileMaxLength(sValue);
+                const sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+                if (sMobile) {
+                    oMobile.setValue(sMobile);
+                    if (!sValue || !bValidSTD) {
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(oBundle.getText("selectISDCodeFirst"));
+                    } else if (!utils._LCvalidateISDmobile(oMobile, sValue)) {
+                        oMobile.setValueStateText(oBundle.getText(
+                            bIndia ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                        ));
+                        oMobile.setValueState("Error");
+                    } else {
+                        oMobile.setValueState("None");
+                    }
+                }
+            }
+        },
+
+        onMemberMobileLiveChange: function (oEvent) {
+            const oInput = oEvent.getSource();
+            const oBookingView = this.getView().getModel("BookingView");
+            const oBundle = this.getView().getModel("i18n").getResourceBundle();
+            const sSTD = this._getNewMemberSTDValue();
+            let sValue = String(oInput.getValue() || "").replace(/\D/g, "");
+            const iMaxLength = sSTD === "+91" ? 10 : 18;
+            oInput.setMaxLength(iMaxLength);
+            if (sValue.length > iMaxLength) {
+                sValue = sValue.slice(0, iMaxLength);
+            }
+            oInput.setValue(sValue);
+            oBookingView.setProperty("/NewMemberDraft/MobileNo", sValue);
+
+            if (!sValue) {
+                oInput.setValueState("None");
+                const oSTDControl = this._getNewMemberDraftControl("newMemberSTDCode");
+                if (oSTDControl && !String(oSTDControl.getValue() || "").trim()) {
+                    oSTDControl.setValueState("None");
+                }
+                return;
+            }
+            if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                const oSTD = this._getNewMemberDraftControl("newMemberSTDCode");
+                if (oSTD) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(oBundle.getText("selectISDCodeFirst"));
+                }
+                oInput.setValueState("Error");
+                oInput.setValueStateText(oBundle.getText("selectISDCodeFirst"));
+                return;
+            }
+            const oSTD = this._getNewMemberDraftControl("newMemberSTDCode");
+            if (oSTD) {
+                oSTD.setValueState("None");
+            }
+            const bValid = utils._LCvalidateISDmobile(oInput, sSTD);
+            oInput.setValueStateText(oBundle.getText(
+                sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+            ));
+            if (!bValid) {
+                oInput.setValueState("Error");
+            }
+        },
+
+        onMemberAddressChange: function (oEvent) {
+            const oInput = oEvent.getSource();
+            this.getView().getModel("BookingView").setProperty("/NewMemberDraft/Address", oInput.getValue() || "");
+            oInput.setValueState("None");
+        },
+
         _createMemberDraft: function () {
             return {
                 id: "FM_" + Date.now(),
@@ -2941,6 +3182,9 @@
                 Relation: "",
                 Age: "",
                 Gender: "",
+                STDCode: "",
+                MobileNo: "",
+                Address: "",
                 Selected: false,
                 IsPrimary: false,
                 DocumentType: "",
@@ -3020,6 +3264,9 @@
                 Relation: sNormalizedRelation,
                 Age: oMember.Age || oMember.DateOfBirth || oMember.DateofBirth || "",
                 Gender: oMember.Gender || "",
+                STDCode: oMember.STDCode || "",
+                MobileNo: oMember.MobileNo || "",
+                Address: oMember.Address || "",
                 Selected: !!oMember.Selected,
                 DocumentType: sDocumentType,
                 DocumentName: sDocumentName,
@@ -3112,6 +3359,16 @@
             }
 
             const oPrimaryDocument = this._getPrimaryDocumentRecord();
+            const oSelfContact = this._getSelfMemberContact();
+            const oHostelContactSTDCode = oSelfMember
+                ? (oSelfMember.STDCode || oSelfContact.STDCode || "")
+                : oSelfContact.STDCode;
+            const oHostelContactMobileNo = oSelfMember
+                ? (oSelfMember.MobileNo || oSelfContact.MobileNo || "")
+                : oSelfContact.MobileNo;
+            const oHostelContactAddress = oSelfMember
+                ? (oSelfMember.Address || oSelfContact.Address || "")
+                : oSelfContact.Address;
             return {
                 id: "SELF",
                 MemberID: oSelfMember && oSelfMember.MemberID || oHostelModel.getProperty("/UserID") || "",
@@ -3120,6 +3377,9 @@
                 Relation: "Self",
                 Age: sAgeOrDOB,
                 Gender: sGender,
+                STDCode: oHostelContactSTDCode,
+                MobileNo: oHostelContactMobileNo,
+                Address: oHostelContactAddress,
                 Selected: false,
                 DocumentType: oPrimaryDocument.DocumentType || "",
                 DocumentName: oPrimaryDocument.DocumentName || oPrimaryDocument.FileName || "",
@@ -3572,7 +3832,10 @@
                     filters: [
                         new Filter("Name", FilterOperator.Contains, sValue),
                         new Filter("Relation", FilterOperator.Contains, sValue),
-                        new Filter("Gender", FilterOperator.Contains, sValue)
+                        new Filter("Gender", FilterOperator.Contains, sValue),
+                        new Filter("STDCode", FilterOperator.Contains, sValue),
+                        new Filter("MobileNo", FilterOperator.Contains, sValue),
+                        new Filter("Address", FilterOperator.Contains, sValue)
                     ],
                     and: false
                 })];
@@ -3718,6 +3981,8 @@
             oBookingView.setProperty("/NewMemberDialogSaveText", this.getView().getModel("i18n").getResourceBundle().getText("saveMember"));
             oBookingView.refresh(true);
 
+            this._applyNewMemberContactValues(oDraft);
+
             // Configure date picker for DOB
             const oDatePicker = this.byId("newMemberDOB");
             if (oDatePicker) {
@@ -3761,14 +4026,33 @@
 
             const oDialog = await this._getNewMemberDialog();
 
-            oBookingView.setProperty("/NewMemberDraft", Object.assign({}, this._normalizeMemberRecord(
+            const bIsSelfMember = this._isSelfMemberRelation(oMember.Relation) || oMember.id === "SELF";
+            const oLoginContact = this._getSelfMemberContact();
+            const sSTDCode = bIsSelfMember
+                ? (oLoginContact.STDCode || oMember.STDCode || "")
+                : (oMember.STDCode || "");
+            const sMobileNo = bIsSelfMember
+                ? (oLoginContact.MobileNo || oMember.MobileNo || "")
+                : (oMember.MobileNo || "");
+            const sAddress = bIsSelfMember
+                ? (oLoginContact.Address || oMember.Address || "")
+                : (oMember.Address || "");
+
+            const oDraft = Object.assign({}, this._normalizeMemberRecord(
                 Object.assign({}, oMember, oDocument)
             ), {
                 IsEditMode: true,
-            }));
+                STDCode: sSTDCode,
+                MobileNo: sMobileNo,
+                Address: sAddress
+            });
+
+            oBookingView.setProperty("/NewMemberDraft", oDraft);
             oBookingView.setProperty("/NewMemberDialogTitle", this.getView().getModel("i18n").getResourceBundle().getText("editMember"));
             oBookingView.setProperty("/NewMemberDialogSaveText", this.getView().getModel("i18n").getResourceBundle().getText("UpdateMember"));
             oBookingView.refresh(true);
+
+            this._applyNewMemberContactValues(oDraft);
 
             // Configure date picker for DOB
             const oDatePicker = this.byId("newMemberDOB");
@@ -3824,6 +4108,9 @@
                 this.byId("newMemberDOB"),
                 this.byId("newMemberGenderCombo"),
                 this.byId("newMemberRelationCombo"),
+                this.byId("newMemberSTDCode"),
+                this.byId("newMemberMobileNo"),
+                this.byId("newMemberAddress"),
                 this.byId("newMemberDocumentTypeCombo")
             ].forEach(function (oControl) {
                 if (oControl) {
@@ -4378,6 +4665,12 @@
                 oRelationCombo.setValueState("None");
             }
 
+            // Contact fields: optional, but STD + Mobile must form a valid pair.
+            if (!this._validateNewMemberContactFields()) {
+                MessageToast.show(oResourceBundle.getText("mandatoryFieldsError"));
+                return;
+            }
+
             // DocumentType validation (optional field - only validate if value present)
             const sDocumentTypeValue = String(
                 oDocumentTypeCombo.getSelectedKey() ||
@@ -4420,6 +4713,16 @@
             oDraft.Relation = oRelationCombo.getSelectedKey() || String(oRelationCombo.getValue() || "").trim();
             oDraft.DocumentType = oDocumentTypeCombo.getSelectedKey() || String(oDocumentTypeCombo.getValue() || "").trim();
             oDraft.Age = oDOBPicker ? oDOBPicker.getValue() || "" : "";
+
+            const oNewMemberSTDControl = this._getNewMemberDraftControl("newMemberSTDCode");
+            const oNewMemberMobileControl = this._getNewMemberDraftControl("newMemberMobileNo");
+            const oNewMemberAddressControl = this._getNewMemberDraftControl("newMemberAddress");
+            oDraft.STDCode = String((oNewMemberSTDControl && (oNewMemberSTDControl.getSelectedKey() || oNewMemberSTDControl.getValue())) || "").trim();
+            oDraft.MobileNo = String((oNewMemberMobileControl && oNewMemberMobileControl.getValue()) || "").replace(/\D/g, "");
+            if (oDraft.STDCode === "+91" && oDraft.MobileNo.length > 10) {
+                oDraft.MobileNo = oDraft.MobileNo.slice(0, 10);
+            }
+            oDraft.Address = String((oNewMemberAddressControl && oNewMemberAddressControl.getValue()) || "").trim();
             oDraft.id = oDraft.id || ("FM_" + Date.now());
 
             const bIsEditMode = !!(oBookingView.getProperty("/NewMemberDraft/IsEditMode"));
@@ -4444,7 +4747,13 @@
             // in MemberSelectDialog. In edit mode, preserve the member's existing selection state.
             oDraft.Selected = bIsEditMode ? !!(oExistingSelectedMember && oExistingSelectedMember.Selected) : false;
 
+            // For the SELF draft the contact fields are disabled and pre-filled from
+            // HM_Login; keep that source consistent with the profile Members tab.
             if (bIsSelfDraft) {
+                const oLoginContact = this._getSelfMemberContact();
+                oDraft.STDCode = oLoginContact.STDCode || oDraft.STDCode || "";
+                oDraft.MobileNo = oLoginContact.MobileNo || oDraft.MobileNo || "";
+                oDraft.Address = oLoginContact.Address || oDraft.Address || "";
                 oDraft.Relation = "Self";
                 oDraft.Selected = true;
             }
@@ -4527,6 +4836,9 @@
                 DateOfBirth: oMember.Age || "",
                 Relation: bIsSelfMember ? "Self" : (oMember.Relation || ""),
                 Gender: oMember.Gender || "",
+                STDCode: oMember.STDCode || "",
+                MobileNo: oMember.MobileNo || "",
+                Address: oMember.Address || "",
                 UserID: sUserID
             };
 
@@ -4546,6 +4858,23 @@
                     const aMemberList = Array.isArray(oMembersResponse.data)
                         ? oMembersResponse.data
                         : [oMembersResponse.data];
+
+                    // Preserve STDCode/MobileNo/Address on the fresh Self record
+                    // (HM_Memberonly may not return contact fields for Self).
+                    const oSelfLoginContact = this._getSelfMemberContact();
+                    aMemberList.forEach(function (oMember) {
+                        if (String(oMember && oMember.Relation || "").trim().toLowerCase() === "self") {
+                            if (!oMember.STDCode && oSelfLoginContact.STDCode) {
+                                oMember.STDCode = oSelfLoginContact.STDCode;
+                            }
+                            if (!oMember.MobileNo && oSelfLoginContact.MobileNo) {
+                                oMember.MobileNo = oSelfLoginContact.MobileNo;
+                            }
+                            if (!oMember.Address && oSelfLoginContact.Address) {
+                                oMember.Address = oSelfLoginContact.Address;
+                            }
+                        }
+                    });
 
                     const oHostelModel = this.getView().getModel("HostelModel");
                     const oBookingView = this.getView().getModel("BookingView");

@@ -355,6 +355,18 @@
                                       >
                                         <Text text="{i18n>Relationship}" />
                                     </Column>
+                                    <Column
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true"
+                                    >
+                                        <Text text="{i18n>MSmobileNo}" />
+                                    </Column>
+                                    <Column
+                                        minScreenWidth="Tablet"
+                                        demandPopin="true"
+                                    >
+                                        <Text text="{i18n>address}" />
+                                    </Column>
                                     <!-- <Column minScreenWidth="Tablet" demandPopin="true">
                                             <Text text="Document Type" />
                                         </Column>
@@ -391,6 +403,13 @@
                                             <Text text="{BookingView>Gender}" />
                                             <Text
                                                 text="{BookingView>Relation}"
+                                            />
+                                            <Text
+                                                text="{= ${BookingView>STDCode} ? ${BookingView>STDCode} + ' ' + ${BookingView>MobileNo} : ${BookingView>MobileNo} }"
+                                            />
+                                            <Text
+                                                text="{BookingView>Address}"
+                                                wrapping="true"
                                             />
 
                                             <!-- <Select selectedKey="{BookingView>DocumentType}" items="{BookingView>/DocumentTypeOptions}">

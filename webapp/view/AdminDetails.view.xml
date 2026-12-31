@@ -407,6 +407,24 @@
                                     tooltip="{i18n>Relationship}"
                                 />
                             </Column>
+                            <Column
+                                demandPopin="true"
+                                minScreenWidth="Tablet"
+                            >
+                                <Text
+                                    text="{i18n>MSmobileNo}"
+                                    tooltip="{i18n>MSmobileNo}"
+                                />
+                            </Column>
+                            <Column
+                                demandPopin="true"
+                                minScreenWidth="Tablet"
+                            >
+                                <Text
+                                    text="{i18n>address}"
+                                    tooltip="{i18n>address}"
+                                />
+                            </Column>
 
                             <Column demandPopin="true" >
                                 <Text
@@ -440,6 +458,13 @@
                                     />
                                     <Text text="{CustomerData>Gender}" />
                                     <Text text="{CustomerData>Relation}" />
+                                    <Text
+                                        text="{= ${CustomerData>STDCode} ? ${CustomerData>STDCode} + ' ' + ${CustomerData>MobileNo} : ${CustomerData>MobileNo} }"
+                                    />
+                                    <Text
+                                        text="{CustomerData>Address}"
+                                        wrapping="true"
+                                    />
 
                                    
                                         <Text

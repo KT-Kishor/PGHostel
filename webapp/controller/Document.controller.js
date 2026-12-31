@@ -84,9 +84,19 @@ sap.ui.define([
                         UserID: this.sUserID
                     });
                     const oUser = oResp?.data?.[0] || {};
+                    this._oDocumentUser = oUser;
                     this._sDocumentEmail = oUser.EmailID || oUser.Email || oOwnerMember.EmailID || oOwnerMember.Email || "";
                 } catch (e) {
                     this._sDocumentEmail = oOwnerMember.EmailID || oOwnerMember.Email || "";
+                }
+
+                // HM_MemberDoc does not include contact fields; merge them from
+                // HM_Memberonly (and the login record for the Self member) so the
+                // members table and edit dialog show STDCode/MobileNo/Address.
+                try {
+                    await this._enrichMembersWithContact();
+                } catch (eContact) {
+                    // Non-fatal: the dialog can still open without contact details.
                 }
 
                 if (!this._isDocumentAccessAllowed()) {
@@ -398,6 +408,18 @@ sap.ui.define([
                 // Format DOB
                 oCopyData.DateOfBirth = oCopyData.DateOfBirth ? oCopyData.DateOfBirth.split("-").reverse().join("/") : "";
 
+                // For the Self member, fall back to the login record for contact
+                // fields when the member row does not carry them.
+                if (this._isSelfMemberRelation(oCopyData)) {
+                    var oLoginUser = this._oDocumentUser || {};
+                    var oLoginModel = this.getView().getModel("LoginModel") ||
+                        this.getOwnerComponent().getModel("LoginModel") || {};
+                    var oLoginData = oLoginModel.getData ? (oLoginModel.getData() || {}) : {};
+                    oCopyData.STDCode = oCopyData.STDCode || oLoginUser.STDCode || oLoginData.STDCode || "";
+                    oCopyData.MobileNo = oCopyData.MobileNo || oLoginUser.MobileNo || oLoginUser.Mobile || oLoginData.MobileNo || "";
+                    oCopyData.Address = oCopyData.Address || oLoginUser.Address || oLoginData.Address || "";
+                }
+
                 // Set Draft Data
                 this.getView().getModel("BookingView").setProperty("/NewMemberDraft", oCopyData);
 
@@ -410,6 +432,12 @@ sap.ui.define([
                 sap.ui.getCore().byId("AD_id_MemberRelationCombo").setSelectedKey(oCopyData.Relation || "").setValueState("None");
                 sap.ui.getCore().byId("AD_id_MemberName").setValue(oCopyData.Name || "").setValueState("None");
                 sap.ui.getCore().byId("AD_idSelect").setSelectedKey(oCopyData.Salutation || "").setValueState("None");
+                sap.ui.getCore().byId("AD_id_STDCode").setValue(oCopyData.STDCode || "").setSelectedKey(oCopyData.STDCode || "").setValueState("None");
+                sap.ui.getCore().byId("AD_id_MobileNo")
+                    .setMaxLength(String(oCopyData.STDCode || "").trim() === "+91" ? 10 : 18)
+                    .setValue(String(oCopyData.MobileNo || "").replace(/\D/g, ""))
+                    .setValueState("None");
+                sap.ui.getCore().byId("AD_id_Address").setValue(oCopyData.Address || "").setValueState("None");
 
                 sap.ui.getCore().byId("AD_id_UploadDocumentLabel").setRequired(true);
                 this.MM_Dialog.open();
@@ -440,7 +468,14 @@ sap.ui.define([
                         utils._LCstrictValidationComboBox(oMemberRelation, "ID")
                     )
                          && utils._LCstrictValidationComboBox(oDocumentTypeCombo, "ID")
+                    && this._validateMemberContactFields()
                 ) {
+                    var oSTDControl = this._getMemberDialogControl("AD_id_STDCode");
+                    var oMobileControl = this._getMemberDialogControl("AD_id_MobileNo");
+                    var oAddressControl = this._getMemberDialogControl("AD_id_Address");
+                    var sSTDCode = String((oSTDControl && (oSTDControl.getSelectedKey() || oSTDControl.getValue())) || "").trim();
+                    var sMobileNo = String((oMobileControl && oMobileControl.getValue()) || "").replace(/\D/g, "");
+                    var sAddress = String((oAddressControl && oAddressControl.getValue()) || "").trim();
 
                     // ================= DOCUMENT VALIDATION =================
 
@@ -490,6 +525,9 @@ sap.ui.define([
                             Relation: oMember.Relation,
                             Gender: oMember.Gender,
                             UserID: oMember.UserID,
+                            STDCode: sSTDCode,
+                            MobileNo: sMobileNo,
+                            Address: sAddress,
                             DateOfBirth: oMember.DateOfBirth ? oMember.DateOfBirth.split("/").reverse().join("-") : "",
                             Status: "Updated",
                             Documents: [{
@@ -592,6 +630,67 @@ sap.ui.define([
                 } finally {
                     this.closeBusyDialog();
                 }
+            },
+
+            _isSelfMemberRelation: function (oMember) {
+                return String((oMember && oMember.Relation) || "").trim().toLowerCase() === "self";
+            },
+
+            /**
+             * Reads the remaining members and login contact so that each row in
+             * the document members table / edit dialog carries
+             * STDCode, MobileNo and Address.
+             */
+            _enrichMembersWithContact: async function () {
+                var oModel = this.getView().getModel("BookingView");
+                var aMembers = (oModel && oModel.getProperty("/Members")) || [];
+                if (!aMembers.length || !this.sUserID) {
+                    return;
+                }
+
+                var aAllMembers = [];
+                try {
+                    var oResp = await this.ajaxReadWithJQuery("HM_Memberonly", {
+                        UserID: this.sUserID
+                    });
+                    aAllMembers = Array.isArray(oResp?.data) ? oResp.data : (oResp?.data ? [oResp.data] : []);
+                } catch (e) {
+                    aAllMembers = [];
+                }
+
+                var oMemberById = {};
+                aAllMembers.forEach(function (oMember) {
+                    if (oMember && oMember.MemberID) {
+                        oMemberById[String(oMember.MemberID).trim()] = oMember;
+                    }
+                });
+
+                var oLoginUser = this._oDocumentUser || {};
+                var oLoginModel = this.getView().getModel("LoginModel") ||
+                    this.getOwnerComponent().getModel("LoginModel") || {};
+                var oLoginData = oLoginModel.getData ? (oLoginModel.getData() || {}) : {};
+
+                var aEnriched = aMembers.map(function (oMember) {
+                    var oSource = oMemberById[String(oMember.MemberID || "").trim()] || {};
+                    var bSelf = this._isSelfMemberRelation(oMember) || this._isSelfMemberRelation(oSource);
+                    var sSTDCode = bSelf
+                        ? (oLoginUser.STDCode || oLoginData.STDCode || oMember.STDCode || oSource.STDCode || "")
+                        : (oMember.STDCode || oSource.STDCode || "");
+                    var sMobileNo = bSelf
+                        ? (oLoginUser.MobileNo || oLoginUser.Mobile || oLoginData.MobileNo || oMember.MobileNo || oSource.MobileNo || "")
+                        : (oMember.MobileNo || oSource.MobileNo || "");
+                    var sAddress = bSelf
+                        ? (oLoginUser.Address || oLoginData.Address || oMember.Address || oSource.Address || "")
+                        : (oMember.Address || oSource.Address || "");
+                    return Object.assign({}, oMember, {
+                        STDCode: sSTDCode,
+                        MobileNo: sMobileNo,
+                        Address: sAddress
+                    });
+                }.bind(this));
+
+                oModel.setProperty("/Members", aEnriched);
+                oModel.refresh(true);
             },
 
             BI_onButtonPress: function () {
@@ -1060,9 +1159,8 @@ sap.ui.define([
                             content: [oHtml],
                             beginButton: new sap.m.Button({
                                 text: "Close",
-                                addstyleClass: "myUnifiedBtn",
                                 press: () => this._oComplaintPreviewDialog.close()
-                            }),
+                            }).addStyleClass("myUnifiedBtn"),
                             afterClose: () => {
                                 this._oComplaintPreviewDialog.destroy();
                                 this._oComplaintPreviewDialog = null;
@@ -1245,6 +1343,189 @@ sap.ui.define([
             onNewMemberRelationChange: function (oEvent) {
                 return utils._LCstrictValidationComboBox(oEvent);
             },
+
+            _getMemberSTDValue: function () {
+                const oSTD = this._getMemberDialogControl("AD_id_STDCode");
+                return String((oSTD && (oSTD.getSelectedKey() || oSTD.getValue())) || "").trim();
+            },
+
+            _syncMemberMobileMaxLength: function (sSTDCode) {
+                const oMobile = this._getMemberDialogControl("AD_id_MobileNo");
+                if (!oMobile) {
+                    return 18;
+                }
+                const sSTD = String(sSTDCode !== undefined ? sSTDCode : this._getMemberSTDValue()).trim();
+                const iMaxLength = sSTD === "+91" ? 10 : 18;
+                oMobile.setMaxLength(iMaxLength);
+                const sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+                if (sMobile.length > iMaxLength) {
+                    oMobile.setValue(sMobile.slice(0, iMaxLength));
+                }
+                return iMaxLength;
+            },
+
+            _validateMemberContactFields: function () {
+                const oSTD = this._getMemberDialogControl("AD_id_STDCode");
+                const oMobile = this._getMemberDialogControl("AD_id_MobileNo");
+                const oAddress = this._getMemberDialogControl("AD_id_Address");
+                const oModel = this.getView().getModel("BookingView");
+                const oDraft = oModel ? (oModel.getProperty("/NewMemberDraft") || {}) : {};
+                const sSTD = this._getMemberSTDValue();
+                const sMobile = String((oMobile && oMobile.getValue()) || "").replace(/\D/g, "");
+                let bValid = true;
+
+                if (String(oDraft.Relation || "").trim().toLowerCase() === "self") {
+                    if (oSTD) oSTD.setValueState("None");
+                    if (oMobile) oMobile.setValueState("None");
+                    if (oAddress) oAddress.setValueState("None");
+                    return true;
+                }
+
+                if (oSTD) {
+                    if (sSTD && !/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                        oSTD.setValueState("Error");
+                        oSTD.setValueStateText(this.i18nModel.getText("STDPlusicon"));
+                        bValid = false;
+                    } else {
+                        oSTD.setValueState("None");
+                    }
+                }
+
+                if (oMobile) {
+                    this._syncMemberMobileMaxLength(sSTD);
+                    oMobile.setValue(sMobile);
+                    if (!sSTD && !sMobile) {
+                        oMobile.setValueState("None");
+                    } else if (!sSTD && sMobile) {
+                        if (oSTD) {
+                            oSTD.setValueState("Error");
+                            oSTD.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                        }
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                        bValid = false;
+                    } else if (sSTD && !sMobile) {
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(this.i18nModel.getText("enterContactNumber"));
+                        bValid = false;
+                    } else if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                        bValid = false;
+                    } else {
+                        const bMobileValid = utils._LCvalidateISDmobile(oMobile, sSTD);
+                        oMobile.setValueStateText(this.i18nModel.getText(
+                            sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                        ));
+                        if (!bMobileValid) {
+                            oMobile.setValueState("Error");
+                            bValid = false;
+                        }
+                    }
+                }
+
+                if (oAddress) {
+                    oAddress.setValueState("None");
+                }
+
+                return bValid;
+            },
+
+            onMemberSTDChange: function (oEvent) {
+                const oSTD = oEvent.getSource();
+                const oMobile = this._getMemberDialogControl("AD_id_MobileNo");
+                const sValue = String(oSTD.getSelectedKey() || oSTD.getValue() || "").trim().slice(0, 10);
+                const bValidSTD = !sValue || /^\+[1-9][0-9]{0,8}$/.test(sValue);
+                if (oSTD.getValue() !== sValue) {
+                    oSTD.setValue(sValue);
+                }
+                const oModel = this.getView().getModel("BookingView");
+                if (oModel) {
+                    oModel.setProperty("/NewMemberDraft/STDCode", sValue);
+                }
+
+                if (!sValue) {
+                    oSTD.setValueState("None");
+                } else if (!bValidSTD) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(this.i18nModel.getText("STDPlusicon"));
+                } else {
+                    oSTD.setValueState("None");
+                }
+
+                if (oMobile) {
+                    const bIndia = sValue === "+91";
+                    this._syncMemberMobileMaxLength(sValue);
+                    const sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+                    if (sMobile) {
+                        oMobile.setValue(sMobile);
+                        if (!sValue || !bValidSTD) {
+                            oMobile.setValueState("Error");
+                            oMobile.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                        } else if (!utils._LCvalidateISDmobile(oMobile, sValue)) {
+                            oMobile.setValueStateText(this.i18nModel.getText(
+                                bIndia ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                            ));
+                            oMobile.setValueState("Error");
+                        } else {
+                            oMobile.setValueState("None");
+                        }
+                    }
+                }
+            },
+
+            onMemberMobileLiveChange: function (oEvent) {
+                const oInput = oEvent.getSource();
+                const oSTD = this._getMemberDialogControl("AD_id_STDCode");
+                const sSTD = this._getMemberSTDValue();
+                let sValue = String(oInput.getValue() || "").replace(/\D/g, "");
+                const iMaxLength = sSTD === "+91" ? 10 : 18;
+                oInput.setMaxLength(iMaxLength);
+                if (sValue.length > iMaxLength) {
+                    sValue = sValue.slice(0, iMaxLength);
+                }
+                oInput.setValue(sValue);
+                const oModel = this.getView().getModel("BookingView");
+                if (oModel) {
+                    oModel.setProperty("/NewMemberDraft/MobileNo", sValue);
+                }
+
+                if (!sValue) {
+                    oInput.setValueState("None");
+                    if (oSTD && !String(oSTD.getSelectedKey() || oSTD.getValue() || "").trim()) {
+                        oSTD.setValueState("None");
+                    }
+                    return;
+                }
+                if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    if (oSTD) {
+                        oSTD.setValueState("Error");
+                        oSTD.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                    }
+                    oInput.setValueState("Error");
+                    oInput.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                    return;
+                }
+                if (oSTD) {
+                    oSTD.setValueState("None");
+                }
+                const bValid = utils._LCvalidateISDmobile(oInput, sSTD);
+                oInput.setValueStateText(this.i18nModel.getText(
+                    sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                ));
+                if (!bValid) {
+                    oInput.setValueState("Error");
+                }
+            },
+
+            onMemberAddressChange: function (oEvent) {
+                const oInput = oEvent.getSource();
+                const oModel = this.getView().getModel("BookingView");
+                if (oModel) {
+                    oModel.setProperty("/NewMemberDraft/Address", oInput.getValue() || "");
+                }
+                oInput.setValueState("None");
+            },
             onNewMemberDocumentTypeChange: function (oEvent) {
 
                 const oComboBox = oEvent.getSource();
@@ -1323,6 +1604,10 @@ sap.ui.define([
                 return sap.ui.core.Fragment.byId(this.getView().getId(), sId) || sap.ui.getCore().byId(sId);
             },
 
+            onMemberDialogTableUpdateFinished: function () {
+                // No-op placeholder required by the fragment's updateFinished binding.
+            },
+
             // OnSubmit: function () {
 
             //     var oController = this;
@@ -1385,6 +1670,9 @@ sap.ui.define([
                             Relation: oMember.Relation || "",
                             Gender: oMember.Gender || "",
                             UserID: oMember.UserID || "",
+                            STDCode: oMember.STDCode || "",
+                            MobileNo: oMember.MobileNo || "",
+                            Address: oMember.Address || "",
                             DateOfBirth: oMember.DateOfBirth
                                 ? oMember.DateOfBirth.split("/").reverse().join("-")
                                 : "",
@@ -1703,7 +1991,12 @@ sap.ui.define([
 
             onMemberSearch: function (oEvent) {
                 const sValue = String(oEvent.getParameter("newValue") || oEvent.getParameter("query") || "").trim();
-                const oTable = sap.ui.getCore().byId("abmemberSelectTable");
+                // The fragment is created with the view id prefix, so the table id is
+                // "<viewId>--abmemberSelectTable". Try the fragment lookup first,
+                // then the fallback global id.
+                const oTable = this._getMemberDialogControl("abmemberSelectTable") ||
+                    this.getView().byId("abmemberSelectTable") ||
+                    sap.ui.getCore().byId("abmemberSelectTable");
                 const oBinding = oTable && oTable.getBinding("items");
                 let aFilters = [];
 
@@ -1717,8 +2010,11 @@ sap.ui.define([
                             new Filter("Name", FilterOperator.Contains, sValue),
                             new Filter("Relation", FilterOperator.Contains, sValue),
                             new Filter("Gender", FilterOperator.Contains, sValue),
-                            new Filter("DocumentType", FilterOperator.Contains, sValue),
-                            new Filter("DocumentName", FilterOperator.Contains, sValue)
+                            new Filter("STDCode", FilterOperator.Contains, sValue),
+                            new Filter("MobileNo", FilterOperator.Contains, sValue),
+                            new Filter("Address", FilterOperator.Contains, sValue),
+                            new Filter("Documents/0/DocumentType", FilterOperator.Contains, sValue),
+                            new Filter("Documents/0/FileName", FilterOperator.Contains, sValue)
                         ],
                         and: false
                     })];

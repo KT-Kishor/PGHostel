@@ -686,6 +686,10 @@ const Documents = filteredMembers.flatMap(member => {
     );
 
     const bIsPrimary = member.MemberID.trim() === primaryMemberID;
+    const bSelf = String(member.Relation || "").trim().toLowerCase() === "self";
+    const sMemberSTDCode = bSelf ? (oCustomerData.STDCode || member.STDCode || "") : (member.STDCode || "");
+    const sMemberMobileNo = bSelf ? (oCustomerData.MobileNo || member.MobileNo || "") : (member.MobileNo || "");
+    const sMemberAddress = bSelf ? (oCustomerData.Address || member.Address || "") : (member.Address || "");
 
     if (memberDocs.length > 0) {
         return memberDocs.map(doc => ({
@@ -695,6 +699,9 @@ const Documents = filteredMembers.flatMap(member => {
             Relation: member.Relation,
             Salutation: member.Salutation,
             Gender: member.Gender,
+            STDCode: sMemberSTDCode,
+            MobileNo: sMemberMobileNo,
+            Address: sMemberAddress,
             IsPrimary: bIsPrimary
         }));
     }
@@ -706,6 +713,9 @@ const Documents = filteredMembers.flatMap(member => {
         Relation: member.Relation,
         Salutation: member.Salutation,
         Gender: member.Gender,
+        STDCode: sMemberSTDCode,
+        MobileNo: sMemberMobileNo,
+        Address: sMemberAddress,
         DocumentID: "",
         DocumentName: "",
         FileName: "",
@@ -6952,9 +6962,8 @@ onDocumentDelete: function (oEvent) {
                         content: [oHtml],
                         beginButton: new sap.m.Button({
                             text: "Close",
-                            addstyleClass: "myUnifiedBtn",
                             press: () => this._oComplaintPreviewDialog.close()
-                        }),
+                        }).addStyleClass("myUnifiedBtn"),
                         afterClose: () => {
                             this._oComplaintPreviewDialog.destroy();
                             this._oComplaintPreviewDialog = null;
@@ -10379,6 +10388,9 @@ onDocumentDelete: function (oEvent) {
                 Gender: "",
                 Relation: "",
                 DateOfBirth: "",
+                STDCode: "",
+                MobileNo: "",
+                Address: "",
                 UserID: sUserID,
 
                 Documents: [{
@@ -10398,6 +10410,9 @@ onDocumentDelete: function (oEvent) {
             sap.ui.getCore().byId("AD_id_MemberDOB").setValue("").setValueState("None");
             sap.ui.getCore().byId("AD_id_MemberGenderCombo").setSelectedKey("").setValueState("None");
             sap.ui.getCore().byId("AD_id_MemberRelationCombo").setSelectedKey("").setValueState("None");
+            sap.ui.getCore().byId("AD_id_STDCode").setValue("").setSelectedKey("").setValueState("None");
+            sap.ui.getCore().byId("AD_id_MobileNo").setValue("").setMaxLength(18).setValueState("None");
+            sap.ui.getCore().byId("AD_id_Address").setValue("").setValueState("None");
             sap.ui.getCore().byId("AD_id_DocumentType").setSelectedKey("").setValueState("None");
             sap.ui.getCore().byId("AD_id_FileUploader").setValue("").setValueState("None");
 
@@ -10463,6 +10478,14 @@ onDocumentDelete: function (oEvent) {
             // Format DOB
             oCopyData.DateOfBirth = oCopyData.DateOfBirth ? oCopyData.DateOfBirth.split("-").reverse().join("/") : "";
 
+            // Contact fields: Self comes from the customer (HM_Login) record.
+            if (String(oCopyData.Relation || "").trim().toLowerCase() === "self") {
+                var oCustomerInfo = this.getView().getModel("CustomerData").getData() || {};
+                oCopyData.STDCode = oCustomerInfo.STDCode || oCopyData.STDCode || "";
+                oCopyData.MobileNo = oCustomerInfo.MobileNo || oCopyData.MobileNo || "";
+                oCopyData.Address = oCustomerInfo.Address || oCopyData.Address || "";
+            }
+
             // Set Draft Data
             this.getView().getModel("BookingView").setProperty("/NewMemberDraft", oCopyData);
 
@@ -10475,6 +10498,12 @@ onDocumentDelete: function (oEvent) {
             sap.ui.getCore().byId("AD_id_MemberRelationCombo").setSelectedKey(oCopyData.Relation || "").setValueState("None");
             sap.ui.getCore().byId("AD_id_MemberName").setValue(oCopyData.Name || "").setValueState("None");
             sap.ui.getCore().byId("AD_idSelect").setSelectedKey(oCopyData.Salutation || "").setValueState("None");
+            sap.ui.getCore().byId("AD_id_STDCode").setValue(oCopyData.STDCode || "").setValueState("None");
+            sap.ui.getCore().byId("AD_id_MobileNo")
+                .setMaxLength(String(oCopyData.STDCode || "").trim() === "+91" ? 10 : 18)
+                .setValue(String(oCopyData.MobileNo || "").replace(/\D/g, ""))
+                .setValueState("None");
+            sap.ui.getCore().byId("AD_id_Address").setValue(oCopyData.Address || "").setValueState("None");
 
             this.MM_Dialog.open();
         },
@@ -10707,6 +10736,19 @@ onSaveNewMember: async function () {
         return;
     }
 
+    // ================= CONTACT VALIDATION =================
+
+    if (!this._validateMemberContactFields()) {
+        MessageToast.show(
+            this.i18nModel.getText("fillMandatoryFields")
+        );
+        return;
+    }
+
+    var oSTDControl = sap.ui.getCore().byId("AD_id_STDCode");
+    var oMobileControl = sap.ui.getCore().byId("AD_id_MobileNo");
+    var oAddressControl = sap.ui.getCore().byId("AD_id_Address");
+
     // ================= DOCUMENT VALIDATION =================
 
     if (oDocument.DocumentType && !oDocument.File) {
@@ -10755,8 +10797,18 @@ onSaveNewMember: async function () {
             LoginName: this.getOwnerComponent().getModel("LoginModel").getData().UserName || "",
             DateOfBirth: oMember.DateOfBirth
                 ? oMember.DateOfBirth.split("/").reverse().join("-")
-                : ""
+                : "",
+            STDCode: String((oSTDControl && (oSTDControl.getSelectedKey() || oSTDControl.getValue())) || "").trim(),
+            MobileNo: String((oMobileControl && oMobileControl.getValue()) || "").replace(/\D/g, ""),
+            Address: String((oAddressControl && oAddressControl.getValue()) || "").trim()
         };
+
+        if (String(oMemberPayload.Relation || "").trim().toLowerCase() === "self") {
+            var oCustomerInfo = this.getView().getModel("CustomerData").getData() || {};
+            oMemberPayload.STDCode = oMemberPayload.STDCode || oCustomerInfo.STDCode || "";
+            oMemberPayload.MobileNo = oMemberPayload.MobileNo || oCustomerInfo.MobileNo || "";
+            oMemberPayload.Address = oMemberPayload.Address || oCustomerInfo.Address || "";
+        }
 
         // Include document only when a file or document type exists
         if (oDocument.File || oDocument.DocumentType) {
@@ -10955,6 +11007,177 @@ _uploadNewMemberDocument: async function (oDoc) {
             return utils._LCstrictValidationComboBox(oEvent);
         },
 
+        _isSelfMemberDraft: function (oMember) {
+            var oSource = oMember || this.getView().getModel("BookingView").getProperty("/NewMemberDraft") || {};
+            return String(oSource.Relation || "").trim().toLowerCase() === "self";
+        },
+
+        _syncMemberMobileMaxLength: function (sSTDCode) {
+            var oMobile = sap.ui.getCore().byId("AD_id_MobileNo");
+            if (!oMobile) {
+                return 18;
+            }
+            var iMaxLength = String(sSTDCode || "").trim() === "+91" ? 10 : 18;
+            oMobile.setMaxLength(iMaxLength);
+            var sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+            if (sMobile.length > iMaxLength) {
+                oMobile.setValue(sMobile.slice(0, iMaxLength));
+            }
+            return iMaxLength;
+        },
+
+        _validateMemberContactFields: function () {
+            var oSTD = sap.ui.getCore().byId("AD_id_STDCode");
+            var oMobile = sap.ui.getCore().byId("AD_id_MobileNo");
+            var oAddress = sap.ui.getCore().byId("AD_id_Address");
+            var sSTD = String((oSTD && (oSTD.getSelectedKey() || oSTD.getValue())) || "").trim();
+            var sMobile = String((oMobile && oMobile.getValue()) || "").replace(/\D/g, "");
+            var bValid = true;
+
+            if (this._isSelfMemberDraft()) {
+                if (oSTD) oSTD.setValueState("None");
+                if (oMobile) oMobile.setValueState("None");
+                if (oAddress) oAddress.setValueState("None");
+                return true;
+            }
+
+            if (oSTD) {
+                if (sSTD && !/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(this.i18nModel.getText("STDPlusicon"));
+                    bValid = false;
+                } else {
+                    oSTD.setValueState("None");
+                }
+            }
+
+            if (oMobile) {
+                this._syncMemberMobileMaxLength(sSTD);
+                oMobile.setValue(sMobile);
+                if (!sSTD && !sMobile) {
+                    oMobile.setValueState("None");
+                } else if (!sSTD && sMobile) {
+                    if (oSTD) {
+                        oSTD.setValueState("Error");
+                        oSTD.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                    }
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                    bValid = false;
+                } else if (sSTD && !sMobile) {
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(this.i18nModel.getText("enterContactNumber"));
+                    bValid = false;
+                } else if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                    bValid = false;
+                } else {
+                    var bMobileValid = utils._LCvalidateISDmobile(oMobile, sSTD);
+                    oMobile.setValueStateText(this.i18nModel.getText(
+                        sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                    ));
+                    if (!bMobileValid) {
+                        oMobile.setValueState("Error");
+                        bValid = false;
+                    }
+                }
+            }
+
+            if (oAddress) {
+                oAddress.setValueState("None");
+            }
+
+            return bValid;
+        },
+
+        onMemberSTDChange: function (oEvent) {
+            var oSTD = oEvent.getSource();
+            var oMobile = sap.ui.getCore().byId("AD_id_MobileNo");
+            var sValue = String(oSTD.getSelectedKey() || oSTD.getValue() || "").trim().slice(0, 10);
+            var bValidSTD = !sValue || /^\+[1-9][0-9]{0,8}$/.test(sValue);
+            if (oSTD.getValue() !== sValue) {
+                oSTD.setValue(sValue);
+            }
+            this.getView().getModel("BookingView").setProperty("/NewMemberDraft/STDCode", sValue);
+
+            if (!sValue) {
+                oSTD.setValueState("None");
+            } else if (!bValidSTD) {
+                oSTD.setValueState("Error");
+                oSTD.setValueStateText(this.i18nModel.getText("STDPlusicon"));
+            } else {
+                oSTD.setValueState("None");
+            }
+
+            if (oMobile) {
+                var bIndia = sValue === "+91";
+                this._syncMemberMobileMaxLength(sValue);
+                var sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+                if (sMobile) {
+                    oMobile.setValue(sMobile);
+                    if (!sValue || !bValidSTD) {
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                    } else if (!utils._LCvalidateISDmobile(oMobile, sValue)) {
+                        oMobile.setValueStateText(this.i18nModel.getText(
+                            bIndia ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                        ));
+                        oMobile.setValueState("Error");
+                    } else {
+                        oMobile.setValueState("None");
+                    }
+                }
+            }
+        },
+
+        onMemberMobileLiveChange: function (oEvent) {
+            var oInput = oEvent.getSource();
+            var oSTD = sap.ui.getCore().byId("AD_id_STDCode");
+            var sSTD = String((oSTD && (oSTD.getSelectedKey() || oSTD.getValue())) || "").trim();
+            var sValue = String(oInput.getValue() || "").replace(/\D/g, "");
+            var iMaxLength = sSTD === "+91" ? 10 : 18;
+            oInput.setMaxLength(iMaxLength);
+            if (sValue.length > iMaxLength) {
+                sValue = sValue.slice(0, iMaxLength);
+            }
+            oInput.setValue(sValue);
+            this.getView().getModel("BookingView").setProperty("/NewMemberDraft/MobileNo", sValue);
+
+            if (!sValue) {
+                oInput.setValueState("None");
+                if (oSTD && !String(oSTD.getSelectedKey() || oSTD.getValue() || "").trim()) {
+                    oSTD.setValueState("None");
+                }
+                return;
+            }
+            if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                if (oSTD) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                }
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.i18nModel.getText("selectISDCodeFirst"));
+                return;
+            }
+            if (oSTD) {
+                oSTD.setValueState("None");
+            }
+            var bValid = utils._LCvalidateISDmobile(oInput, sSTD);
+            oInput.setValueStateText(this.i18nModel.getText(
+                sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+            ));
+            if (!bValid) {
+                oInput.setValueState("Error");
+            }
+        },
+
+        onMemberAddressChange: function (oEvent) {
+            var oInput = oEvent.getSource();
+            this.getView().getModel("BookingView").setProperty("/NewMemberDraft/Address", oInput.getValue() || "");
+            oInput.setValueState("None");
+        },
+
         MS_viewimagetable: async function (oEvent) {
             this.tableview = true
             await this.MS_viewimage(oEvent)
@@ -11065,10 +11288,33 @@ var aDocs =
             return oNormalized;
         },
 
+        _isSelfMemberRecord: function (oMember) {
+            return String((oMember && oMember.Relation) || "").trim().toLowerCase() === "self";
+        },
+
+        /**
+         * HM_Memberonly does not return STDCode/MobileNo/Address for the Self
+         * member, so re-apply them from the customer booking record.
+         */
+        _mergeSelfContactFields: function (aMembers) {
+            var oCustomerData = this.getView().getModel("CustomerData").getData() || {};
+            return (aMembers || []).map(function (oMember) {
+                if (!this._isSelfMemberRecord(oMember)) {
+                    return oMember;
+                }
+                return Object.assign({}, oMember, {
+                    STDCode: oCustomerData.STDCode || oMember.STDCode || "",
+                    MobileNo: oCustomerData.MobileNo || oMember.MobileNo || "",
+                    Address: oCustomerData.Address || oMember.Address || ""
+                });
+            }.bind(this));
+        },
+
         _refreshMemberList: async function () {
             var sUserID = this.UserID || this.getView().getModel("CustomerData").getProperty("/UserID");
             var oResponse = await this.ajaxReadWithJQuery("HM_Memberonly", { UserID: sUserID });
             var aMembers = Array.isArray(oResponse?.data) ? oResponse.data : (oResponse?.data ? [oResponse.data] : []);
+            aMembers = this._mergeSelfContactFields(aMembers);
             var oMemberModel = this.getView().getModel("BookingView");
 
             if (!oMemberModel) {
@@ -11366,9 +11612,8 @@ var aDocs =
                         content: [oHtml],
                         beginButton: new sap.m.Button({
                             text: "Close",
-                            addstyleClass: "myUnifiedBtn",
                             press: () => this._oComplaintPreviewDialog.close()
-                        }),
+                        }).addStyleClass("myUnifiedBtn"),
                         afterClose: () => {
                             this._oComplaintPreviewDialog.destroy();
                             this._oComplaintPreviewDialog = null;
@@ -11507,6 +11752,10 @@ var aDocs =
 
                 var aMember = Array.isArray(item.data) ? item.data : [item.data];
 
+                // HM_Memberonly omits contact fields for the Self member; restore
+                // them from the customer record so the table/dialogs show them.
+                aMember = this._mergeSelfContactFields(aMember);
+
                 // Show ALL members
                 var oMemberModel = new sap.ui.model.json.JSONModel({
                     Members: aMember
@@ -11614,7 +11863,10 @@ var aDocs =
                     filters: [
                         new Filter("Name", FilterOperator.Contains, sValue),
                         new Filter("Relation", FilterOperator.Contains, sValue),
-                        new Filter("Gender", FilterOperator.Contains, sValue)
+                        new Filter("Gender", FilterOperator.Contains, sValue),
+                        new Filter("STDCode", FilterOperator.Contains, sValue),
+                        new Filter("MobileNo", FilterOperator.Contains, sValue),
+                        new Filter("Address", FilterOperator.Contains, sValue)
                     ],
                     and: false
                 })];
@@ -11680,6 +11932,8 @@ var aDocs =
                             oMember.MemberID
                         );
 
+                        var bSelfMember = String(oMember.Relation || "").trim().toLowerCase() === "self";
+                        var oCustomerInfo = oData || {};
                         var oMemberDocument = {
                             MemberID: oMember.MemberID,
                             MemberName: oMember.Name,
@@ -11689,6 +11943,9 @@ var aDocs =
                             DateOfBirth: Formatter.formatAgeFromDOBOrAge(
                                 oMember.DateOfBirth
                             ),
+                            STDCode: bSelfMember ? (oCustomerInfo.STDCode || oMember.STDCode || "") : (oMember.STDCode || ""),
+                            MobileNo: bSelfMember ? (oCustomerInfo.MobileNo || oMember.MobileNo || "") : (oMember.MobileNo || ""),
+                            Address: bSelfMember ? (oCustomerInfo.Address || oMember.Address || "") : (oMember.Address || ""),
                             IsPrimary: oMember.MemberID === primaryMemberID
                         };
 
@@ -11743,7 +12000,10 @@ var aDocs =
                     Gender: doc.Gender,
                     DateOfBirth: doc.DateOfBirth,
                     Relation: doc.Relation,
-                    Salutation: doc.Salutation
+                    Salutation: doc.Salutation,
+                    STDCode: doc.STDCode || "",
+                    MobileNo: doc.MobileNo || "",
+                    Address: doc.Address || ""
                 }));
 
             // Find removed members
