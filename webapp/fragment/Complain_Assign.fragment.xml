@@ -38,16 +38,18 @@
                     id="CD_id_Assignedto"
                     selectedKey="{edit>/Currency}"
                     items="{FilteredStaffModel>/}"
+                    showSecondaryValues="true"
+                    filterSecondaryValues="true"
                     valueStateText="{i18n>SelectAssignedTo}"
                     width="100%"
                     change=".onNoOfPersonInputLiveChange"
                     placeholder="{i18n>enterAssigned}"
 
                 >
-                    <core:Item
+                    <core:ListItem
                         key="{FilteredStaffModel>EmailID}"
-                        text="{FilteredStaffModel>UserName}"
-                       
+                        text="{FilteredStaffModel>EmailID}"
+                        additionalText="{FilteredStaffModel>UserName}"
                     />
                 </ComboBox>
 

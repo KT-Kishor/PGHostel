@@ -122,12 +122,13 @@
                                 <Text text="{ComplaintModel>BookingID}" />
                             </VBox>
                             <Text text="{ComplaintModel>ComplaintType}" />
-                            <Link text="{i18n>view}" tooltip="{i18n>Description}" press="CD_viewDescription" class="tealTextLink" />
+                            <Link text="{= ${ComplaintModel>Description} ? ${i18n>view} : ${i18n>noDescription} }" tooltip="{i18n>Description}" press="CD_viewDescription" class="tealTextLink" enabled="{= !!${ComplaintModel>Description} }" />
                             <Text text="{path:'ComplaintModel>ComplaintRaisedDate',formatter: '.Formatter.formatDate'}" />
                             <Text text="{ComplaintModel>RoomNo}" />
 
                             <VBox>
                                 <Text text="{ComplaintModel>AssignedBy}" class="sapUiTinyMarginBottom" />
+                                <Text text="{ComplaintModel>AssignedToMail}" class="sapUiTinyMarginBottom" />
                                 <Text text="{= !${ComplaintModel>EstimatDate} || ${ComplaintModel>EstimatDate}.toString().startsWith('1899-11-30')
                                     ? ''
                                     : ${path: 'ComplaintModel>EstimatDate', formatter: '.Formatter.formatDate'}}" />
@@ -137,7 +138,7 @@
                                           ? ''
                                      : ${path: 'ComplaintModel>ResolutionDate', formatter: '.Formatter.formatDate'}}" />
                             <Link text="{= ${ComplaintModel>File} ? ${i18n>view} : ${i18n>noImage} }" press="CD_viewimage" class="tealTextLink" enabled="{= !!${ComplaintModel>File} }"/>
-                            <Link text="{i18n>view}" tooltip="{i18n>comments}" press="CD_viewComment" class="tealTextLink" />
+                            <Link text="{= ${ComplaintModel>Comment} ? ${i18n>view} : ${i18n>noComment} }" tooltip="{i18n>comments}" press="CD_viewComment" class="tealTextLink" enabled="{= !!${ComplaintModel>Comment} }" />
                             <ObjectStatus inverted="false" text="{ComplaintModel>Status}" state="{ path: 'ComplaintModel>Status', formatter: '.Formatter.formatObjectStatus'}" />
                         </cells>
                     </ColumnListItem>

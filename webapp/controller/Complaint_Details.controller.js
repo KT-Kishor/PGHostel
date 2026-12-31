@@ -151,7 +151,7 @@ sap.ui.define([
 
             if ((bHasFrom && !bHasTo) || (!bHasFrom && bHasTo) || (bHasFrom && bHasTo && dFrom > dTo)) {
                 oRange.setValueState("Error");
-                oRange.setValueStateText("Select a valid start and end date.");
+                oRange.setValueStateText(this.i18nModel.getText("subscriptionDateRangeValidation"));
                 return { dStart: null, dEnd: null, bValid: false };
             }
 
@@ -466,7 +466,8 @@ sap.ui.define([
                 var oAssignedTo = this.byId("CD_id_Assignedto");
 oAssignedTo.setVisible(true);
 oAssignedTo.setSelectedItem(
-    oAssignedTo.getItems().find(item => item.getText() === data.AssignedBy)
+    oAssignedTo.getItems().find(item => item.getAdditionalText() === data.AssignedBy)
+        || oAssignedTo.getItems().find(item => (item.getKey() || "").trim() === (data.AssignedToMail || "").trim())
 );
                 this.byId("CD_id_EstimatedDate").setVisible(true).setValue(Formatter.formatDate(data.EstimatDate)).setMinDate(new Date(data.ComplaintRaisedDate)).setValueState("None");
             }
@@ -528,7 +529,7 @@ oAssignedTo.setSelectedItem(
             }
 
             var sBase64 = oData.File.replace(/\s/g, "");
-            var sPhotoName = oData.FileName || "Room Photo";
+            var sPhotoName = oData.FileName || this.i18nModel.getText("complaintRoomPhoto");
             if (sBase64 && !sBase64.startsWith("data:image")) {
                 sBase64 = "data:image/jpeg;base64," + sBase64;
             }
@@ -561,7 +562,7 @@ oAssignedTo.setSelectedItem(
                     });
 
                     this._oComplaintPreviewDialog = new sap.m.Dialog({
-                        title: sPhotoName || "Document Preview",
+                        title: sPhotoName || this.i18nModel.getText("documentPreview"),
                         contentWidth: finalWidth + "px",
                         contentHeight: finalHeight + "px",
                         draggable: true,
@@ -571,7 +572,7 @@ oAssignedTo.setSelectedItem(
                         verticalScrolling: false,
                         content: [oHtml],
                         beginButton: new sap.m.Button({
-                            text: "Close",
+                            text: this.i18nModel.getText("close"),
                             addstyleClass: "myUnifiedBtn",
                             press: () => this._oComplaintPreviewDialog.close()
                         }),
@@ -600,7 +601,7 @@ oAssignedTo.setSelectedItem(
 
         },
         onAddComplainSave: async function () {
-            var Assignedto = this.byId("CD_id_Assignedto").getSelectedItem()?.getText()
+            var Assignedto = this.byId("CD_id_Assignedto").getSelectedItem()?.getAdditionalText()
             var EstimatDate = this.byId("CD_id_EstimatedDate").getValue()
             var ResolutionDate = this.byId("CD_id_ResolutionDate").getValue()
             var Comments = this.byId("CD_id_Comments").getValue()
@@ -653,7 +654,7 @@ oAssignedTo.setSelectedItem(
                     EstimatDate: EstimatDate.includes("-") ? EstimatDate : EstimatDate.split("/").reverse().join("-"),
                     Status: "In Progress",
                     ccmailids:Complaint.CustomerEmail,
-                    emailIds: this.byId("CD_id_Assignedto").getSelectedKey(),
+                    AssignedToMail: this.byId("CD_id_Assignedto").getSelectedKey(),
                     BranchName: Complaint.BranchName,
                     RoomNo: Complaint.RoomNo,
                     ComplaintType: Complaint.ComplaintType,
