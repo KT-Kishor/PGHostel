@@ -36,7 +36,11 @@
             }), "LoginMode");
             // Acknowledgement state for the Deactivate Account dialog
             this.getView().setModel(new JSONModel({
-                acknowledged: false
+                acknowledged: false,
+                consequenceDeleted: "",
+                showVendorMessage: false,
+                vendorMessage: "",
+                consequenceInaccessible: ""
             }), "deactivateModel");
             // Request Support dialog state (identity comes from HM_Login)
             this.getView().setModel(new JSONModel({
@@ -351,6 +355,7 @@
                 this.getView().setModel(oResourceModel, "i18n");
                 this.getView().getModel("i18n").refresh(true);
                 this.i18nModel = oResourceModel.getResourceBundle();
+                this._syncDeactivateConsequenceText();
             }
 
             if (this._oLanguagePopover) {
@@ -1296,11 +1301,43 @@
 
         /* ==================== DEACTIVATE / LOGOUT ==================== */
 
+        // MyBookings-only consequence text. "Account credentials..." is shown
+        // for every role. Admin + Vendor accounts additionally get the
+        // property/services warning line.
+        _syncDeactivateConsequenceText: function () {
+            var oDeactivateModel = this.getView().getModel("deactivateModel");
+            var oResourceModel = this.getView().getModel("i18n");
+            var oBundle = (oResourceModel && oResourceModel.getResourceBundle)
+                ? oResourceModel.getResourceBundle()
+                : null;
+            var oLoginModel = this.getView().getModel("LoginModel") ||
+                this.getOwnerComponent().getModel("LoginModel") ||
+                sap.ui.getCore().getModel("LoginModel");
+            var sRole = oLoginModel ? oLoginModel.getProperty("/Role") : "";
+            var sType = oLoginModel ? oLoginModel.getProperty("/Type") : "";
+            var bVendor = (sRole === "Admin" && sType === "Vendor");
+            var sText = "";
+            var sVendor = "";
+            var sInaccessible = "";
+            if (oBundle && typeof oBundle.getText === "function") {
+                sText = oBundle.getText("deactivateConsequenceDeletedShort") || "";
+                sVendor = oBundle.getText("deactivateConsequenceDeletedVendor") || "";
+                sInaccessible = oBundle.getText("deactivateConsequenceInaccessibleMyBookings") || "";
+            }
+            if (oDeactivateModel) {
+                oDeactivateModel.setProperty("/consequenceDeleted", sText);
+                oDeactivateModel.setProperty("/showVendorMessage", bVendor);
+                oDeactivateModel.setProperty("/vendorMessage", bVendor ? sVendor : "");
+                oDeactivateModel.setProperty("/consequenceInaccessible", sInaccessible);
+            }
+        },
+
         onDeactivateAccountPress: function () {
             var oDeactivateModel = this.getView().getModel("deactivateModel");
             if (oDeactivateModel) {
                 oDeactivateModel.setProperty("/acknowledged", false);
             }
+            this._syncDeactivateConsequenceText();
 
             if (!this._oDeactivateDialog) {
                 Fragment.load({
@@ -1371,10 +1408,7 @@
                         Role: (oProfileModel && oProfileModel.getProperty("/role")) || "",
                         Type: (oProfileModel && oProfileModel.getProperty("/type")) || "",
                         Status: "Inactive",
-                        Password: "",
-                        FileName: "",
-                        FileType: "",
-                        FileContent: ""
+                        Password: ""
                     },
                     filters: {
                         UserID: sUserID

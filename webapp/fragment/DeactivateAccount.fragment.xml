@@ -66,9 +66,26 @@
                             class="deactivateConsequenceIcon"
                         />
                         <Text
-                            text="{i18n>deactivateConsequenceDeleted}"
+                            text="{= ${deactivateModel>/consequenceDeleted} ? ${deactivateModel>/consequenceDeleted} : ${i18n>deactivateConsequenceDeleted} }"
                             wrapping="true"
                             class="deactivateConsequenceText deactivateConsequenceStrong"
+                        />
+                    </HBox>
+
+                    <!-- MyBookings: Admin + Vendor property/services warning -->
+                    <HBox
+                        alignItems="Start"
+                        class="deactivateConsequenceItem"
+                        visible="{= ${deactivateModel>/showVendorMessage} === true }"
+                    >
+                        <core:Icon
+                            src="sap-icon://building"
+                            class="deactivateConsequenceIcon"
+                        />
+                        <Text
+                            text="{deactivateModel>/vendorMessage}"
+                            wrapping="true"
+                            class="deactivateConsequenceText"
                         />
                     </HBox>
 
@@ -81,7 +98,7 @@
                             class="deactivateConsequenceIcon"
                         />
                         <Text
-                            text="{i18n>deactivateConsequenceInaccessible}"
+                            text="{= ${deactivateModel>/consequenceInaccessible} ? ${deactivateModel>/consequenceInaccessible} : ${i18n>deactivateConsequenceInaccessible} }"
                             wrapping="true"
                             class="deactivateConsequenceText"
                         />
