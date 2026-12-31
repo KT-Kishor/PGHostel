@@ -514,6 +514,18 @@
                     demandPopin="true"
                     minScreenWidth="Tablet"
                 >
+                    <Text text="{i18n>MSmobileNo}" />
+                </Column>
+                <Column
+                    demandPopin="true"
+                    minScreenWidth="Tablet"
+                >
+                    <Text text="{i18n>address}" />
+                </Column>
+                <Column
+                    demandPopin="true"
+                    minScreenWidth="Tablet"
+                >
                     <Text text="{i18n>document}" />
                 </Column>
                 <Column
@@ -527,11 +539,18 @@
                         <Text text="{= ${myBookings>Salutation} + ' ' + ${myBookings>Name}}" />
                         <Text text="{path: 'myBookings>DateOfBirth', formatter: '.Formatter.formatAgeFromDOBOrAge'}" />
                         <Text text="{myBookings>Relation}" />
+                        <Text
+                            text="{= ${myBookings>STDCode} ? ${myBookings>STDCode} + ' ' + ${myBookings>MobileNo} : ${myBookings>MobileNo} }"
+                        />
+                        <Text
+                            text="{myBookings>Address}"
+                            wrapping="true"
+                        />
                         <Link
                             text="{i18n>view}"
                             press="onViewMemberDocument"
                             class="tealTextLink"
-                            
+
                         />
                         <Button
                             icon="sap-icon://edit"

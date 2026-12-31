@@ -534,6 +534,18 @@
                     demandPopin="true"
                     minScreenWidth="Tablet"
                 >
+                    <Text text="{i18n>MSmobileNo}" />
+                </Column>
+                <Column
+                    demandPopin="true"
+                    minScreenWidth="Tablet"
+                >
+                    <Text text="{i18n>address}" />
+                </Column>
+                <Column
+                    demandPopin="true"
+                    minScreenWidth="Tablet"
+                >
                     <Text text="{i18n>document}" />
                 </Column>
                 <Column
@@ -554,6 +566,13 @@
                         />
 
                         <Text text="{profileData>Relation}" />
+                        <Text
+                            text="{= ${profileData>STDCode} ? ${profileData>STDCode} + ' ' + ${profileData>MobileNo} : ${profileData>MobileNo} }"
+                        />
+                        <Text
+                            text="{profileData>Address}"
+                            wrapping="true"
+                        />
                         <Link
                             text="{i18n>view}"
                             press="HF_viewimage"

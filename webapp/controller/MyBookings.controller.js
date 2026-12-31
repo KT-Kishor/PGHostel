@@ -1619,6 +1619,8 @@
         },
 
         _createMemberRow: function (oMember) {
+            var bSelf = this._isSelfRelation(oMember.Relation);
+            var oUser = this._getLoggedInUser();
             return {
                 Salutation: oMember.Salutation || "",
                 Name: oMember.Name || "",
@@ -1627,7 +1629,10 @@
                 Relation: this._normalizeRelation(oMember.Relation),
                 BookingID: oMember.BookingID || "",
                 MemberID: oMember.MemberID || "",
-                UserID: oMember.UserID || ""
+                UserID: oMember.UserID || "",
+                STDCode: bSelf ? (oUser.STDCode || oMember.STDCode || "") : (oMember.STDCode || ""),
+                MobileNo: bSelf ? (oUser.MobileNo || oMember.MobileNo || "") : (oMember.MobileNo || ""),
+                Address: bSelf ? (oUser.Address || oMember.Address || "") : (oMember.Address || "")
             };
         },
 
@@ -1648,7 +1653,10 @@
                 Relation: "Self",
                 BookingID: oFallbackMember && oFallbackMember.BookingID || "",
                 MemberID: oUser.MemberID || sUserID,
-                UserID: sUserID
+                UserID: sUserID,
+                STDCode: oUser.STDCode || (oFallbackMember && oFallbackMember.STDCode) || "",
+                MobileNo: oUser.MobileNo || (oFallbackMember && oFallbackMember.MobileNo) || "",
+                Address: oUser.Address || (oFallbackMember && oFallbackMember.Address) || ""
             };
         },
 
@@ -1951,7 +1959,10 @@
                 new Filter("Salutation", FilterOperator.Contains, sQuery),
                 new Filter("Name", FilterOperator.Contains, sQuery),
                 new Filter("Relation", FilterOperator.Contains, sQuery),
-                new Filter("BookingID", FilterOperator.Contains, sQuery)
+                new Filter("BookingID", FilterOperator.Contains, sQuery),
+                new Filter("STDCode", FilterOperator.Contains, sQuery),
+                new Filter("MobileNo", FilterOperator.Contains, sQuery),
+                new Filter("Address", FilterOperator.Contains, sQuery)
             ];
         },
 
@@ -2083,6 +2094,9 @@
                 Relation: "",
                 Gender: "",
                 DateOfBirth: "",
+                STDCode: "",
+                MobileNo: "",
+                Address: "",
                 DocumentType: "",
                 DocumentName: "",
                 Document: "",
@@ -2143,6 +2157,14 @@
                 DocumentType: sDocType
             };
 
+            // Self row contact fields come from the logged-in user
+            // (HM_Login / LoginModel), same source as the profile section.
+            var bSelf = this._isSelfRelation(oData.Relation);
+            var oLoginUser = this._getLoggedInUser();
+            var sSTDCode = bSelf ? (oLoginUser.STDCode || oData.STDCode || "") : (oData.STDCode || "");
+            var sMobileNo = bSelf ? (oLoginUser.MobileNo || oData.MobileNo || "") : (oData.MobileNo || "");
+            var sAddress = bSelf ? (oLoginUser.Address || oData.Address || "") : (oData.Address || "");
+
             this.getView().setModel(new JSONModel({
                 MemberID: oData.MemberID || "",
                 UserID: sEditUserID,
@@ -2151,6 +2173,9 @@
                 Relation: this._normalizeRelation(oData.Relation),
                 Gender: oData.Gender || "",
                 DateOfBirth: this._formatDateForDialog(oData.DateOfBirth),
+                STDCode: sSTDCode,
+                MobileNo: sMobileNo,
+                Address: sAddress,
                 DocumentType: sDocType,
                 DocumentName: sDocName,
                 Document: sDocContent,
@@ -2160,6 +2185,9 @@
             }), "Member");
 
             this._resetMemberDialogControls(Object.assign({}, oData, {
+                STDCode: sSTDCode,
+                MobileNo: sMobileNo,
+                Address: sAddress,
                 DocumentType: sDocType,
                 FileName: sDocName
             }));
@@ -2192,7 +2220,7 @@
 
         _resetMemberDialogControls: function (oData) {
             var mValues = oData || {};
-            var aIds = ["idSelect", "MM_id_MemberName", "MemberDOB", "MemberGenderCombo", "MemberRelationCombo", "idDocumentType", "MM_id_FileUploader"];
+            var aIds = ["idSelect", "MM_id_MemberName", "MemberDOB", "MemberGenderCombo", "MemberRelationCombo", "idDocumentType", "MM_id_FileUploader", "MemberSTDCode", "MemberMobileNo", "MemberAddress"];
 
             aIds.forEach(function (sId) {
                 var oControl = this._getMemberDialogControl(sId);
@@ -2208,6 +2236,14 @@
             this._setCoreControlValue("MemberRelationCombo", this._normalizeRelation(mValues.Relation));
             this._setCoreControlValue("idDocumentType", mValues.DocumentType || "");
             this._setCoreControlValue("MM_id_FileUploader", mValues.FileName || "");
+            this._setCoreControlValue("MemberSTDCode", mValues.STDCode || "");
+            this._setCoreControlValue("MemberMobileNo", mValues.MobileNo || "");
+            this._setCoreControlValue("MemberAddress", mValues.Address || "");
+
+            var oMobile = this._getMemberDialogControl("MemberMobileNo");
+            if (oMobile) {
+                oMobile.setMaxLength((mValues.STDCode || "") === "+91" ? 10 : 18);
+            }
         },
 
         _setCoreControlValue: function (sId, sValue) {
@@ -2285,6 +2321,173 @@
 
         onNewMemberRelationChange: function (oEvent) {
             return utils._LCstrictValidationComboBox(oEvent);
+        },
+
+        /**
+         * Validates the contact fields of the member dialog when saving.
+         * STD code / mobile are optional, but a value must match the same
+         * rules used by the admin signup form. Address is mandatory.
+         */
+        _validateMemberContactFields: function () {
+            var oSTD = this._getMemberDialogControl("MemberSTDCode");
+            var oMobile = this._getMemberDialogControl("MemberMobileNo");
+            var oAddress = this._getMemberDialogControl("MemberAddress");
+            var sSTD = String((oSTD && oSTD.getValue()) || "").trim();
+            var sMobile = String((oMobile && oMobile.getValue()) || "").replace(/\D/g, "");
+            var sRelation = this.getView().getModel("Member") && this.getView().getModel("Member").getProperty("/Relation");
+            var bValid = true;
+
+            // Self fields are pre-filled from HM_Login and disabled, so there
+            // is nothing the user can correct here.
+            if (this._isSelfRelation(sRelation)) {
+                if (oSTD) oSTD.setValueState("None");
+                if (oMobile) oMobile.setValueState("None");
+                if (oAddress) oAddress.setValueState("None");
+                return true;
+            }
+
+            if (oSTD) {
+                if (sSTD && !/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(this.getI18nText("STDPlusicon"));
+                    bValid = false;
+                } else {
+                    oSTD.setValueState("None");
+                }
+            }
+
+            if (oMobile) {
+                oMobile.setValue(sMobile);
+                // STD code and mobile number form a pair: both filled or both empty.
+                if (!sSTD && !sMobile) {
+                    oMobile.setValueState("None");
+                } else if (!sSTD && sMobile) {
+                    if (oSTD) {
+                        oSTD.setValueState("Error");
+                        oSTD.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                    }
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                    bValid = false;
+                } else if (sSTD && !sMobile) {
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(this.getI18nText("enterContactNumber"));
+                    bValid = false;
+                } else if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                    oMobile.setValueState("Error");
+                    oMobile.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                    bValid = false;
+                } else {
+                    var bMobileValid = utils._LCvalidateISDmobile(oMobile, sSTD);
+                    oMobile.setValueStateText(this.getI18nText(
+                        sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                    ));
+                    if (!bMobileValid) {
+                        oMobile.setValueState("Error");
+                        bValid = false;
+                    }
+                }
+            }
+
+            if (oAddress) {
+                var sAddress = String(oAddress.getValue() || "").trim();
+                if (!sAddress) {
+                    oAddress.setValueState("Error");
+                    oAddress.setValueStateText(this.getI18nText("vrErrAddress"));
+                    bValid = false;
+                } else {
+                    oAddress.setValueState("None");
+                }
+            }
+
+            return bValid;
+        },
+
+        onMemberSTDChange: function (oEvent) {
+            var oSTD = oEvent.getSource();
+            var oMobile = this._getMemberDialogControl("MemberMobileNo");
+            var sValue = String(oSTD.getValue() || "").trim().slice(0, 10);
+            var bValidSTD = !sValue || /^\+[1-9][0-9]{0,8}$/.test(sValue);
+            oSTD.setValue(sValue);
+            this.getView().getModel("Member").setProperty("/STDCode", sValue);
+
+            if (!sValue) {
+                oSTD.setValueState("None");
+            } else if (!bValidSTD) {
+                oSTD.setValueState("Error");
+                oSTD.setValueStateText(this.getI18nText("STDPlusicon"));
+            } else {
+                oSTD.setValueState("None");
+            }
+
+            if (oMobile) {
+                var bIndia = sValue === "+91";
+                oMobile.setMaxLength(bIndia ? 10 : 18);
+                // Re-check an already entered number against the new STD code.
+                var sMobile = String(oMobile.getValue() || "").replace(/\D/g, "");
+                if (sMobile) {
+                    oMobile.setValue(sMobile);
+                    if (!sValue) {
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                    } else if (!bValidSTD) {
+                        oMobile.setValueState("Error");
+                        oMobile.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                    } else if (!utils._LCvalidateISDmobile(oMobile, sValue)) {
+                        oMobile.setValueStateText(this.getI18nText(
+                            bIndia ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+                        ));
+                        oMobile.setValueState("Error");
+                    } else {
+                        oMobile.setValueState("None");
+                    }
+                }
+            }
+        },
+
+        onMemberMobileLiveChange: function (oEvent) {
+            var oInput = oEvent.getSource();
+            var sSTD = String((this.getView().getModel("Member").getProperty("/STDCode")) || "").trim();
+            var sValue = String(oInput.getValue() || "").replace(/\D/g, "");
+            oInput.setValue(sValue);
+
+            if (!sValue) {
+                oInput.setValueState("None");
+                // Clearing the mobile also resolves the "select STD first" error
+                // when the STD field is empty (both empty is a valid pair).
+                var oSTDControl = this._getMemberDialogControl("MemberSTDCode");
+                if (oSTDControl && !String(oSTDControl.getValue() || "").trim()) {
+                    oSTDControl.setValueState("None");
+                }
+                return;
+            }
+            if (!/^\+[1-9][0-9]{0,8}$/.test(sSTD)) {
+                var oSTD = this._getMemberDialogControl("MemberSTDCode");
+                if (oSTD) {
+                    oSTD.setValueState("Error");
+                    oSTD.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                }
+                oInput.setValueState("Error");
+                oInput.setValueStateText(this.getI18nText("selectISDCodeFirst"));
+                return;
+            }
+            var oSTD = this._getMemberDialogControl("MemberSTDCode");
+            if (oSTD) {
+                oSTD.setValueState("None");
+            }
+            var bValid = utils._LCvalidateISDmobile(oInput, sSTD);
+            oInput.setValueStateText(this.getI18nText(
+                sSTD === "+91" ? "MSmobileNoValueStateIN" : "MSmobileNoValueStateINT"
+            ));
+            if (!bValid) {
+                oInput.setValueState("Error");
+            }
+        },
+
+        onMemberAddressChange: function (oEvent) {
+            var oInput = oEvent.getSource();
+            this.getView().getModel("Member").setProperty("/Address", oInput.getValue() || "");
+            oInput.setValueState("None");
         },
 
         onNewMemberDocumentTypeChange: function (oEvent) {
@@ -2573,6 +2776,7 @@
                 utils._LCvalidateDate(this._getMemberDialogControl("MemberDOB"), "ID") &&
                 utils._LCstrictValidationComboBox(this._getMemberDialogControl("MemberGenderCombo"), "ID") &&
                 (oMember.Relation === "Self" || utils._LCstrictValidationComboBox(this._getMemberDialogControl("MemberRelationCombo"), "ID")) &&
+                this._validateMemberContactFields() &&
                 utils._LCstrictValidationComboBox(this._getMemberDialogControl("idDocumentType"), "ID"))) {
                 MessageToast.show(this.getView().getModel("i18n").getResourceBundle().getText("MB_fillMandatoryFields"));
                 return;
@@ -2601,10 +2805,15 @@
                 this._getLoggedInUserId() ||
                 "";
 
+            var sSTDCode = String(this._getMemberDialogControl("MemberSTDCode").getValue() || "").trim();
+            var sMobileNo = String(this._getMemberDialogControl("MemberMobileNo").getValue() || "").replace(/\D/g, "");
+            var sAddress = String(this._getMemberDialogControl("MemberAddress").getValue() || "").trim();
+
             return this._uploadDocument({
                 MemberID: oMember.MemberID, UserID: sUserID, Salutation: oMember.Salutation,
                 Name: oMember.Name, Relation: oMember.Relation, Gender: oMember.Gender,
-                DateOfBirth: oMember.DateOfBirth ? oMember.DateOfBirth.split("/").reverse().join("-") : ""
+                DateOfBirth: oMember.DateOfBirth ? oMember.DateOfBirth.split("/").reverse().join("-") : "",
+                STDCode: sSTDCode, MobileNo: sMobileNo, Address: sAddress
             }, oMember);
         },
 

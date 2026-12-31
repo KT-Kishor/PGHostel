@@ -191,6 +191,69 @@
                     />
                 </ComboBox>
                 <Label
+                    text="{i18n>MSmobileNo}"
+                />
+                <HBox
+                    width="100%"
+                    alignItems="Center"
+                >
+                    <VBox width="35%">
+                        <ComboBox
+                            id="MemberSTDCode"
+                            selectedKey="{Member>/STDCode}"
+                            value="{Member>/STDCode}"
+                            items="{path:'CountryModel>/', length:1000}"
+                            showSecondaryValues="true"
+                            filterSecondaryValues="true"
+                            width="100%"
+                            placeholder="{i18n>code}"
+                            valueStateText="{i18n>stdCodeRequired}"
+                            change="onMemberSTDChange"
+                            editable="{= ${Member>/Relation} !== 'Self' }"
+                        >
+                            <core:ListItem
+                                key="{CountryModel>stdCode}"
+                                text="{CountryModel>stdCode}"
+                                additionalText="{CountryModel>code}"
+                            />
+                        </ComboBox>
+                    </VBox>
+                    <VBox
+                        width="65%"
+                        class="sapUiTinyMarginBegin"
+                    >
+                        <Input
+                            id="MemberMobileNo"
+                            value="{Member>/MobileNo}"
+                            type="Tel"
+                            maxLength="18"
+                            width="100%"
+                            placeholder="{i18n>enterContactNumber}"
+                            valueStateText="{i18n>MSmobileNoValueStateIN}"
+                            liveChange="onMemberMobileLiveChange"
+                            change="onMemberMobileLiveChange"
+                            editable="{= ${Member>/Relation} !== 'Self' }"
+                        />
+                    </VBox>
+                </HBox>
+                <Label
+                    text="{i18n>address}"
+                    required="true"
+                />
+                <TextArea
+                    id="MemberAddress"
+                    value="{Member>/Address}"
+                    rows="3"
+                    maxLength="100"
+                    growing="false"
+                    width="100%"
+                    placeholder="{i18n>enterAddress}"
+                    valueStateText="{i18n>vrErrAddress}"
+                    liveChange="onMemberAddressChange"
+                    change="onMemberAddressChange"
+                    editable="{= ${Member>/Relation} !== 'Self' }"
+                />
+                <Label
                     text="{i18n>uploadDocument}"
                     required="true"
                 />
