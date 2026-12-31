@@ -111,7 +111,7 @@
                     <CheckBox
                         id="id_deactivateAck"
                         selected="{deactivateModel>/acknowledged}"
-                        class="deactivateAckCheckBox"
+                        class="tealCheckBox deactivateAckCheckBox"
                     >
                         <layoutData>
                             <FlexItemData
