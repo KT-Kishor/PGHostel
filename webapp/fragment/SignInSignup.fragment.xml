@@ -646,7 +646,7 @@
                                     value="{LoginMode>/Address}"
                                     liveChange="onAddressChange"
                                     placeholder="{i18n>placeHolderAddress}"
-                                    maxLength="120"
+                                    maxLength="100"
                                 />
 
 <core:Title text="{i18n>CreatePassword}" />

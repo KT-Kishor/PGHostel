@@ -257,7 +257,7 @@
 				<TextArea
                     id="MS_id_signUpAddress"
                     rows="3"
-                    maxLength="120"
+                    maxLength="100"
                     value="{MDmodel>/Address}"
                     change="onAddressChange"
                     placeholder="{i18n>placeHolderAddress}"

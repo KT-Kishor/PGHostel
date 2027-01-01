@@ -262,7 +262,7 @@
 					value="{AdminBookingModel>/NC/Address}"
 					liveChange="onAdminBookingNCAddressChange"
 					placeholder="{i18n>placeHolderAddress}"
-					maxLength="120"/>
+					maxLength="100"/>
 
 			</f:content>
 		</f:SimpleForm>

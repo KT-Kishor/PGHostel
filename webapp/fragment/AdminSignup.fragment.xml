@@ -151,7 +151,7 @@
                     <HBox class="svInputShell svAddressShell" renderType="Bare">
                         <core:Icon src="sap-icon://home" class="svFieldIcon"/>
                         <TextArea id="adminAddress" value="{AdminSignupModel>/Address}" width="100%"
-                                  rows="3" valueLiveUpdate="true" maxLength="120"
+                                  rows="3" valueLiveUpdate="true" maxLength="100"
                                    placeholder="{i18n>vrAddressPlaceholder}" liveChange="ADMIN_onAddressChange"
                                    change="ADMIN_onAddressChange" valueStateText="{i18n>vrErrAddress}"/>
                     </HBox>

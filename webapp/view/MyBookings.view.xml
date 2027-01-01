@@ -333,7 +333,7 @@
                             placeholder="{i18n>enterAddress}"
                             value="{profileData>/address}"
                             rows="3"
-                            maxLength="120"
+                            maxLength="100"
                             liveChange="MPonAddressChange"
                             growing="false"
                             width="100%"
@@ -519,6 +519,7 @@
                 <Column
                     demandPopin="true"
                     minScreenWidth="Tablet"
+                    width="31%"
                 >
                     <Text text="{i18n>address}" />
                 </Column>
