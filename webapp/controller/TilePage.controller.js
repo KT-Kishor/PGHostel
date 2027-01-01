@@ -821,6 +821,11 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     descKey: "tour_desc_packages"
                 },
                 {
+                    id: "subscriptionInvoiceTile",
+                    headerKey: "SubscriptionInvoice",
+                    descKey: "tour_desc_subscriptionInvoice"
+                },
+                {
                     id: "subscriptionHistoryTile",
                     headerKey: "subscriptionHistory",
                     descKey: "tour_desc_subscriptionHistory"
@@ -898,6 +903,11 @@ oFinal[sNewTileKey] = (bPackageAllowed && bRoleAllowed) ? 1 : 0;
                     id: "id12roomTile_Sub",
                     headerKey: "tour_title_subscription",
                     descKey: "tour_desc_subscription"
+                },
+                {
+                    id: "myProfileTile",
+                    headerKey: "myProfile",
+                    descKey: "tour_desc_myProfile"
                 },
                 // ── Category 3: Operations ────────────────────────────────────────
                 {
