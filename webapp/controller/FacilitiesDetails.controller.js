@@ -208,7 +208,30 @@ sap.ui.define([
 
         onFacilityTypeChange: function(oEvent) {
             if (utils._LCstrictValidationComboBox(oEvent) && oEvent.getSource().getSelectedItem()) {
+                if (!this._applyExtraBedSelectionMode()) {
+                    this._clearLockedSelectionMode();
+                }
                 this._syncFacilityPricingFields();
+            }
+        },
+
+        _applyExtraBedSelectionMode: function() {
+            var oModel = this.getView().getModel("FacilitiesModel");
+            if (!oModel) return false;
+
+            if (oModel.getProperty("/Type") === "Extra Bed") {
+                oModel.setProperty("/SelectionMode", "QTY");
+                return true;
+            }
+            return false;
+        },
+
+        _clearLockedSelectionMode: function() {
+            var oModel = this.getView().getModel("FacilitiesModel");
+            if (!oModel) return;
+
+            if (oModel.getProperty("/SelectionMode") === "QTY") {
+                oModel.setProperty("/SelectionMode", "");
             }
         },
 
@@ -666,6 +689,7 @@ sap.ui.define([
                 const bIsUnit = String(oFacilityDetails.SelectionMode).toUpperCase() === "PERSON_QTY";
 
                 this.getView().getModel("FacilitiesModel").setData(oFacilityDetails);
+                this._applyExtraBedSelectionMode();
 
                 const aDisplayImages = [];
                 for (let i = 1; i <= 3; i++) {

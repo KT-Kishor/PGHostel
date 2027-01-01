@@ -75,6 +75,7 @@
                     placeholder="{i18n>Selectselectionmode}"
                     valueStateText="{i18n>Selectselectionmode}"
                     change="onSelectionModeChange"
+                    editable="{= ${FacilitiesModel>/Type} !== 'Extra Bed' }"
                 >
 					<core:Item
                         key="{SelectionModeModel>key}"
