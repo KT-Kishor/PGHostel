@@ -26,7 +26,7 @@
                 <contentMiddle>
                     <Title
                         text="{i18n>myProfile}"
-                        level="H4" class="sapUiTinyMarginTop"
+                        level="H4"
                     />
                 </contentMiddle>
                 <contentRight>
@@ -541,10 +541,10 @@
                         <Text text="{path: 'myBookings>DateOfBirth', formatter: '.Formatter.formatAgeFromDOBOrAge'}" />
                         <Text text="{myBookings>Relation}" />
                         <Text
-                            text="{= ${myBookings>STDCode} ? ${myBookings>STDCode} + ' ' + ${myBookings>MobileNo} : ${myBookings>MobileNo} }"
+                            text="{= ${myBookings>MobileNo} ? (${myBookings>STDCode} ? ${myBookings>STDCode} + ' ' + ${myBookings>MobileNo} : ${myBookings>MobileNo}) : '—' }"
                         />
                         <Text
-                            text="{myBookings>Address}"
+                            text="{= ${myBookings>Address} ? ${myBookings>Address} : '—' }"
                             wrapping="true"
                         />
                         <Link

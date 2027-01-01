@@ -28,7 +28,7 @@
                 <contentMiddle>
                     <Title
                         text="{i18n>myAccount}"
-                        level="H4" class="sapUiTinyMarginTop"
+                        level="H4"
                     />
                 </contentMiddle>
                 <contentRight>
@@ -568,10 +568,10 @@
 
                         <Text text="{profileData>Relation}" />
                         <Text
-                            text="{= ${profileData>STDCode} ? ${profileData>STDCode} + ' ' + ${profileData>MobileNo} : ${profileData>MobileNo} }"
+                            text="{= ${profileData>MobileNo} ? (${profileData>STDCode} ? ${profileData>STDCode} + ' ' + ${profileData>MobileNo} : ${profileData>MobileNo}) : '—' }"
                         />
                         <Text
-                            text="{profileData>Address}"
+                            text="{= ${profileData>Address} ? ${profileData>Address} : '—' }"
                             wrapping="true"
                         />
                         <Link
