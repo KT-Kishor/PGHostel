@@ -18164,7 +18164,3 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     font-style: italic;
     margin-top: 12px;
 }
-/* Tight label-to-field spacing inside the Check Room Availability dialog */
-.roomAvailabilityLabel {
-    margin-bottom: 0.06rem !important;
-}

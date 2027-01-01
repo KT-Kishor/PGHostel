@@ -20,78 +20,132 @@
         </customHeader>
         <content>
             <HBox
-                alignItems="End"
+                alignItems="Center"
                 wrap="Wrap"
                 class="sapUiSmallMarginBottom sapUiSmallMarginBegin"
                 renderType="Div"
             >
-                <VBox class="sapUiTinyMarginEnd">
-                    <Label
-                        text="{i18n>propertyName}"
-                        required="true"
-                        labelFor="roomAvailabilityBranch"
-                        class="roomAvailabilityLabel"
+                <Label
+                    text="{i18n>propertyName}"
+                    required="true"
+                    labelFor="roomAvailabilityBranch"
+                    width="8rem"
+                    class="sapUiTinyMarginEnd"
+                />
+                <ComboBox
+                    id="roomAvailabilityBranch"
+                    selectedKey="{RoomAvailabilityFilter>/BranchCode}"
+                    items="{BranchModel>/}"
+                    selectionChange="onRoomAvailabilityBranchChange"
+                    change="onRoomAvailabilityFieldChange"
+                    placeholder="{i18n>selectBranchCode}"
+                    valueStateText="{i18n>selectBranchCode}"
+                    width="18rem"
+                >
+                    <core:ListItem
+                        key="{BranchModel>BranchID}"
+                        text="{BranchModel>Name}"
+                        additionalText="{BranchModel>BranchID}"
                     />
-                    <ComboBox
-                        id="roomAvailabilityBranch"
-                        selectedKey="{RoomAvailabilityFilter>/BranchCode}"
-                        items="{BranchModel>/}"
-                        selectionChange="onRoomAvailabilityBranchChange"
-                        change="onRoomAvailabilityFieldChange"
-                        placeholder="{i18n>selectBranchCode}"
-                        valueStateText="{i18n>selectBranchCode}"
-                        width="16rem"
-                    >
-                        <core:ListItem
-                            key="{BranchModel>BranchID}"
-                            text="{BranchModel>Name}"
-                            additionalText="{BranchModel>BranchID}"
+                    <layoutData>
+                        <FlexItemData
+                            minWidth="18rem"
+                            maxWidth="18rem"
                         />
-                    </ComboBox>
-                </VBox>
-                <VBox class="sapUiTinyMarginEnd">
-                    <Label
-                        text="{i18n>startDate}"
-                        required="true"
-                        labelFor="roomAvailabilityStartDate"
-                        class="roomAvailabilityLabel"
+                    </layoutData>
+                </ComboBox>
+                <Label
+                    text="{i18n>bedType}"
+                    labelFor="roomAvailabilityType"
+                    width="5rem"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd"
+                />
+                <ComboBox
+                    id="roomAvailabilityType"
+                    selectedKey="{RoomAvailabilityFilter>/BedTypeName}"
+                    items="{RoomAvailabilityTypes>/}"
+                    showClearIcon="true"
+                    selectionChange="onRoomAvailabilityBedTypeChange"
+                    change="onRoomAvailabilityBedTypeChange"
+                    placeholder="{i18n>selectRoomType}"
+                    valueStateText="{i18n>selectRoomType}"
+                    width="18rem"
+                >
+                    <core:Item
+                        key="{RoomAvailabilityTypes>BedTypeName}"
+                        text="{RoomAvailabilityTypes>BedTypeName}"
                     />
-                    <DatePicker
-                        id="roomAvailabilityStartDate"
-                        required="true"
-                        value="{RoomAvailabilityFilter>/StartDate}"
-                        displayFormat="dd/MM/yyyy"
-                        valueFormat="yyyy-MM-dd"
-                        change="onRoomAvailabilityFieldChange"
-                        placeholder="{i18n>startDate}"
-                        valueStateText="{i18n>startDate}"
-                        width="13rem"
-                    />
-                </VBox>
-                <VBox class="sapUiTinyMarginEnd">
-                    <Label
-                        text="{i18n>endDate}"
-                        required="true"
-                        labelFor="roomAvailabilityEndDate"
-                        class="roomAvailabilityLabel"
-                    />
-                    <DatePicker
-                        id="roomAvailabilityEndDate"
-                        required="true"
-                        value="{RoomAvailabilityFilter>/EndDate}"
-                        displayFormat="dd/MM/yyyy"
-                        valueFormat="yyyy-MM-dd"
-                        change="onRoomAvailabilityFieldChange"
-                        placeholder="{i18n>endDate}"
-                        valueStateText="{i18n>endDate}"
-                        width="13rem"
-                    />
-                </VBox>
+                    <layoutData>
+                        <FlexItemData
+                            minWidth="18rem"
+                            maxWidth="18rem"
+                        />
+                    </layoutData>
+                </ComboBox>
+            </HBox>
+            <HBox
+                alignItems="Center"
+                wrap="Wrap"
+                class="sapUiSmallMarginBottom sapUiSmallMarginBegin"
+                renderType="Div"
+            >
+                <Label
+                    text="{i18n>startDate}"
+                    required="true"
+                    labelFor="roomAvailabilityStartDate"
+                    width="8rem"
+                    class="sapUiTinyMarginEnd"
+                />
+                <DatePicker
+                    id="roomAvailabilityStartDate"
+                    required="true"
+                    value="{RoomAvailabilityFilter>/StartDate}"
+                    displayFormat="dd/MM/yyyy"
+                    valueFormat="yyyy-MM-dd"
+                    change="onRoomAvailabilityFieldChange"
+                    placeholder="{i18n>startDate}"
+                    valueStateText="{i18n>startDate}"
+                    class="sapUiTinyMarginEnd"
+                    width="18rem"
+                >
+                    <layoutData>
+                        <FlexItemData
+                            minWidth="18rem"
+                            maxWidth="18rem"
+                        />
+                    </layoutData>
+                </DatePicker>
+                <Label
+                    text="{i18n>endDate}"
+                    required="true"
+                    labelFor="roomAvailabilityEndDate"
+                    width="5rem"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginEnd"
+                />
+                <DatePicker
+                    id="roomAvailabilityEndDate"
+                    required="true"
+                    value="{RoomAvailabilityFilter>/EndDate}"
+                    displayFormat="dd/MM/yyyy"
+                    valueFormat="yyyy-MM-dd"
+                    change="onRoomAvailabilityFieldChange"
+                    placeholder="{i18n>endDate}"
+                    valueStateText="{i18n>endDate}"
+                    class="sapUiTinyMarginEnd"
+                    width="18rem"
+                >
+                    <layoutData>
+                        <FlexItemData
+                            minWidth="18rem"
+                            maxWidth="18rem"
+                        />
+                    </layoutData>
+                </DatePicker>
                 <Button
                     text="{i18n>checkAvailability}"
                     press="onLoadRoomAvailability"
                     type="Emphasized"
-                    class="myUnifiedBtn"
+                    class="myUnifiedBtn sapUiTinyMarginBegin"
                 />
             </HBox>
             <!-- IconTabBar hidden: only one tab remained, so the summary table
