@@ -6670,45 +6670,37 @@
                 icon: MessageBox.Icon.WARNING,
                 title: this.getView().getModel("i18n").getResourceBundle().getText("BK_couponRemoved_"),
                 actions: [MessageBox.Action.OK],
+                styleClass: "myUnifiedBtn",
                 contentWidth: "420px"
             });
-
-            setTimeout(function () {
-                var aOpenDialogs = sap.m.InstanceManager.getOpenDialogs();
-                var oDialog = aOpenDialogs[aOpenDialogs.length - 1];
-
-                if (oDialog && typeof oDialog.getButtons === "function") {
-                    (oDialog.getButtons() || []).forEach(function (oButton) {
-                        oButton.addStyleClass("myUnifiedBtn");
-                    });
-                }
-            }, 0);
         },
 
         _getCouponBookingDateReasons: function (oCouponData) {
             var oModel = this.getView().getModel("HostelModel");
+            var oBundle = this.getView().getModel("i18n").getResourceBundle();
             var sBookingDate = this._formatDateToISO(oModel.getProperty("/BookingDate"));
             var sCouponStartDate = this._formatDateToISO(oCouponData && oCouponData.StartDate);
             var sCouponEndDate = this._formatDateToISO(oCouponData && oCouponData.EndDate);
             var aReasons = [];
 
             if (sBookingDate && sCouponStartDate && sBookingDate < sCouponStartDate) {
-                aReasons.push("booking date is before coupon validity start date");
+                aReasons.push(oBundle.getText("couponInvalidReasonBeforeValidityStart"));
             }
 
             if (sBookingDate && sCouponEndDate && sBookingDate > sCouponEndDate) {
-                aReasons.push("booking date is after coupon validity end date");
+                aReasons.push(oBundle.getText("couponInvalidReasonAfterValidityEnd"));
             }
 
             return aReasons;
         },
 
         _getCouponInvalidReasons: function (oCouponData) {
+            var oBundle = this.getView().getModel("i18n").getResourceBundle();
             var fCouponBaseAmount = this._getCouponBaseAmount();
             var aReasons = [];
 
             if (fCouponBaseAmount < Number(oCouponData.MinOrderValue || 0)) {
-                aReasons.push("minimum order value is not met");
+                aReasons.push(oBundle.getText("couponInvalidReasonMinimumOrderValue"));
             }
 
             aReasons = aReasons.concat(this._getCouponBookingDateReasons(oCouponData));
@@ -6730,7 +6722,9 @@
             var aReasons = this._getCouponInvalidReasons(oCouponData);
 
             if (aReasons.length > 0) {
-                var sMessage = "The applied coupon is no longer valid: " + aReasons.join(" and ") + ". The coupon has been removed.";
+                var oBundle = this.getView().getModel("i18n").getResourceBundle();
+                var sReasonSeparator = " " + oBundle.getText("couponInvalidReasonSeparator") + " ";
+                var sMessage = oBundle.getText("couponNoLongerValidMessage", [sAppliedCode, aReasons.join(sReasonSeparator)]);
                 this._showCouponInvalidMessage(sMessage);
                 this._resetCouponState(false);
                 return true;
