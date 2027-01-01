@@ -18144,6 +18144,11 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     }
 }
 
+/* Global resize handle (gripper) of resizable sap.m.Dialog: brand teal instead of the theme default */
+.sapMDialog .sapMDialogResizeHandle .sapMDialogResizeHandleIcon {
+  color: #008b96 !important;
+}
+
 /* Quicklinks footer always has 5 columns (left brand, quick links, policies, contact, right brand) */
 @media (min-width: 1100px) {
     .svFooter .svQuickFooterBody .tpft-main,
@@ -18163,4 +18168,31 @@ body.svVendorScope .sapMSltPicker .sapMSelectList:focus {
     font-size: 12px;
     font-style: italic;
     margin-top: 12px;
+}
+/* Same teal link colour as .tealTextLink, but without the hover/focus
+   underline. Used where a disabled placeholder glyph (e.g. an em dash) sits
+   in a link — the underline would render as a second line under the dash. */
+.tealTextLinkNoHover,
+.tealTextLinkNoHover .sapMLnk,
+.tealTextLinkNoHover .sapMLnkText {
+  color: #008b96 !important;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  text-decoration: none !important;
+}
+
+.tealTextLinkNoHover:hover,
+.tealTextLinkNoHover:focus,
+.tealTextLinkNoHover:active,
+.tealTextLinkNoHover.sapMLnkActive {
+  color: #008b96 !important;
+  background-color: transparent !important;
+  text-decoration: none !important;
+}
+
+.tealTextLinkNoHover::selection,
+.tealTextLinkNoHover *::selection {
+  color: #008b96 !important;
+  background: transparent !important;
 }

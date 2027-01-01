@@ -137,8 +137,8 @@
                                       || ${ComplaintModel>ResolutionDate}.toString().startsWith('1899-11-30')
                                           ? ''
                                      : ${path: 'ComplaintModel>ResolutionDate', formatter: '.Formatter.formatDate'}}" />
-                            <Link text="{= ${ComplaintModel>File} ? ${i18n>view} : ${i18n>noImage} }" press="CD_viewimage" class="tealTextLink" enabled="{= !!${ComplaintModel>File} }"/>
-                            <Link text="{= ${ComplaintModel>Comment} ? ${i18n>view} : ${i18n>noComment} }" tooltip="{i18n>comments}" press="CD_viewComment" class="tealTextLink" enabled="{= !!${ComplaintModel>Comment} }" />
+                            <Link text="{= ${ComplaintModel>File} ? ${i18n>view} : '—' }" press="CD_viewimage" class="tealTextLinkNoHover" enabled="{= !!${ComplaintModel>File} }"/>
+                            <Link text="{= ${ComplaintModel>Comment} ? ${i18n>view} : '—' }" tooltip="{i18n>comments}" press="CD_viewComment" class="tealTextLinkNoHover" enabled="{= !!${ComplaintModel>Comment} }" />
                             <ObjectStatus inverted="false" text="{ComplaintModel>Status}" state="{ path: 'ComplaintModel>Status', formatter: '.Formatter.formatObjectStatus'}" />
                         </cells>
                     </ColumnListItem>
